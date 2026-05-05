@@ -1,0 +1,210 @@
+import { BrowserRouter as Router, Routes, Route, useNavigate } from 'react-router-dom';
+import { AuthProvider, useAuth } from '@/contexts/AuthContext';
+import { NotificationProvider } from '@/contexts/NotificationContext';
+import { ThemeProvider } from '@/contexts/ThemeContext';
+import { I18nProvider } from '@/contexts/I18nContext';
+import { Toaster } from 'sonner';
+import { useEffect } from 'react';
+import AuthLoadingScreen from '@/components/ui/auth-loading-screen';
+import PartnerDashboard from '@/pages/PartnerDashboard';
+import SignIn from '@/pages/SignIn';
+import SignUp from '@/pages/SignUp';
+import Index from '@/pages/Index';
+import Challenges from '@/pages/Challenges';
+import Projects from '@/pages/Projects';
+import Community from '@/pages/Community';
+import Dashboard from '@/pages/Dashboard';
+import ForgotPassword from '@/pages/ForgotPassword';
+import PartnerPending from '@/pages/PartnerPending';
+import AdminLogin from '@/pages/AdminLogin';
+import AdminDashboard from '@/pages/AdminDashboard';
+import ChallengeView from '@/pages/ChallengeView';
+import VerifyAction from '@/pages/VerifyAction';
+import EmailVerification from '@/pages/EmailVerification';
+import Onboarding from '@/pages/Onboarding';
+import UserProfile from '@/pages/UserProfile';
+import TeamDetails from '@/pages/TeamDetails';
+import EventDetails from '@/pages/EventDetails';
+import HelpCenter from '@/pages/HelpCenter';
+import TermsOfService from '@/pages/TermsOfService';
+import PrivacyPolicy from '@/pages/PrivacyPolicy';
+import ProjectView from '@/components/dashboard/projects/ProjectView';
+import ProjectShowcase from '@/pages/ProjectShowcase';
+import { auth } from '@/lib/firebase';
+import { useParams } from 'react-router-dom';
+
+const PartnerRoute = ({ children }) => {
+  const { user, loading } = useAuth();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!loading) {
+      if (!user) {
+        navigate('/signin');
+      } else if (user.userType !== 'partner') {
+        // Silently redirect to appropriate dashboard based on role
+        if (user.userType === 'admin') {
+          navigate('/admin/dashboard');
+        } else if (user.userType === 'participant') {
+          navigate('/dashboard');
+        } else {
+          navigate('/signin');
+        }
+      } else if (!auth.currentUser?.emailVerified) {
+        // Redirect to email verification if not verified
+        navigate('/email-verification');
+      }
+    }
+  }, [user, loading, navigate]);
+
+  if (loading) {
+    return <AuthLoadingScreen />;
+  }
+
+  return user?.userType === 'partner' && auth.currentUser?.emailVerified ? children : null;
+};
+
+const AdminRoute = ({ children }) => {
+  const { user, loading } = useAuth();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!loading && (!user || user.userType !== 'admin')) {
+      navigate('/signin');
+    }
+  }, [user, loading, navigate]);
+
+  if (loading) {
+    return <AuthLoadingScreen />;
+  }
+
+  return user?.userType === 'admin' ? children : null;
+}
+
+const ParticipantRoute = ({ children }) => {
+  const { user, loading } = useAuth();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!loading) {
+      if (!user) {
+        navigate('/signin');
+      } else if (user.userType !== 'participant') {
+        // Silently redirect to appropriate dashboard based on role
+        if (user.userType === 'admin') {
+          navigate('/admin/dashboard');
+        } else if (user.userType === 'partner') {
+          navigate('/partner/dashboard');
+        } else {
+          navigate('/signin');
+        }
+      } else if (!auth.currentUser?.emailVerified) {
+        // Redirect to email verification if not verified
+        navigate('/email-verification');
+      }
+    }
+  }, [user, loading, navigate]);
+
+  if (loading) {
+    return <AuthLoadingScreen />;
+  }
+
+  return user?.userType === 'participant' && auth.currentUser?.emailVerified ? children : null;
+}
+
+const ProjectViewWrapper = () => {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  
+  return (
+    <ParticipantRoute>
+      <ProjectView 
+        projectId={id || ''} 
+        onBack={() => navigate('/dashboard/projects')}
+        setActiveView={(view, data) => {
+          if (view === 'projects') {
+            navigate('/dashboard/projects');
+          } else {
+            navigate('/dashboard');
+          }
+        }}
+      />
+    </ParticipantRoute>
+  );
+};
+
+function App() {
+  return (
+    <I18nProvider>
+      <ThemeProvider>
+        <AuthProvider>
+          <NotificationProvider>
+            <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+              <Routes>
+                <Route path="/" element={<Index />} />
+                <Route path="/signin" element={<SignIn />} />
+                <Route path="/admin/login" element={<AdminLogin />} />
+                <Route path="/signup" element={<SignUp />} />
+                <Route path="/forgot-password" element={<ForgotPassword />} />
+                <Route path="/challenges" element={<Challenges />} />
+                <Route path="/challenge/:id" element={<ChallengeView />} />
+                <Route path="/projects" element={<Projects />} />
+                <Route path="/p/:id" element={<ProjectShowcase />} />
+                <Route path="/project/:id" element={<ProjectViewWrapper />} />
+                <Route path="/community" element={<Community />} />
+                <Route path="/community/people" element={<Community />} />
+                <Route path="/community/teams" element={<Community />} />
+                <Route path="/community/events" element={<Community />} />
+                <Route path="/u/:id" element={<UserProfile />} />
+                <Route path="/t/:id" element={<TeamDetails />} />
+                <Route path="/e/:id" element={<EventDetails />} />
+                <Route path="/help" element={<HelpCenter />} />
+                <Route path="/terms" element={<TermsOfService />} />
+                <Route path="/privacy" element={<PrivacyPolicy />} />
+                <Route path="/verify" element={<VerifyAction />} />
+                <Route path="/email-verification" element={<EmailVerification />} />
+                <Route 
+                  path="/onboarding" 
+                  element={
+                    <ParticipantRoute>
+                      <Onboarding />
+                    </ParticipantRoute>
+                  } 
+                />
+                {/* Dashboard routes with wildcards for deep linking */}
+                <Route 
+                  path="/dashboard/*" 
+                  element={
+                    <ParticipantRoute>
+                      <Dashboard />
+                    </ParticipantRoute>
+                  }
+                />
+                <Route path="/partner-pending" element={<PartnerPending />} />
+                <Route 
+                  path="/partner/dashboard/*" 
+                  element={
+                    <PartnerRoute>
+                      <PartnerDashboard />
+                    </PartnerRoute>
+                  } 
+                />
+                <Route 
+                  path="/admin/dashboard/*" 
+                  element={
+                    <AdminRoute>
+                      <AdminDashboard />
+                    </AdminRoute>
+                  }
+                />
+              </Routes>
+              <Toaster />
+            </Router>
+          </NotificationProvider>
+        </AuthProvider>
+      </ThemeProvider>
+    </I18nProvider>
+  );
+}
+
+export default App;
