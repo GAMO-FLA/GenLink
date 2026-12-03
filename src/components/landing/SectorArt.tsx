@@ -353,3 +353,69 @@ export function WaterScene() {
     </Scene>
   );
 }
+
+/** A courier on a motorbike carrying a parcel through the city. */
+export function LogisticsScene() {
+  const skin = SKIN.rich;
+  return (
+    <Scene>
+      {/* Skyline */}
+      <g fill="#fff" opacity=".3">
+        <rect x="8" y="104" width="28" height="72" rx="3" />
+        <rect x="40" y="128" width="20" height="48" rx="3" />
+        <rect x="142" y="98" width="30" height="78" rx="3" />
+        <rect x="174" y="124" width="22" height="52" rx="3" />
+      </g>
+      <g fill="#fff" opacity=".5">
+        {[
+          [14, 114],
+          [24, 114],
+          [14, 130],
+          [24, 130],
+          [148, 108],
+          [160, 108],
+          [148, 124],
+          [160, 124],
+          [148, 140],
+          [160, 140],
+        ].map(([x, y]) => (
+          <rect key={`${x}-${y}`} x={x} y={y} width="6" height="7" rx="1.5" />
+        ))}
+      </g>
+      <path d="M0 176 H200 V200 H0Z" fill="#3b2f6b" opacity=".55" />
+      <path d="M0 188 H200" stroke="#fff" strokeWidth="2.5" strokeDasharray="14 12" opacity=".6" />
+      {/* Parcel on the rack */}
+      <rect x="40" y="134" width="46" height="6" rx="3" fill={INK} />
+      <rect x="44" y="98" width="40" height="38" rx="4" fill="#ffc93c" />
+      <rect x="62" y="98" width="4" height="38" fill="#e0572d" />
+      <rect x="48" y="108" width="12" height="3" rx="1.5" fill="#e0572d" opacity=".8" />
+      {/* Bike */}
+      <path d="M76 154 L92 124 H116 Q125 124 129 133 L138 152Z" fill="#ff4fa3" />
+      <rect x="84" y="116" width="36" height="9" rx="4.5" fill={INK} />
+      <path d="M127 134 L120 104" stroke={INK} strokeWidth="4" strokeLinecap="round" />
+      <path d="M127 134 L141 160" stroke={INK} strokeWidth="4" strokeLinecap="round" />
+      <path d="M113 104 H128" stroke={INK} strokeWidth="4.5" strokeLinecap="round" />
+      <circle cx="134" cy="140" r="4" fill="#fff6b8" />
+      {[
+        [72, 160],
+        [142, 160],
+      ].map(([x, y]) => (
+        <g key={x}>
+          <circle cx={x} cy={y} r="17" fill={INK} />
+          <circle cx={x} cy={y} r="8.5" fill="#cfd4dc" />
+          <circle cx={x} cy={y} r="3" fill={INK} />
+        </g>
+      ))}
+      {/* Rider */}
+      <path d="M100 118 L124 130 L122 154" stroke="#2b2a63" strokeWidth="11" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      <ellipse cx="124" cy="156" rx="8" ry="3.6" fill={HAIR} />
+      <path d="M100 116 L104 90" stroke="#2f7bff" strokeWidth="22" strokeLinecap="round" />
+      <path d="M106 94 L122 104" stroke="#2468e0" strokeWidth="9" strokeLinecap="round" />
+      <Hand x={124} y={105} skin={skin} />
+      <rect x="102" y="76" width="9" height="12" rx="3" fill={skin} />
+      <circle cx="108" cy="72" r="11.5" fill={skin} />
+      <path d="M95 72 Q95 55 109 55 Q123 55 123 69 L97 75Z" fill="#ffd23f" />
+      <path d="M113 63 Q121 63 123 69" stroke="#fff6b8" strokeWidth="3" fill="none" strokeLinecap="round" />
+    </Scene>
+  );
+}

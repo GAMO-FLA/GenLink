@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { cn } from '@/lib/utils';
-import { EducationScene, EnergyScene, FarmingScene, HealthScene, MobileMoneyScene, WaterScene } from './SectorArt';
+import { EducationScene, EnergyScene, FarmingScene, HealthScene, LogisticsScene, MobileMoneyScene, WaterScene } from './SectorArt';
 
 interface TileProps {
   /** left, top, width, height as percentages of the collage box. */
@@ -8,6 +8,8 @@ interface TileProps {
   background: string;
   z: number;
   order: number;
+  /** Small tilt in degrees; a few tiles lean so the stack looks hand-placed. */
+  tilt?: number;
   className?: string;
   children?: ReactNode;
 }
@@ -19,11 +21,11 @@ interface TileProps {
 const ENTRANCE = 'animate-in fade-in duration-[280ms] ease-out fill-mode-backwards motion-reduce:animate-none';
 
 /** One grainy gradient tile, placed by percentage so the whole collage scales as a unit. */
-function Tile({ box, background, z, order, className, children }: TileProps) {
+function Tile({ box, background, z, order, tilt = 0, className, children }: TileProps) {
   const [left, top, width, height] = box;
   return (
     <div
-      className={cn('site-grain absolute isolate overflow-hidden rounded-[3.5cqw]', ENTRANCE, 'zoom-in-95 slide-in-from-bottom-2', className)}
+      className={cn('site-grain absolute isolate overflow-hidden rounded-[3.5cqw] shadow-[0_2.2cqw_5cqw_-2cqw_rgba(26,20,96,0.45)]', ENTRANCE, 'zoom-in-95 slide-in-from-bottom-2', className)}
       style={{
         left: `${left}%`,
         top: `${top}%`,
@@ -31,6 +33,7 @@ function Tile({ box, background, z, order, className, children }: TileProps) {
         height: `${height}%`,
         zIndex: z,
         background,
+        rotate: tilt ? `${tilt}deg` : undefined,
         animationDelay: `${50 + order * 35}ms`,
       }}
     >
@@ -39,91 +42,75 @@ function Tile({ box, background, z, order, className, children }: TileProps) {
   );
 }
 
-/** A circle placed by percentage of its tile and sized in collage units. */
-const dot = (left: number, top: number, size: number): CSSProperties => ({
-  left: `${left}%`,
-  top: `${top}%`,
-  width: `${size}cqw`,
-  height: `${size}cqw`,
-});
+/** Small white badge carrying a sector glyph, set where two cards meet. */
+function Badge({ left, top, glyph, color, order }: { left: number; top: number; glyph: ReactNode; color: string; order: number }) {
+  return (
+    <span
+      className={cn(
+        'absolute z-20 flex size-[8.5cqw] items-center justify-center rounded-full bg-[#fff] shadow-[0_1.2cqw_2.6cqw_-0.8cqw_rgba(26,20,96,0.5)]',
+        ENTRANCE,
+        'zoom-in-50',
+      )}
+      style={{ left: `${left}%`, top: `${top}%`, color, animationDelay: `${300 + order * 50}ms` }}
+    >
+      <svg viewBox="0 0 24 24" className="size-[55%]" fill="currentColor" aria-hidden="true">
+        {glyph}
+      </svg>
+    </span>
+  );
+}
 
-const MARK_MASK: CSSProperties = {
-  WebkitMaskImage: 'url(/logo1.png)',
-  maskImage: 'url(/logo1.png)',
-  WebkitMaskSize: 'contain',
-  maskSize: 'contain',
-  WebkitMaskRepeat: 'no-repeat',
-  maskRepeat: 'no-repeat',
-  WebkitMaskPosition: 'center',
-  maskPosition: 'center',
+const GLYPHS = {
+  book: <path d="M3 5.5C6 4 9.5 4 12 6c2.5-2 6-2 9-.5V19c-3-1.5-6.500-1.500-9 .5-2.500-2-6-2-9-.5Z M12 6v13.500" fillRule="evenodd" />,
+  bolt: <path d="M13.500 2 5 13.500h5.500L9.500 22 19 9.500h-5.500Z" />,
+  cross: <path d="M9.500 3.500h5v6h6v5h-6v6h-5v-6h-6v-5h6Z" />,
+  drop: <path d="M12 2.500s-6.500 7.500-6.500 12a6.500 6.500 0 0 0 13 0c0-4.500-6.500-12-6.500-12Z" />,
+  sprout: <path d="M11 21v-9C11 7.500 8 5 3.500 5 3.500 9.500 6 12 11 12Zm2-5c0-4 3-6.500 7.500-6.500C20.500 13.500 18 16 13 16Z" />,
+  coin: <path fillRule="evenodd" d="M12 2.500a9.500 9.500 0 1 0 0 19 9.500 9.500 0 0 0 0-19Zm0 4.500a5 5 0 1 1 0 10 5 5 0 0 1 0-10Z" />,
 };
 
 /**
- * Hero art: six tiles, each a scene from a sector that matters across Africa (education, farming,
- * health, water, energy, mobile money), around a smaller tile with the GenLink mark.
+ * Hero art: seven overlapping cards, each a scene from a sector that matters across Africa
+ * (education, health, energy, farming, logistics, mobile money, water), stacked so some sit behind others.
  * Decorative only. Colours are fixed art colours and do not follow the theme.
  */
 export function HeroCollage({ className }: { className?: string }) {
   return (
     <div className={cn('relative aspect-square w-full [container-type:inline-size]', className)} aria-hidden="true">
-      {/* Left column */}
-      <Tile box={[2, 7, 31, 41]} z={2} order={1} background="linear-gradient(135deg, #ffc24b 0%, #ff7a59 48%, #ff4fa3 100%)">
+      {/* Back layer */}
+      <Tile box={[0, 5, 38, 45]} z={2} order={1} tilt={-2} background="linear-gradient(135deg, #ffc24b 0%, #ff7a59 48%, #ff4fa3 100%)">
         <EducationScene />
       </Tile>
-      <Tile box={[2, 52, 31, 41]} z={2} order={2} background="linear-gradient(150deg, #f6e56b 0%, #9be36a 50%, #2fc98f 100%)">
-        <FarmingScene />
+      <Tile box={[62, 7, 38, 45]} z={2} order={2} tilt={2} background="linear-gradient(215deg, #ff3d8b 0%, #ff8a3d 55%, #ffd23f 100%)">
+        <EnergyScene />
       </Tile>
-
-      {/* Middle column */}
-      <Tile box={[36, 0, 28, 34]} z={2} order={3} background="linear-gradient(200deg, #19e0c7 0%, #1f8fff 55%, #3b2bd6 100%)">
-        <HealthScene />
-      </Tile>
-      <Tile
-        box={[36, 37, 28, 26]}
-        z={10}
-        order={0}
-        className="rounded-[4.5cqw] shadow-[0_3cqw_7cqw_-2cqw_rgba(26,20,96,0.55)]"
-        background="linear-gradient(145deg, #171158 0%, #3526c9 55%, #7a55ff 100%)"
-      >
-        <span
-          className="absolute rounded-full"
-          style={{ ...dot(48, -20, 36), background: 'radial-gradient(circle, rgba(143,252,255,0.38) 0%, rgba(143,252,255,0) 65%)' }}
-        />
-        <span className="absolute inset-[14%] bg-[#fff]" style={MARK_MASK} />
-      </Tile>
-      <Tile box={[36, 66, 28, 34]} z={2} order={4} background="linear-gradient(180deg, #8fd3ff 0%, #c4c2ff 58%, #ffd9e6 100%)">
+      <Tile box={[31, 63, 38, 37]} z={6} order={3} tilt={-1.5} background="linear-gradient(180deg, #8fd3ff 0%, #c4c2ff 58%, #ffd9e6 100%)">
         <WaterScene />
       </Tile>
 
-      {/* Right column */}
-      <Tile box={[67, 7, 31, 41]} z={2} order={5} background="linear-gradient(215deg, #ff3d8b 0%, #ff8a3d 55%, #ffd23f 100%)">
-        <EnergyScene />
+      {/* Middle layer */}
+      <Tile box={[31, 0, 38, 42]} z={4} order={4} tilt={1} background="linear-gradient(200deg, #19e0c7 0%, #1f8fff 55%, #3b2bd6 100%)">
+        <HealthScene />
       </Tile>
-      <Tile box={[67, 52, 31, 41]} z={2} order={6} background="linear-gradient(160deg, #cdb8ff 0%, #e9c4f2 60%, #ffd3e2 100%)">
+      <Tile box={[1, 51, 38, 44]} z={5} order={5} tilt={1.5} background="linear-gradient(150deg, #f6e56b 0%, #9be36a 50%, #2fc98f 100%)">
+        <FarmingScene />
+      </Tile>
+      <Tile box={[61, 53, 38, 44]} z={5} order={6} tilt={-2} background="linear-gradient(160deg, #cdb8ff 0%, #e9c4f2 60%, #ffd3e2 100%)">
         <MobileMoneyScene />
       </Tile>
 
-      {/* Links between the tiles, running along the gutters */}
-      <svg
-        className={cn('absolute inset-0 z-20 size-full overflow-visible', ENTRANCE)}
-        style={{ animationDelay: '450ms' }}
-        viewBox="0 0 100 100"
-        fill="none"
-      >
-        <g stroke="#fff" strokeWidth="0.5" strokeLinecap="round">
-          <path d="M34.5 27 V73" />
-          <path d="M65.5 27 V73" />
-          <path d="M34.5 50 H36 M64 50 H65.5" />
-        </g>
-        <g fill="#fff" stroke="#131619" strokeWidth="0.45">
-          <circle cx="34.5" cy="27" r="1.3" />
-          <circle cx="34.5" cy="50" r="1.3" />
-          <circle cx="34.5" cy="73" r="1.3" />
-          <circle cx="65.5" cy="27" r="1.3" />
-          <circle cx="65.5" cy="50" r="1.3" />
-          <circle cx="65.5" cy="73" r="1.3" />
-        </g>
-      </svg>
+      {/* Front */}
+      <Tile box={[31, 36, 38, 31]} z={8} order={7} tilt={-1} className="rounded-[4cqw]" background="linear-gradient(160deg, #ffd86b 0%, #ff9a6b 45%, #c75bff 100%)">
+        <LogisticsScene />
+      </Tile>
+
+      {/* Sector badges where cards meet */}
+      <Badge left={32} top={3} glyph={GLYPHS.book} color="#ff4fa3" order={0} />
+      <Badge left={60} top={37} glyph={GLYPHS.bolt} color="#ff8a00" order={1} />
+      <Badge left={28} top={49} glyph={GLYPHS.sprout} color="#17a86f" order={2} />
+      <Badge left={63} top={5} glyph={GLYPHS.cross} color="#ff4f6d" order={3} />
+      <Badge left={62} top={62} glyph={GLYPHS.coin} color="#f0b400" order={4} />
+      <Badge left={26} top={80} glyph={GLYPHS.drop} color="#2f9bff" order={5} />
     </div>
   );
 }
