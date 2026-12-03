@@ -4,8 +4,8 @@ import { Float } from '@react-three/drei';
 import { useTheme } from '@/contexts/ThemeContext';
 import * as THREE from 'three';
 
-const GRID = 72;
-const SPACING = 0.27;
+const GRID = 120;
+const SPACING = 0.3;
 
 function WaveField({ theme }: { theme: 'light' | 'dark' }) {
   const pointsRef = useRef<THREE.Points>(null);
@@ -172,11 +172,7 @@ export const HeroAuroraBackground = () => {
         <AccentOrbs theme={actualTheme} />
       </Canvas>
 
-      <div
-        className={`absolute inset-0 bg-gradient-to-b from-transparent via-transparent ${
-          isDark ? 'to-background' : 'to-background/30'
-        } pointer-events-none`}
-      />
+      <div className="absolute inset-x-0 bottom-0 h-[15%] bg-gradient-to-b from-transparent to-background pointer-events-none" />
     </div>
   );
 };

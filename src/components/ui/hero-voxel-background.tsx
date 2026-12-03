@@ -55,7 +55,7 @@ const VoxelGrid = ({ theme }: { theme: 'light' | 'dark' }) => {
   // Create a grid of voxels
   const voxels = useMemo(() => {
     const items = [];
-    const size = 12; // 12x12 grid
+    const size = 56; // large enough to fill the frame edge to edge
     const gap = 0.6; // Spacing
     
     // Palette based on theme
@@ -96,7 +96,7 @@ const VoxelGrid = ({ theme }: { theme: 'light' | 'dark' }) => {
   }, [theme]);
 
   return (
-    <Instances range={1000}>
+    <Instances range={3600} limit={3600}>
       <boxGeometry args={[0.5, 0.5, 0.5]} />
       <meshStandardMaterial roughness={0.3} metalness={0.1} />
       
@@ -113,7 +113,7 @@ export const HeroVoxelBackground = () => {
   return (
     <div className="absolute inset-0 z-0" style={{ backgroundColor: actualTheme === 'dark' ? 'transparent' : '#cbd5e1' }}>
       <Canvas
-        camera={{ position: [8, 8, 8], fov: 35 }}
+        camera={{ position: [9, 18, 9], fov: 35 }}
         eventSource={document.body} // Crucial: Listen to events on body to work behind content
         eventPrefix="client"
         shadows
@@ -139,7 +139,7 @@ export const HeroVoxelBackground = () => {
       </Canvas>
       
       {/* Fade overlay */}
-      <div className={`absolute inset-0 bg-gradient-to-b from-transparent via-transparent ${actualTheme === 'dark' ? 'to-background' : 'to-background/30'} pointer-events-none`} />
+      <div className="absolute inset-x-0 bottom-0 h-[15%] bg-gradient-to-b from-transparent to-background pointer-events-none" />
     </div>
   );
 };
@@ -166,8 +166,8 @@ function SceneContent({ theme }: { theme: 'light' | 'dark' }) {
 function CameraRig() {
   useFrame((state, delta) => {
     // Subtle camera movement following mouse
-    state.camera.position.x = THREE.MathUtils.lerp(state.camera.position.x, 8 + state.mouse.x * 2, 0.05);
-    state.camera.position.z = THREE.MathUtils.lerp(state.camera.position.z, 8 + state.mouse.y * 2, 0.05);
+    state.camera.position.x = THREE.MathUtils.lerp(state.camera.position.x, 9 + state.mouse.x * 2, 0.05);
+    state.camera.position.z = THREE.MathUtils.lerp(state.camera.position.z, 9 + state.mouse.y * 2, 0.05);
     state.camera.lookAt(0, 0, 0);
   });
   return null;

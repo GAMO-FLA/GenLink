@@ -1,182 +1,138 @@
-import React, { useRef, useMemo, useState } from 'react';
-import { Canvas, useFrame } from '@react-three/fiber';
-import { Instances, Instance, Environment, Float } from '@react-three/drei';
+import React, { useRef, useMemo, useLayoutEffect } from 'react';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { Instances, Instance } from '@react-three/drei';
 import { useTheme } from '@/contexts/ThemeContext';
 import * as THREE from 'three';
 
-const Hexagon = ({ position, color, restY = 0,...props }: any) => {
-  const ref = useRef<any>();
-  const [hovered, setHover] = useState(false);
-  
-  useFrame((state) => {
-    if (!ref.current) return;
-    
-    // Mouse interaction
-    const vec = new THREE.Vector3(position[0], position[1], position[2]);
-    vec.project(state.camera);
-    
-    const mouseX = state.mouse.x;
-    const mouseY = state.mouse.y;
-    
-    const dist = Math.sqrt(
-      Math.pow(vec.x - mouseX, 2) + 
-      Math.pow(vec.y - mouseY, 2)
-    );
-    
-    // Ripple/Wave effect
-    // When mouse is close, scale up and move up
-    const isClose = dist < 0.3;
-    
-    const targetScale = isClose ? 1.4 : 1;
-    const targetY = isClose ? restY + 0.5 : restY;
-    const targetRotation = isClose ? Math.PI / 6 : 0;
+const MAX_TILES = 3000;
+const RINGS = 2; // extra tile rings beyond every edge
+const GAP = 1.12; // pitch / tile size => visible grout
 
-    ref.current.scale.x = THREE.MathUtils.lerp(ref.current.scale.x, targetScale, 0.1);
-    ref.current.scale.z = THREE.MathUtils.lerp(ref.current.scale.z, targetScale, 0.1);
-    ref.current.position.y = THREE.MathUtils.lerp(ref.current.position.y, targetY, 0.1);
-    ref.current.rotation.y = THREE.MathUtils.lerp(ref.current.rotation.y, targetRotation, 0.05);
-    
-    // Color shift on hover (handled by material prop usually, but we can try to animate if needed)
-  });
+type Pointer = { x: number; z: number; active: boolean };
 
-  return (
-    <Instance
-      ref={ref}
-      position={position}
-      color={color}
-      {...props}
-    />
-  );
+const mulberry = (seed: number) => () => {
+  seed |= 0; seed = (seed + 0x6d2b79f5) | 0;
+  let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 };
 
-const HexGrid = ({ theme }: { theme: 'light' | 'dark' }) => {
-  const { items, rim } = useMemo(() => {
-    const items = [];
-    const radius = 20; // Grid size
-    const hexRadius = 0.6;
-    // Edge-to-edge tiling for a 6-segment cylinder (vertices on +z, edge normals on x).
-    // 1.03 spacing leaves a ~3% hairline gap that reads as grout.
-    const isDark = theme === 'dark';
-    // Light: real edge-to-edge layout with a visible grout gap (15%).
-    // Dark: original layout, unchanged.
-    const spacing = 1.15;
-    const xStep = isDark ? hexRadius * 2 : Math.sqrt(3) * hexRadius * spacing;
-    const zStep = isDark ? Math.sqrt(3) * hexRadius : 1.5 * hexRadius * spacing;
+// Pointy-top hex field (world units == CSS pixels) covering w x h with RINGS spare rings.
+const buildField = (w: number, h: number, isDark: boolean) => {
+  let R = w < 600 ? 22 : 30;
+  const count = (r: number) => {
+    const xs = Math.sqrt(3) * r * GAP;
+    const zs = 1.5 * r * GAP;
+    return (Math.ceil(w / xs) + 2 * RINGS + 1) * (Math.ceil(h / zs) + 2 * RINGS + 1);
+  };
+  while (count(R) > MAX_TILES) R *= 1.06;
+  const xs = Math.sqrt(3) * R * GAP;
+  const zs = 1.5 * R * GAP;
+  const rows = Math.ceil(h / zs) + 2 * RINGS + 1;
+  const cols = Math.ceil(w / xs) + 2 * RINGS + 1;
+  const rnd = mulberry(7);
 
-    const colors = {
-      base: isDark ? "#1e293b" : "#93b0d8", // slate-800 : pale blue-gray
-      highlight: isDark ? "#3b82f6" : "#3b82f6", // blue-500
-      accent: isDark ? "#6366f1" : "#6366f1", // indigo-500
-    };
-    const rim = "#64748b"; // slate-500 outline (light only)
-
-    // Hexagon grid logic
-    for (let q = -radius; q <= radius; q++) {
-      const r1 = Math.max(-radius, -q - radius);
-      const r2 = Math.min(radius, -q + radius);
-      for (let r = r1; r <= r2; r++) {
-        const x = xStep * (q + r/2);
-        const z = zStep * r;
-        
-        // Randomize initial height slightly
-        let y = (Math.random() - 0.5) * 0.2;
-
-        let color = colors.base;
-        let restY = 0;
-        const rand = Math.random();
-        if (rand > 0.95) { color = colors.highlight; restY = 0.12; }
-        else if (rand > 0.9) { color = colors.accent; restY = 0.12; }
-        if (!isDark) y = restY;
-
-        items.push({ position: [x, y, z], color, restY: isDark ? 0 : restY });
-      }
+  const shades = isDark ? ['#1e293b', '#243349', '#1a2436'] : ['#93b0d8', '#9ab6dc', '#8aa8d2'];
+  const items: { position: [number, number, number]; color: string; restY: number }[] = [];
+  for (let r = 0; r < rows; r++) {
+    const z = (r - (rows - 1) / 2) * zs;
+    const off = (r % 2) * xs * 0.5;
+    for (let c = 0; c < cols; c++) {
+      const x = (c - (cols - 1) / 2) * xs + off - xs * 0.25;
+      const v = rnd();
+      let color = shades[Math.floor(rnd() * shades.length)];
+      let restY = 0;
+      if (v > 0.95) { color = '#3b82f6'; restY = R * 0.12; }
+      else if (v > 0.9) { color = '#6366f1'; restY = R * 0.12; }
+      items.push({ position: [x, restY, z], color, restY });
     }
-    return { items, colors, rim };
-  }, [theme]);
-
-  if (theme === 'dark') {
-    return (
-      <Instances range={1500}>
-        <cylinderGeometry args={[0.6, 0.6, 0.2, 6]} />
-        <meshStandardMaterial roughness={0.2} metalness={0.5} />
-        {items.map((data, i) => (
-          <Hexagon key={i} {...data} />
-        ))}
-      </Instances>
-    );
   }
+  return { items, R };
+};
 
-  // Light: dark outlined base slab + slightly smaller, taller, lighter top => bevelled tile with a rim line
+const Hexagon = ({ position, color, restY, pointer, R, lift }: any) => {
+  const ref = useRef<any>();
+  useFrame(() => {
+    const m = ref.current;
+    if (!m) return;
+    const p: Pointer = pointer.current;
+    const dx = position[0] - p.x;
+    const dz = position[2] - p.z;
+    const close = p.active && dx * dx + dz * dz < R * 3 * (R * 3);
+    const s = close ? 1.12 : 1;
+    const y = restY + (close ? R * 0.35 : 0) + lift;
+    m.scale.x = THREE.MathUtils.lerp(m.scale.x, s, 0.12);
+    m.scale.z = THREE.MathUtils.lerp(m.scale.z, s, 0.12);
+    m.position.y = THREE.MathUtils.lerp(m.position.y, y, 0.12);
+  });
+  return <Instance ref={ref} position={position} color={color} />;
+};
+
+const Field = ({ isDark }: { isDark: boolean }) => {
+  const { size, camera, pointer: ndc } = useThree();
+  const { items, R } = useMemo(
+    () => buildField(size.width, size.height, isDark),
+    [size.width, size.height, isDark]
+  );
+  const group = useRef<THREE.Group>(null);
+  const pointer = useRef<Pointer>({ x: 0, z: 0, active: false });
+  const rim = isDark ? '#0b1220' : '#64748b';
+
+  useLayoutEffect(() => {
+    camera.up.set(0, 0, -1);
+    camera.position.set(0, 500, 0);
+    camera.lookAt(0, 0, 0);
+    camera.updateProjectionMatrix();
+  }, [camera, size.width, size.height]);
+
+  useFrame(() => {
+    pointer.current.x = (ndc.x * size.width) / 2;
+    pointer.current.z = (-ndc.y * size.height) / 2;
+    pointer.current.active = ndc.x !== 0 || ndc.y !== 0;
+    if (group.current) {
+      // very small mouse parallax, bounded well inside the spare rings
+      group.current.position.x = THREE.MathUtils.lerp(group.current.position.x, -ndc.x * R * 0.25, 0.05);
+      group.current.position.z = THREE.MathUtils.lerp(group.current.position.z, ndc.y * R * 0.25, 0.05);
+    }
+  });
+
+  const n = items.length;
   return (
-    <>
-      <Instances range={1500}>
-        <cylinderGeometry args={[0.6, 0.6, 0.38, 6]} />
-        <meshStandardMaterial roughness={0.7} metalness={0.05} />
-        {items.map((data, i) => (
-          <Hexagon key={i} {...data} color={rim} />
+    <group ref={group}>
+      <Instances key={`s${n}${isDark}`} range={n} limit={MAX_TILES + 200}>
+        <cylinderGeometry args={[R, R, R * 0.5, 6]} />
+        <meshStandardMaterial roughness={0.8} metalness={0.05} />
+        {items.map((d, i) => (
+          <Hexagon key={i} {...d} color={rim} pointer={pointer} R={R} lift={0} />
         ))}
       </Instances>
-      <Instances range={1500}>
-        <cylinderGeometry args={[0.53, 0.53, 0.42, 6]} />
+      <Instances key={`t${n}${isDark}`} range={n} limit={MAX_TILES + 200}>
+        <cylinderGeometry args={[R * 0.86, R * 0.86, R * 0.5, 6]} />
         <meshStandardMaterial roughness={0.55} metalness={0.05} />
-        {items.map((data, i) => (
-          <Hexagon key={i} {...data} />
+        {items.map((d, i) => (
+          <Hexagon key={i} {...d} pointer={pointer} R={R} lift={R * 0.06} />
         ))}
       </Instances>
-    </>
+    </group>
   );
 };
 
 export const HeroHexagonBackground = () => {
   const { actualTheme } = useTheme();
+  const isDark = actualTheme === 'dark';
 
   return (
-    <div className="absolute inset-0 z-0" style={{ backgroundColor: actualTheme === 'dark' ? 'transparent' : '#a3b1c6' }}>
+    <div className="absolute inset-0 z-0" style={{ backgroundColor: isDark ? '#0f172a' : '#a3b1c6' }}>
       <Canvas
-        camera={{ position: [0, 10, 10], fov: 40 }}
+        orthographic
+        camera={{ position: [0, 500, 0], zoom: 1, near: 0.1, far: 2000 }}
         eventSource={document.body}
         eventPrefix="client"
-        shadows
       >
-        <ambientLight intensity={actualTheme === 'dark' ? 0.5 : 0.55} />
-        <directionalLight
-          position={actualTheme === 'dark' ? [10, 10, 5] : [12, 8, 3]}
-          intensity={actualTheme === 'dark' ? 1 : 1.1}
-          castShadow 
-        />
-        <pointLight position={[-10, -10, -10]} intensity={0.5} color="#3b82f6" />
-        
-        {actualTheme === 'dark' && <Environment preset="city" />}
-        
-        <SceneContent theme={actualTheme} />
+        <ambientLight intensity={isDark ? 0.9 : 1.0} />
+        <directionalLight position={[120, 400, 80]} intensity={isDark ? 1.1 : 1.3} />
+        <Field isDark={isDark} />
       </Canvas>
-      
-      <div className={`absolute inset-0 bg-gradient-to-b from-transparent via-transparent ${actualTheme === 'dark' ? 'to-background' : 'to-background/30'} pointer-events-none`} />
     </div>
   );
 };
-
-function SceneContent({ theme }: { theme: 'light' | 'dark' }) {
-  const groupRef = useRef<THREE.Group>(null);
-
-  useFrame((state) => {
-    if (groupRef.current) {
-      // Scroll interaction: Tilt the whole grid
-      const scrollY = window.scrollY;
-      const targetRotationX = -Math.PI / 6 + (scrollY * 0.0005);
-      
-      groupRef.current.rotation.x = THREE.MathUtils.lerp(groupRef.current.rotation.x, targetRotationX, 0.1);
-      
-      // Mouse interaction: Slight tilt
-      const { mouse } = state;
-      groupRef.current.rotation.z = THREE.MathUtils.lerp(groupRef.current.rotation.z, mouse.x * 0.05, 0.05);
-      groupRef.current.rotation.y = THREE.MathUtils.lerp(groupRef.current.rotation.y, mouse.y * 0.05, 0.05);
-    }
-  });
-
-  return (
-    <group ref={groupRef} rotation={[-Math.PI / 6, 0, 0]}>
-       <HexGrid theme={theme} />
-    </group>
-  );
-}

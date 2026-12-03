@@ -86,15 +86,15 @@ export const Hero = () => {
   const prizeStats = formatPrizes(prizesCount);
 
   return (
-    <div className="relative min-h-screen w-full overflow-hidden bg-background">
+    <div className="relative min-h-screen w-full overflow-hidden bg-background flex items-center justify-center">
       <HeroBackground />
       
       {/* Content */}
-      <div className="relative z-20 h-full flex items-center justify-center pt-32 md:pt-40 pointer-events-none">
+      <div className="absolute inset-0 z-20 flex items-center justify-center pt-16 pointer-events-none">
         <div className="container mx-auto px-4 pointer-events-auto">
           <div className="max-w-5xl mx-auto text-center relative">
             {/* Text Backdrop for better readability against 3D background */}
-            <div className="absolute inset-0 -m-20 bg-background/30 backdrop-blur-[2px] rounded-[3rem] -z-10 mask-radial-faded" />
+            <div className="absolute -inset-x-16 -inset-y-16 -z-10 pointer-events-none" style={{ background: 'radial-gradient(ellipse at center, hsl(var(--background) / 0.8) 0%, hsl(var(--background) / 0.65) 45%, hsl(var(--background) / 0) 72%)' }} />
             
             <div
               className="space-y-12"
@@ -105,7 +105,7 @@ export const Hero = () => {
               >
                 <span className="gradient-text">{t('common.marketing.heroTitleLine1', 'Build the')}</span>
                 <br />
-                <span className="gradient-text-primary">{t('common.marketing.heroTitleLine2', 'future')}</span>
+                <span className="gradient-text-primary dark:from-accent-400 dark:to-accent-300">{t('common.marketing.heroTitleLine2', 'future')}</span>
               </h1>
 
               {/* Subtitle */}
@@ -153,7 +153,7 @@ export const Hero = () => {
                   className="flex items-center gap-3 px-6 py-3 rounded-lg bg-card/50 border border-border/50 backdrop-blur-sm hover:bg-card/80 transition-all duration-200"
                 >
                   <div className="p-2 rounded-lg bg-accent/10">
-                    <Terminal className="w-5 h-5 text-accent" />
+                    <Terminal className="w-5 h-5 text-accent dark:text-accent-400" />
                   </div>
                   <div className="text-left">
                     <div className="text-2xl font-bold text-foreground">
@@ -170,7 +170,7 @@ export const Hero = () => {
                   className="flex items-center gap-3 px-6 py-3 rounded-lg bg-card/50 border border-border/50 backdrop-blur-sm hover:bg-card/80 transition-all duration-200"
                 >
                   <div className="p-2 rounded-lg bg-accent/10">
-                    <Code className="w-5 h-5 text-accent" />
+                    <Code className="w-5 h-5 text-accent dark:text-accent-400" />
                   </div>
                   <div className="text-left">
                     <div className="text-2xl font-bold text-foreground">
@@ -187,7 +187,7 @@ export const Hero = () => {
                   className="flex items-center gap-3 px-6 py-3 rounded-lg bg-card/50 border border-border/50 backdrop-blur-sm hover:bg-card/80 transition-all duration-200"
                 >
                   <div className="p-2 rounded-lg bg-accent/10">
-                    <Zap className="w-5 h-5 text-accent" />
+                    <Zap className="w-5 h-5 text-accent dark:text-accent-400" />
                   </div>
                   <div className="text-left">
                     <div className="text-2xl font-bold text-foreground">

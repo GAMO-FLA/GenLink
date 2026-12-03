@@ -5,7 +5,9 @@ import { HeroHexagonBackground } from './hero-hexagon-background';
 import { HeroAuroraBackground } from './hero-aurora-background';
 
 type BackgroundVariant = 'voxel' | 'hexagon' | 'aurora';
-const BACKGROUND_VARIANTS: BackgroundVariant[] = ['hexagon', 'aurora', 'voxel'];
+// Only the hexagon field is in use: it fills the hero edge to edge and keeps the text readable.
+// Aurora leaves a bare corner on wide screens and voxel is too busy behind text; add them back here to rotate again.
+const BACKGROUND_VARIANTS: BackgroundVariant[] = ['hexagon'];
 const ROTATION_INTERVAL_MS = 24 * 60 * 60 * 1000;
 const STORAGE_KEY = 'heroBackgroundRotation';
 
@@ -75,38 +77,11 @@ export const HeroBackground = () => {
       {/* 3D Scene Selection */}
       {renderBackground()}
 
-      {/* Dark Mode Overlays */}
+      {/* Subtle tint (dark only) and a short fade at the bottom edge */}
       {isDark && (
-        <>
-          {/* Grid lines commented out as requested */}
-          {/* <div className="absolute inset-0 bg-tech-grid opacity-[0.02] pointer-events-none" /> */}
-          
-          <div className="absolute inset-0 bg-gradient-to-br from-accent/5 via-transparent to-primary/5 pointer-events-none" />
-          {/* Stronger fade at bottom for dark mode to blend with content */}
-          <div className="absolute inset-0 bg-gradient-to-b from-transparent via-background/50 to-background pointer-events-none" />
-        </>
+        <div className="absolute inset-0 bg-gradient-to-br from-accent/5 via-transparent to-primary/5 pointer-events-none" />
       )}
-
-      {/* Light Mode Overlays */}
-      {!isDark && (
-        <>
-          {/* Grid lines commented out as requested */}
-          {/* <div 
-            className="absolute inset-0 pointer-events-none" 
-            style={{
-              backgroundImage: `
-                linear-gradient(to right, rgba(0, 0, 0, 0.03) 1px, transparent 1px),
-                linear-gradient(to bottom, rgba(0, 0, 0, 0.03) 1px, transparent 1px)
-              `,
-              backgroundSize: '40px 40px',
-              maskImage: 'linear-gradient(to bottom, black 40%, transparent 100%)',
-              WebkitMaskImage: 'linear-gradient(to bottom, black 40%, transparent 100%)'
-            }}
-          /> */}
-          
-          <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-background pointer-events-none" />
-        </>
-      )}
+      <div className="absolute inset-x-0 bottom-0 h-[15%] bg-gradient-to-b from-transparent to-background pointer-events-none" />
     </div>
   );
 };
