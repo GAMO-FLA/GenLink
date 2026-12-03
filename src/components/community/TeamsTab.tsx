@@ -5,8 +5,8 @@ import { useI18n } from '@/contexts/I18nContext';
 import { SearchBar } from './SearchBar';
 import { TeamListItem } from './TeamListItem';
 import { TeamCard } from './TeamCard';
-import { ControlsRow, FilterSelect, LoadMore, RowSkeletons, rowListClass, type BrowseView } from './BrowseControls';
-import { EmptyState, ErrorState, PillButton, SkeletonGrid, siteGridColumns } from '@/components/site';
+import { ControlsRow, RowSkeletons, rowListClass, type BrowseView } from './BrowseControls';
+import { ClearFilters, EmptyState, ErrorState, LoadMore, PillButton, SiteSelect, SkeletonGrid, siteGridColumns } from '@/components/site';
 import { UsersRound } from 'lucide-react';
 import TeamDetailsModal from '@/components/teams/TeamDetailsModal';
 import { Team } from '@/types/team';
@@ -118,7 +118,7 @@ export const TeamsTab = () => {
         }
         filters={
           <>
-            <FilterSelect
+            <SiteSelect compact
               label={t('common.teams.availability', 'Availability')}
               value={availabilityFilter}
               onValueChange={(value) => setAvailabilityFilter(value as typeof availabilityFilter)}
@@ -126,8 +126,8 @@ export const TeamsTab = () => {
               <option value="All">{t('common.site.community.anyAvailability', 'Any availability')}</option>
               <option value="Available">{t('common.site.community.openToJoin', 'Open to join')}</option>
               <option value="Full">{t('common.site.community.fullTeams', 'Full teams')}</option>
-            </FilterSelect>
-            <FilterSelect
+            </SiteSelect>
+            <SiteSelect compact
               label={t('common.teams.submission', 'Submission')}
               value={submissionFilter}
               onValueChange={(value) => setSubmissionFilter(value as typeof submissionFilter)}
@@ -135,11 +135,11 @@ export const TeamsTab = () => {
               <option value="All">{t('common.site.community.anyStatus', 'Any status')}</option>
               <option value="Submitted">{t('common.site.community.hasSubmitted', 'Has submitted')}</option>
               <option value="Not Submitted">{t('common.site.community.notSubmitted', 'Not submitted')}</option>
-            </FilterSelect>
+            </SiteSelect>
             {filtersActive && (
-              <PillButton variant="ghost" size="md" onClick={clearFilters} className="col-span-2 justify-self-start">
-                {t('common.actions.clear', 'Clear')}
-              </PillButton>
+              <ClearFilters onClick={clearFilters} className="col-span-2 justify-self-start">
+                {t('common.site.community.clearFilters', 'Clear filters')}
+              </ClearFilters>
             )}
           </>
         }

@@ -25,7 +25,7 @@ const SignIn = () => {
   const searchParams = new URLSearchParams(location.search);
   const redirectUrl = searchParams.get('redirect');
 
-  // Redirect already-authenticated users away from sign-in
+  // Redirect already-authenticated users away from login
   useEffect(() => {
     if (!authLoading && user) {
       if (redirectUrl) {
@@ -49,7 +49,7 @@ const SignIn = () => {
       const { user } = await signIn({ email, password });
 
       if (!user) {
-        throw new Error('No user returned from sign in');
+        throw new Error('No user returned from log in');
       }
 
       // Check email verification for partners and participants (but not admins)
@@ -79,7 +79,7 @@ const SignIn = () => {
         navigate('/dashboard');
       }
     } catch (error: unknown) {
-      console.error('Sign in error:', error);
+      console.error('Log in error:', error);
       const message = error instanceof Error ? error.message : t('common.auth.invalidCredentials', 'Invalid email or password');
       setError(message);
       toast.error(message);
@@ -93,7 +93,7 @@ const SignIn = () => {
   return (
     <AuthLayout
       title={t('common.site.signIn.title', 'Welcome back.')}
-      subtitle={t('common.site.signIn.subtitle', 'Sign in to pick up where you left off.')}
+      subtitle={t('common.site.signIn.subtitle', 'Log in to pick up where you left off.')}
       footer={
         <p>
           {t('common.site.signIn.noAccount', 'No account yet?')}{' '}
@@ -152,7 +152,7 @@ const SignIn = () => {
         </div>
 
         <PillButton type="submit" size="lg" loading={isLoading} className="mt-8 w-full">
-          {t('common.site.signIn.submit', 'Sign in')}
+          {t('common.site.signIn.submit', 'Log in')}
         </PillButton>
       </form>
     </AuthLayout>

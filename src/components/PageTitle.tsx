@@ -5,15 +5,15 @@ const BRAND = 'GenLink';
 
 // First matching prefix wins, so list longer paths before shorter ones.
 const TITLES: Array<[string, string]> = [
-  ['/admin/login', 'Admin Sign In'],
+  ['/admin/login', 'Admin log in'],
   ['/admin/dashboard', 'Admin Dashboard'],
   ['/partner/dashboard', 'Partner Dashboard'],
   ['/partner-pending', 'Application Pending'],
   ['/dashboard', 'Dashboard'],
   ['/onboarding', 'Welcome'],
-  ['/signin', 'Sign In'],
-  ['/signup', 'Sign Up'],
-  ['/forgot-password', 'Reset Password'],
+  ['/signin', 'Log in'],
+  ['/signup', 'Sign up'],
+  ['/forgot-password', 'Reset password'],
   ['/email-verification', 'Verify Email'],
   ['/verify', 'Verify'],
   ['/challenges', 'Challenges'],

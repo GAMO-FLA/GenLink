@@ -89,11 +89,11 @@ export const Header = () => {
   const handleLogout = async () => {
     try {
       await signOut();
-      toast.success(t('common.auth.signedOutSuccess', 'Signed out successfully'));
+      toast.success(t('common.site.auth.loggedOut', 'Logged out successfully'));
       navigate('/');
     } catch (error) {
       console.error('Logout error:', error);
-      toast.error(t('common.auth.signOutError', 'Error signing out'));
+      toast.error(t('common.site.auth.logOutError', 'Error logging out'));
     }
   };
 
@@ -116,7 +116,7 @@ export const Header = () => {
   return (
     <header
       className={cn(
-        'fixed inset-x-0 top-0 z-[100] border-b bg-site-canvas text-site-ink transition-[border-color] duration-200',
+        'fixed inset-x-0 top-0 z-[45] border-b bg-site-canvas text-site-ink transition-[border-color] duration-200',
         scrolled ? 'border-site-hairline' : 'border-transparent',
       )}
     >
@@ -169,7 +169,7 @@ export const Header = () => {
                   <DropdownMenuSeparator className="bg-site-hairline" />
                   <DropdownMenuItem onClick={() => handleLogout()} className={menuItemClass}>
                     <LogOut className="size-4" aria-hidden="true" />
-                    {t('common.nav.signOut', 'Sign Out')}
+                    {t('common.site.nav.logOut', 'Log out')}
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
@@ -240,7 +240,7 @@ export const Header = () => {
                       }}
                     >
                       <LogOut aria-hidden="true" />
-                      {t('common.nav.signOut', 'Sign Out')}
+                      {t('common.site.nav.logOut', 'Log out')}
                     </PillButton>
                   </>
                 ) : (

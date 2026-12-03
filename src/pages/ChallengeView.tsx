@@ -17,7 +17,7 @@ import { Team } from '@/types/team';
 import { formatCurrency } from '@/lib/currency';
 import { cn, copyToClipboard } from '@/lib/utils';
 import {
-  SitePage, Section, Panel, SiteCard, Heading, MonoLabel, StatusTag, PillButton, PillTabs,
+  SitePage, Section, Panel, SiteCard, Heading, MonoLabel, StatusTag, PillButton, PillTabs, BackLink, Fact,
   EmptyState, Shimmer, SiteFAQ, openExternal, safeExternalUrl,
 } from '@/components/site';
 
@@ -140,7 +140,7 @@ export default function ChallengeView() {
         // Format the challenge data
         const challengeData = {
           id: challengeSnap.id,
-          title: data.title || t('common.marketing.unnamedChallenge', 'Unnamed Challenge'),
+          title: data.title || t('common.marketing.unnamedChallenge', 'Unnamed challenge'),
           organizer: data.companyInfo?.name || t('common.marketing.unknownOrganization', 'Unknown Organization'),
           organizerLogo: data.companyInfo?.logoUrl || null,
           organizerWebsite: data.companyInfo?.website || null,
@@ -422,13 +422,13 @@ const handleJoinAsTeam = async (teamId: string) => {
             description={
               user
                 ? t('common.challengeView.privateChallengeNoAccess', 'This challenge is private and requires an invitation to access. Contact the organizer to request access.')
-                : t('common.challengeView.privateChallengeSignIn', 'This challenge is private. Please sign in to check if you have access.')
+                : t('common.challengeView.privateChallengeSignIn', 'This challenge is private. Please log in to check if you have access.')
             }
             action={
               <div className="flex flex-col justify-center gap-3 sm:flex-row">
                 {!user && (
                   <PillButton onClick={() => navigate(`/signin?redirect=${encodeURIComponent(`/challenge/${id}`)}`)}>
-                    {t('common.site.challenge.signIn', 'Sign in')}
+                    {t('common.site.challenge.signIn', 'Log in')}
                   </PillButton>
                 )}
                 <PillButton variant="outline" onClick={() => navigate('/challenges')}>
@@ -447,6 +447,7 @@ const handleJoinAsTeam = async (teamId: string) => {
     return (
       <SitePage>
         <Section width="narrow" className="pb-16 md:pb-24">
+          <h1 className="sr-only">{t('common.challengeView.challengeNotFound', 'Challenge not found')}</h1>
           <EmptyState
             icon={<SearchX />}
             title={t('common.challengeView.challengeNotFound', 'Challenge not found')}
@@ -554,10 +555,7 @@ const handleJoinAsTeam = async (teamId: string) => {
       <div className="relative">
         {/* Header */}
         <Section flush className="pt-4 md:pt-6">
-          <PillButton variant="ghost" size="sm" className="-ml-3 mb-3 h-10" onClick={() => navigate('/challenges')}>
-            <ArrowLeft aria-hidden="true" />
-            {t('common.site.challenge.back', 'All challenges')}
-          </PillButton>
+          <BackLink to="/challenges">{t('common.site.challenge.back', 'All challenges')}</BackLink>
 
           <Panel>
             <div className="p-6 md:p-10">
@@ -573,7 +571,7 @@ const handleJoinAsTeam = async (teamId: string) => {
                     ))}
                   </div>
 
-                  <Heading level={1} className="mt-5 max-w-4xl !text-[clamp(2rem,1.4rem+2.6vw,3.25rem)] [overflow-wrap:anywhere]">
+                  <Heading level={1} className="mt-4 max-w-4xl !text-[clamp(2rem,1.4rem+2.6vw,3.25rem)] [overflow-wrap:anywhere]">
                     {challenge.title}
                   </Heading>
 
@@ -598,7 +596,7 @@ const handleJoinAsTeam = async (teamId: string) => {
                 )}
               </div>
 
-              <dl className="mt-8 grid grid-cols-2 gap-x-6 gap-y-6 border-t border-site-hairline pt-6 md:grid-cols-4 md:pt-8">
+              <dl className="mt-8 grid grid-cols-2 gap-x-6 gap-y-6 border-t border-site-hairline pt-6 md:grid-cols-4">
                 <Fact label={t('common.challengeView.prize', 'Prize')}>{prizeLabel}</Fact>
                 <Fact label={t('common.challengeView.deadline', 'Deadline')}>
                   {deadlineDate ? format(deadlineDate, 'MMM d, yyyy') : t('common.challengeView.noDeadline', 'No deadline')}
@@ -938,7 +936,7 @@ const handleJoinAsTeam = async (teamId: string) => {
                                   className="h-10"
                                   onClick={() => {
                                     copyToClipboard(resource.link);
-                                    toast.success(t('common.challengeView.apiKeyCopied', 'API Key copied to clipboard'));
+                                    toast.success(t('common.challengeView.apiKeyCopied', 'API key copied to clipboard'));
                                   }}
                                 >
                                   {t('common.site.challenge.copyKey', 'Copy key')}
@@ -1150,7 +1148,7 @@ const handleJoinAsTeam = async (teamId: string) => {
 
             {/* Action card: first on phones, sticky beside the content on desktop */}
             <aside className="order-first min-w-0 lg:sticky lg:top-24 lg:order-none lg:self-start">
-              <SiteCard>
+              <SiteCard className="!p-6">
                 <MonoLabel as="p">{t('common.site.challenge.timeLeft', 'Time left')}</MonoLabel>
                 {challenge.daysLeft !== null && challenge.daysLeft > 0 ? (
                   <p className="mt-2 flex items-baseline gap-2">
@@ -1215,7 +1213,7 @@ const handleJoinAsTeam = async (teamId: string) => {
 
                 {canJoin && !user && (
                   <p className="mt-4 text-sm leading-6 text-site-body text-pretty">
-                    {t('common.site.challenge.signInNote', 'You will be asked to sign in before you join.')}
+                    {t('common.site.challenge.signInNote', 'You will be asked to log in before you join.')}
                   </p>
                 )}
               </SiteCard>
@@ -1356,16 +1354,6 @@ function Prose({ text, className }: { text: string; className?: string }) {
   );
 }
 
-/** Mono label over a value, for the key facts rows. */
-function Fact({ label, children }: { label: ReactNode; children: ReactNode }) {
-  return (
-    <div className="min-w-0">
-      <MonoLabel as="dt">{label}</MonoLabel>
-      <dd className="mt-1.5 line-clamp-2 text-lg font-semibold leading-6 tabular-nums text-site-ink [overflow-wrap:anywhere]">{children}</dd>
-    </div>
-  );
-}
-
 /** One step on the vertical hairline timeline. */
 function TimelineItem({ date, title, strong = false }: { date: ReactNode; title: ReactNode; strong?: boolean }) {
   return (
@@ -1412,7 +1400,7 @@ const ChallengeSkeleton = () => (
             <Shimmer className="size-10 rounded-full" />
             <Shimmer className="h-4 w-48" />
           </div>
-          <div className="mt-8 grid grid-cols-2 gap-x-6 gap-y-6 border-t border-site-hairline pt-6 md:grid-cols-4 md:pt-8">
+          <div className="mt-8 grid grid-cols-2 gap-x-6 gap-y-6 border-t border-site-hairline pt-6 md:grid-cols-4">
             {Array.from({ length: 4 }).map((_, i) => (
               <div key={i}>
                 <Shimmer className="h-3 w-20" />
@@ -1454,7 +1442,7 @@ const ChallengeSkeleton = () => (
         </div>
 
         <div className="order-first min-w-0 lg:order-none">
-          <div className="rounded-card border border-site-hairline bg-site-card p-6 md:p-8">
+          <div className="rounded-card border border-site-hairline bg-site-card p-6">
             <Shimmer className="h-3 w-20" />
             <Shimmer className="mt-3 h-10 w-32" />
             <Shimmer className="mt-4 h-4 w-56 max-w-full" />

@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { ChevronDown, Search, X } from 'lucide-react';
+import { Search } from 'lucide-react';
 import { db } from '@/lib/firebase';
 import { collection, query, where, getDocs, orderBy, limit } from 'firebase/firestore';
 import { format } from 'date-fns';
@@ -8,58 +8,26 @@ import { formatCurrency, convertToUSD } from '@/lib/currency';
 import { useI18n } from '@/contexts/I18nContext';
 import { cn } from '@/lib/utils';
 import {
+  ClearFilters,
   EmptyState,
   ErrorState,
+  Fact,
   Heading,
   Lede,
   MonoLabel,
   PillButton,
   PillTabs,
+  SearchInput,
   Section,
   Shimmer,
   SiteCard,
-  SiteInput,
+  SiteSelect,
   SkeletonGrid,
   StatusTag,
-  siteInputClass,
+  coverFor,
 } from '@/components/site';
 
 const PLACEHOLDER_IMAGE = '/placeholder.svg';
-
-// Cover used when a challenge has no image: one of the site gradients, always the same for a given id.
-const COVER_GRADIENTS = [
-  { className: 'site-gradient-sunrise', ink: 'text-[#131619]' },
-  { className: 'site-gradient-meadow', ink: 'text-[#131619]' },
-  { className: 'site-gradient-ocean', ink: 'text-[#fff]' },
-  { className: 'site-gradient-blossom', ink: 'text-[#131619]' },
-  { className: 'site-gradient-dusk', ink: 'text-[#fff]' },
-] as const;
-
-function coverFor(id: string) {
-  let hash = 0;
-  for (let i = 0; i < id.length; i += 1) hash = (hash * 31 + id.charCodeAt(i)) >>> 0;
-  return COVER_GRADIENTS[hash % COVER_GRADIENTS.length];
-}
-
-function FilterSelect({ label, className, children, ...props }: React.SelectHTMLAttributes<HTMLSelectElement> & { label: string }) {
-  return (
-    <div className={cn('relative min-w-0', className)}>
-      <select aria-label={label} className={cn(siteInputClass, 'cursor-pointer appearance-none truncate pr-10 text-[15px]')} {...props}>
-        {children}
-      </select>
-      <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 size-4 -translate-y-1/2 text-site-body" aria-hidden="true" />
-    </div>
-  );
-}
-
-function Fact({ label, className, children }: { label: string; className?: string; children: React.ReactNode }) {
-  return (
-    <div className={cn('min-w-0', className)}>
-      <MonoLabel as="dt" className="block text-[11px]">{label}</MonoLabel>
-      <dd className="mt-1 truncate text-[15px] font-medium tabular-nums text-site-ink">{children}</dd>
-    </div>
-  );
-}
 
 function ChallengeCard({ challenge }) {
   const { t } = useI18n();
@@ -159,6 +127,7 @@ function ChallengeCard({ challenge }) {
           <dl className="grid grid-cols-[minmax(0,1fr)_auto_auto] gap-x-6 gap-y-3 border-t border-site-hairline pt-5">
             {hasPrize && (
               <Fact
+                size="sm"
                 label={t('common.site.challenges.factPrize', 'Prize')}
                 className="col-span-full min-[380px]:col-span-1 lg:col-span-full xl:col-span-1"
               >
@@ -166,9 +135,9 @@ function ChallengeCard({ challenge }) {
               </Fact>
             )}
             {hasDeadline && (
-              <Fact label={t('common.site.challenges.factDeadline', 'Deadline')}>{format(deadlineDate, 'MMM d, yyyy')}</Fact>
+              <Fact size="sm" label={t('common.site.challenges.factDeadline', 'Deadline')}>{format(deadlineDate, 'MMM d, yyyy')}</Fact>
             )}
-            <Fact label={t('common.site.challenges.factJoined', 'Joined')}>{challenge.participants}</Fact>
+            <Fact size="sm" label={t('common.site.challenges.factJoined', 'Joined')}>{challenge.participants}</Fact>
           </dl>
         </div>
       </div>
@@ -248,7 +217,7 @@ export default function PublicChallenges() {
 
           const challenge = {
             id: doc.id,
-            title: data.title || t('common.marketing.unnamedChallenge', 'Unnamed Challenge'),
+            title: data.title || t('common.marketing.unnamedChallenge', 'Unnamed challenge'),
             organizer: data.companyInfo?.name || t('common.marketing.unknownOrganization', 'Unknown Organization'),
             organizerLogo: data.companyInfo?.logoUrl || null,
             prize: data.prize || t('common.marketing.noPrize', 'No prize'),
@@ -417,31 +386,24 @@ export default function PublicChallenges() {
         )}
       >
         <div className="sm:col-span-2 lg:col-span-1">
-          <SiteInput
-            type="search"
-            icon={<Search />}
-            aria-label={t('common.site.challenges.searchLabel', 'Search challenges')}
-            placeholder={t('common.site.challenges.searchPlaceholder', 'Search by title, organizer or skill')}
-            autoComplete="off"
-            enterKeyHint="search"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-          />
+          <SearchInput label={t('common.site.challenges.searchLabel', 'Search challenges')} placeholder={t('common.site.challenges.searchPlaceholder', 'Search by title, organizer or skill')} value={searchTerm} onChange={setSearchTerm} />
         </div>
         {showCategories && (
-          <FilterSelect
+          <SiteSelect
+            compact
             label={t('common.projects.categories', 'Categories')}
             value={selectedCategory}
             onChange={(e) => setSelectedCategory(e.target.value)}
           >
-            <option value="">{t('common.projects.allCategories', 'All Categories')}</option>
+            <option value="">{t('common.projects.allCategories', 'All categories')}</option>
             {availableCategories.map((category) => (
               <option key={category} value={category}>{category}</option>
             ))}
-          </FilterSelect>
+          </SiteSelect>
         )}
-        <FilterSelect
-          label={t('common.challenges.awardRange', 'Award Range')}
+        <SiteSelect
+            compact
+          label={t('common.challenges.awardRange', 'Award range')}
           value={activePrizeRange}
           onChange={(e) => updateFilter('prizeRange', e.target.value)}
         >
@@ -458,9 +420,10 @@ export default function PublicChallenges() {
                       : t('common.challenges.over10k', 'Over $10,000')}
             </option>
           ))}
-        </FilterSelect>
-        <FilterSelect
-          label={t('common.projects.sortBy', 'Sort By')}
+        </SiteSelect>
+        <SiteSelect
+            compact
+          label={t('common.projects.sortBy', 'Sort by')}
           value={sortBy}
           onChange={(e) => setSortBy(e.target.value)}
           className={showCategories ? 'sm:col-span-2 lg:col-span-1' : undefined}
@@ -474,7 +437,7 @@ export default function PublicChallenges() {
                   : t('common.site.challenges.sortDeadline', 'Closing soon')}
             </option>
           ))}
-        </FilterSelect>
+        </SiteSelect>
       </div>
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
@@ -496,10 +459,9 @@ export default function PublicChallenges() {
           }))}
         />
         {hasActiveFilters && (
-          <PillButton variant="ghost" size="sm" className="shrink-0" onClick={resetFilters}>
-            <X aria-hidden="true" />
+          <ClearFilters onClick={resetFilters}>
             {t('common.site.challenges.clear', 'Clear filters')}
-          </PillButton>
+          </ClearFilters>
         )}
       </div>
 

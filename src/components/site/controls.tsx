@@ -15,7 +15,7 @@ import {
 export function SiteLogo({ className }: { className?: string }) {
   const { t } = useI18n();
   return (
-    <Link to="/" className={cn('inline-flex items-center gap-2.5 rounded-field', className)} aria-label={t('common.site.nav.homeLabel', 'GenLink home')}>
+    <Link to="/" className={cn('inline-flex min-h-10 items-center gap-2.5 rounded-field', className)} aria-label={t('common.site.nav.homeLabel', 'GenLink home')}>
       <img src="/logo1.png" alt="" width={32} height={32} className="h-8 w-auto" />
       <span className="text-[22px] font-semibold leading-none tracking-[-0.03em] text-site-ink">GenLink</span>
     </Link>

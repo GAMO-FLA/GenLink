@@ -37,7 +37,7 @@ export default function FeaturedChallenges() {
           return {
             id: doc.id,
             challengeId: doc.id,
-            title: data.title || t('common.marketing.unnamedChallenge', 'Unnamed Challenge'),
+            title: data.title || t('common.marketing.unnamedChallenge', 'Unnamed challenge'),
             organizer: data.companyInfo?.name || t('common.marketing.unknownOrganization', 'Unknown Organization'),
             prize: data.total_prize ? formatCurrency(data.total_prize, data.currency) : t('common.marketing.noPrize', 'No prize'),
             participants: data.participants || 0,

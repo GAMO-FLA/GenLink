@@ -48,7 +48,7 @@ export function AuthShowcase() {
       </div>
       <div className="p-6">
         <MonoLabel>{t('common.site.auth.showcaseEyebrow', 'How it works')}</MonoLabel>
-        <p className="site-h4 mt-3">{t('common.site.auth.showcaseHeadline', 'Real challenges. Real builders.')}</p>
+        <p className="site-h4 mt-3">{t('common.site.auth.showcaseHeadline', 'Real challenges from real organizations.')}</p>
       </div>
     </div>
   );

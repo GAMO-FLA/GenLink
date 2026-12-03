@@ -67,6 +67,13 @@ max `max-w-[65ch]`. Numbers, dates, money: `tabular-nums`. `site-link` for inlin
 <Reveal delay={0.05}>…</Reveal>                // scroll reveal, once; use sparingly, never on every element
 <SiteFAQ items={[{ q, a }]} />
 <SiteLogo />  <SiteThemeToggle />  <SiteLanguageMenu />
+<SiteSelect label="Sort by" compact value={v} onChange={…} onValueChange={setV}>…options…</SiteSelect>   // native select; `compact` in filter rows, plain inside a Field
+<SearchInput label="Search projects" placeholder="…" value={q} onChange={setQ} />   // browse-page search with its own clear button
+<ClearFilters onClick={reset}>Clear filters</ClearFilters>   <LoadMore loading={busy} onClick={more}>Load more</LoadMore>
+<BackLink to="/projects">All projects</BackLink>             // above a detail page's header panel, never inside it
+<dl><Fact label="Prize">$5,000</Fact></dl>                    // 18px key fact; size="sm" for the facts row at the foot of a card
+<Avatar name="Ada Obi" photo={url} size="xs|sm|lg" />         // round, initials fallback, decorative
+coverFor(id)                                                  // { className, ink }: gradient stand-in cover, stable per id
 ```
 
 `PillButton` defaults to `type="button"`; pass `type="submit"` in forms. `loading` keeps the label,
@@ -82,9 +89,14 @@ on `<body>` too, so `site-*` classes work inside them; give their content explic
   count beside or under it, then a `PillTabs`/filter row, then a grid with `gap-6`.
 - Feature row: two columns at `lg`; one side a gradient `Panel` holding a white card mock, the
   other an `h3`, one paragraph, a `HairlineList` of exactly three items. Alternate sides.
-- Detail page head: `Panel gradient="plain"` with `StatusTag`, `Heading level={1}` at a reduced
-  size (`!text-[clamp(2rem,1.4rem+2.6vw,3.25rem)]`), key facts as `MonoLabel` + value pairs, one
-  primary `PillButton`. Below: `lg:grid-cols-[1fr_360px]`, sticky side card `lg:sticky lg:top-24`.
+- Detail page head: `<Section flush className="pt-4 md:pt-6">`, a `BackLink`, then `Panel gradient="plain"`
+  (optional colour band `h-24 md:h-32` on top, body `p-6 md:p-10`) with `StatusTag`s, `Heading level={1}`
+  at a reduced size (`mt-4 max-w-4xl !text-[clamp(2rem,1.4rem+2.6vw,3.25rem)]`), one 18/28 line under it
+  (`mt-3`), key facts as a `<dl className="mt-8 … border-t pt-6">` of `Fact`s. Below, `mt-6 md:mt-8`:
+  `lg:grid-cols-[minmax(0,1fr)_360px] gap-6 lg:gap-8`, cards with `site-h4` headings, side card `!p-6`
+  in `lg:sticky lg:top-24`. Not found: `<Section width="narrow">`, an sr-only `h1`, `EmptyState` with a back button.
+- Words: "Log in" / "Sign up" (never "Sign in", "Create account"); "challenge" for the unit of work;
+  "participants" for the people who enter, "organizations" for those who host; "Help Center" is a name.
 - Long text from data: `break-words` plus `line-clamp-2`/`truncate` with `min-w-0` on flex children.
 - Images from data: fixed `aspect-*` box, `object-cover`, `bg-site-sunken` behind, sensible `alt`.
 

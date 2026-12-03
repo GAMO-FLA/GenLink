@@ -111,7 +111,7 @@ export const LegalLayout = ({ label, title, intro, dateLine, highlights, section
         </MonoLabel>
       </Section>
 
-      <Section flush className="pb-20 pt-10 md:pb-28 md:pt-14">
+      <Section flush className="pb-16 pt-10 md:pb-24 md:pt-14">
         <div className="border-t border-site-hairline pt-8 lg:grid lg:grid-cols-[232px_minmax(0,760px)] lg:gap-x-16 lg:pt-12 xl:gap-x-24">
           <nav aria-label={contentsLabel} className="hidden lg:sticky lg:top-24 lg:block lg:max-h-[calc(100vh-7.5rem)] lg:self-start lg:overflow-y-auto">
             <MonoLabel as="p" className="mb-3">

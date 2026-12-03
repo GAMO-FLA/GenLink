@@ -29,7 +29,7 @@ const CookiePolicy = () => {
       name: t('common.cookies.tp.firebaseName', 'Firebase and Google Cloud'),
       text: t(
         'common.cookies.tp.firebaseText',
-        'We use Firebase (Google) for sign-in, our database, file storage and server functions. These services receive technical data such as your IP address when the app communicates with them, and the sign-in session is stored on your device as described above.'
+        'We use Firebase (Google) for login, our database, file storage and server functions. These services receive technical data such as your IP address when the app communicates with them, and the login session is stored on your device as described above.'
       ),
     },
     {
@@ -72,7 +72,7 @@ const CookiePolicy = () => {
         <p className={legalBodyClass}>
           {t(
             'common.cookies.s1.body',
-            'Cookies are small text files a website places on your device. Similar technologies, such as local storage, session storage and IndexedDB, do the same job inside your browser. They let a site remember who you are signed in as, or how you like it to look. In this policy we use "cookies" to mean all of these.'
+            'Cookies are small text files a website places on your device. Similar technologies, such as local storage, session storage and IndexedDB, do the same job inside your browser. They let a site remember who you are logged in as, or how you like it to look. In this policy we use "cookies" to mean all of these.'
           )}
         </p>
       ),
@@ -155,7 +155,7 @@ const CookiePolicy = () => {
           <p className={legalBodyClass}>
             {t(
               'common.cookies.s4.body',
-              'You can change or withdraw your choice at any time; withdrawing is as easy as giving it. If your browser sends a Global Privacy Control signal, optional categories stay off until you turn them on yourself. You can also delete or block cookies and site data in your browser settings, but parts of GenLink, such as staying signed in, may stop working.'
+              'You can change or withdraw your choice at any time; withdrawing is as easy as giving it. If your browser sends a Global Privacy Control signal, optional categories stay off until you turn them on yourself. You can also delete or block cookies and site data in your browser settings, but parts of GenLink, such as staying logged in, may stop working.'
             )}
           </p>
           <PillButton variant="outline" className="mt-6" onClick={openCookieSettings}>
@@ -183,7 +183,7 @@ const CookiePolicy = () => {
   return (
     <LegalLayout
       label={t('common.cookies.badge', 'Cookie Policy')}
-      title={t('common.cookies.pageTitle', 'How GenLink Uses Cookies')}
+      title={t('common.cookies.pageTitle', 'How GenLink uses cookies')}
       intro={t(
         'common.cookies.pageIntro',
         'This page lists exactly what GenLink stores on your device or loads from other providers, why, and how you can control it.'
@@ -205,7 +205,7 @@ const CookiePolicy = () => {
             .
           </>
         ),
-        actionLabel: t('common.cookies.contactSupport', 'Contact Support'),
+        actionLabel: t('common.cookies.contactSupport', 'Contact support'),
         note: dateLine,
       }}
     />

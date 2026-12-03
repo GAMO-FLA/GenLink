@@ -101,7 +101,7 @@ export const CookiePreferences = ({ open, onOpenChange }: CookiePreferencesProps
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       {/* `site` on the content: the dialog is portalled to <body>, which only carries the theme on public pages.
-          z-[120]: the fixed site header is z-[100] and would otherwise cover the title and close button on phones.
+          z-[120] keeps the title and close button above every other layer on phones.
           The last-child rules give the built-in close button a 40px target. */}
       <DialogContent className="site z-[120] max-h-[90vh] [&>button:last-child]:right-3 [&>button:last-child]:top-3 [&>button:last-child]:flex [&>button:last-child]:h-10 [&>button:last-child]:w-10 [&>button:last-child]:items-center [&>button:last-child]:justify-center [&>button:last-child]:rounded-full w-[calc(100%-2rem)] gap-0 overflow-y-auto rounded-card border border-site-hairline bg-site-card p-6 text-site-ink shadow-site-lg sm:max-w-xl sm:rounded-card sm:p-8">
         <DialogHeader className="space-y-2 pr-6 text-left">
@@ -124,7 +124,7 @@ export const CookiePreferences = ({ open, onOpenChange }: CookiePreferencesProps
             title={t('common.cookies.necessaryTitle', 'Strictly necessary')}
             description={t(
               'common.cookies.necessaryDesc',
-              'Required to sign in, keep your session secure and remember this choice. Always on.'
+              'Required to log in, keep your session secure and remember this choice. Always on.'
             )}
             checked
             disabled

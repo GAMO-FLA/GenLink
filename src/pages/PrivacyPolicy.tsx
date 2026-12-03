@@ -7,42 +7,42 @@ const effectiveDate = 'April 5, 2026';
 const privacySections = [
   {
     id: 'information-we-collect',
-    title: '1. Information We Collect',
+    title: '1. Information we collect',
     body: 'We collect information needed to run GenLink effectively: account details (such as name and email), profile and role details, challenge and team activity, support conversations, and technical usage data for performance and reliability.',
   },
   {
     id: 'how-we-use-information',
-    title: '2. How We Use Your Information',
+    title: '2. How we use your information',
     body: 'We use data to authenticate users, manage profiles, support challenge participation, enable teams and community features, deliver notifications, process support requests, and improve platform quality and safety.',
   },
   {
     id: 'visibility-community-data',
-    title: '3. Visibility & Community Data',
+    title: '3. Visibility and community data',
     body: 'Certain profile and collaboration details may be visible to other users depending on your settings and feature context, such as teams, project showcases, and public community spaces. You can update visibility settings in your account where available.',
   },
   {
     id: 'notifications-communications',
-    title: '4. Notifications & Communications',
+    title: '4. Notifications and communications',
     body: 'GenLink may send service-related communications, challenge updates, team activity alerts, and support responses. You can manage notification preferences for eligible channels within the platform.',
   },
   {
     id: 'data-sharing',
-    title: '5. Data Sharing',
+    title: '5. Data sharing',
     body: 'We do not sell your personal data. Information may be shared with trusted service providers that support core platform operations, with challenge or program operators when needed for participation workflows, and when legally required.',
   },
   {
     id: 'security-storage',
-    title: '6. Security & Storage',
+    title: '6. Security and storage',
     body: 'We apply technical and organizational safeguards designed to protect user information. No system is perfectly secure, but we continuously improve controls to reduce risk and respond quickly to suspicious activity.',
   },
   {
     id: 'retention-deletion',
-    title: '7. Retention & Deletion',
+    title: '7. Retention and deletion',
     body: 'Data is retained for as long as needed to provide services, resolve disputes, maintain integrity of community and challenge records, and meet legal obligations. Deletion requests are evaluated based on account state and required records.',
   },
   {
     id: 'your-choices',
-    title: '8. Your Choices',
+    title: '8. Your choices',
     body: 'You may request access or correction of account information and can adjust selected settings directly in-app. For privacy-related requests, contact support through the Help Center so the team can verify and process your request safely.',
   },
 ];
@@ -50,17 +50,17 @@ const privacySections = [
 const privacyCards = [
   {
     icon: Database,
-    title: 'Data With Purpose',
+    title: 'Data with purpose',
     text: 'We process only what is needed to deliver platform features and operations.',
   },
   {
     icon: Bell,
-    title: 'Controlled Notifications',
+    title: 'Controlled notifications',
     text: 'You can manage communication preferences where options are available.',
   },
   {
     icon: Lock,
-    title: 'Security First',
+    title: 'Security first',
     text: 'Protection controls are applied across account and application workflows.',
   },
 ];
@@ -79,9 +79,9 @@ const PrivacyPolicy = () => {
         content: <p className={legalBodyClass}>{section.body}</p>,
       }))}
       closing={{
-        title: 'Need A Privacy Request?',
+        title: 'Need a privacy request?',
         body: 'Use the Help Center to submit access, correction, or deletion-related requests. We may ask for account verification before acting on sensitive changes.',
-        actionLabel: 'Contact Support',
+        actionLabel: 'Contact support',
         note: 'We may update this policy as platform features and legal obligations evolve.',
       }}
     />

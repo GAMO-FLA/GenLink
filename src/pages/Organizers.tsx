@@ -111,7 +111,7 @@ const Organizers = () => {
                 {t('common.site.organizers.hero.title', 'Turn hard problems into working solutions')}
               </h1>
               <p className="site-lede mt-6 max-w-md text-pretty !text-[#3d3a35]">
-                {t('common.organizers.hero.subtitle', 'Host challenges and hackathons. Reach the builders who can solve them.')}
+                {t('common.organizers.hero.subtitle', 'Host challenges and hackathons. Reach the people who can solve them.')}
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
                 <PillButton asChild size="lg">

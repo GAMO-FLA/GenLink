@@ -4,7 +4,7 @@ import { doc, getDoc, collection, query, where, getDocs } from 'firebase/firesto
 import { db } from '@/lib/firebase';
 import { useI18n } from '@/contexts/I18nContext';
 import {
-  SitePage, Section, Panel, SiteCard, Heading, MonoLabel, StatusTag, PillButton, EmptyState, Shimmer, safeExternalUrl,
+  SitePage, Section, Panel, SiteCard, Heading, MonoLabel, StatusTag, PillButton, EmptyState, Shimmer, BackLink, Fact, safeExternalUrl,
 } from '@/components/site';
 import {
   MapPin,
@@ -131,6 +131,9 @@ const UserProfile = () => {
       <SitePage>
         <div role="status" aria-label={t('common.site.states.loading', 'Loading')}>
           <Section flush className="pt-4 md:pt-6">
+            <div className="mb-3 flex h-10 items-center">
+              <Shimmer className="h-4 w-28" />
+            </div>
             <Panel>
               <Shimmer className="h-24 w-full rounded-none md:h-32" />
               <div className="px-6 pb-8 md:px-10 md:pb-10">
@@ -195,7 +198,7 @@ const UserProfile = () => {
     );
   }
 
-  const fullName = `${profile.firstName} ${profile.lastName}`.trim() || t('common.userProfile.anonymousUser', 'Anonymous User');
+  const fullName = `${profile.firstName} ${profile.lastName}`.trim() || t('common.userProfile.anonymousUser', 'Anonymous user');
   const initials = `${profile.firstName.charAt(0)}${profile.lastName.charAt(0)}`.toUpperCase() || fullName.charAt(0).toUpperCase();
   const hasPhoto = !!profile.photo && profile.photo !== '/placeholder user.svg' && !photoFailed;
 
@@ -221,15 +224,10 @@ const UserProfile = () => {
   return (
     <SitePage>
       <Section flush className="pt-4 md:pt-6">
+        <BackLink to="/community/people">{backLabel}</BackLink>
         <Panel>
           {/* Colour band: ocean marks people pages. */}
           <div className="site-gradient-ocean site-grain h-24 p-4 md:h-32 md:p-6">
-            <PillButton asChild variant="white">
-              <Link to="/community/people">
-                <ArrowLeft aria-hidden="true" />
-                {backLabel}
-              </Link>
-            </PillButton>
           </div>
 
           <div className="px-6 pb-8 md:px-10 md:pb-10">
@@ -256,14 +254,8 @@ const UserProfile = () => {
             </p>
 
             <dl className="mt-8 grid grid-cols-2 gap-x-8 gap-y-6 border-t border-site-hairline pt-6 sm:flex sm:flex-wrap sm:gap-x-12">
-              <div>
-                <MonoLabel as="dt">{t('common.userProfile.xp', 'XP')}</MonoLabel>
-                <dd className="mt-1.5 text-lg font-semibold leading-6 tabular-nums text-site-ink">{profile.xp}</dd>
-              </div>
-              <div>
-                <MonoLabel as="dt">{t('common.userProfile.badges', 'Badges')}</MonoLabel>
-                <dd className="mt-1.5 text-lg font-semibold leading-6 tabular-nums text-site-ink">{profile.badges.length}</dd>
-              </div>
+              <Fact label={t('common.userProfile.xp', 'XP')}>{profile.xp}</Fact>
+              <Fact label={t('common.userProfile.badges', 'Badges')}>{profile.badges.length}</Fact>
               {profile.location && (
                 <div className="col-span-2 min-w-0">
                   <MonoLabel as="dt">{t('common.site.profile.location', 'Location')}</MonoLabel>

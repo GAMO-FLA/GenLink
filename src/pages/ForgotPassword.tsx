@@ -54,7 +54,7 @@ const ForgotPassword = () => {
           </div>
         </div>
         <PillButton asChild size="lg" className="mt-8 w-full">
-          <Link to="/signin">{t('common.site.forgot.backToSignIn', 'Back to sign in')}</Link>
+          <Link to="/signin">{t('common.site.forgot.backToSignIn', 'Back to log in')}</Link>
         </PillButton>
       </AuthLayout>
     );
@@ -68,7 +68,7 @@ const ForgotPassword = () => {
         <p>
           {t('common.site.forgot.remember', 'Remembered it?')}{' '}
           <Link to="/signin" className="site-link">
-            {t('common.site.signIn.submit', 'Sign in')}
+            {t('common.site.signIn.submit', 'Log in')}
           </Link>
         </p>
       }

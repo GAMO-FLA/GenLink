@@ -615,7 +615,7 @@ const Onboarding = () => {
         <div role="status" aria-busy="true">
           <span className="sr-only">{t('common.onboarding.loadingProfile', 'Loading your profile...')}</span>
           <Shimmer className="h-1 w-full rounded-full" />
-          <div className="mt-8 space-y-6 lg:min-h-[22.5rem]">
+          <div className="mt-8 space-y-5 lg:min-h-[22.5rem]">
             <div className="space-y-2">
               <Shimmer className="h-4 w-28" />
               <Shimmer className="h-11 w-full rounded-field" />
@@ -625,7 +625,7 @@ const Onboarding = () => {
               <Shimmer className="h-11 w-full rounded-field" />
             </div>
           </div>
-          <div className="mt-10 flex items-center justify-between gap-3 border-t border-site-hairline pt-6">
+          <div className="mt-8 flex items-center justify-between gap-3 border-t border-site-hairline pt-6">
             <Shimmer className="h-12 w-28 rounded-full" />
             <Shimmer className="h-12 w-36 rounded-full" />
           </div>
@@ -676,7 +676,7 @@ const Onboarding = () => {
           >
             {/* Step 0: Username */}
             {currentStep === 0 && (
-              <div className="space-y-6">
+              <div className="space-y-5">
                 <div className="space-y-2">
                   <Field
                     id="username"
@@ -799,7 +799,7 @@ const Onboarding = () => {
 
             {/* Step 2: About You */}
             {currentStep === 2 && (
-              <div className="space-y-6">
+              <div className="space-y-5">
                 <Field
                   id="about"
                   label={t('common.site.onboarding.aboutLabel', 'About you')}
@@ -877,7 +877,7 @@ const Onboarding = () => {
 
             {/* Step 3: Skills */}
             {currentStep === 3 && (
-              <div className="space-y-6">
+              <div className="space-y-5">
                 <Field
                   id="skillInput"
                   label={t('common.site.onboarding.skillLabel', 'Add a skill')}
@@ -1272,7 +1272,7 @@ const Onboarding = () => {
       </p>
 
       {/* Navigation buttons */}
-      <div className={cn('flex items-center justify-between gap-3 border-t border-site-hairline pt-6', saveError ? 'mt-4' : 'mt-10')}>
+      <div className={cn('flex items-center justify-between gap-3 border-t border-site-hairline pt-6', saveError ? 'mt-4' : 'mt-8')}>
         <PillButton
           variant="outline"
           size="lg"

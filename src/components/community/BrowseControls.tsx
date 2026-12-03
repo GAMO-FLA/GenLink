@@ -1,9 +1,9 @@
 // Shared presentational pieces for the three community tabs.
 import * as React from 'react';
-import { ChevronDown, LayoutGrid, List } from 'lucide-react';
+import { LayoutGrid, List } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useI18n } from '@/contexts/I18nContext';
-import { MonoLabel, PillButton, Shimmer, siteInputClass } from '@/components/site';
+import { MonoLabel, Shimmer } from '@/components/site';
 
 export type BrowseView = 'grid' | 'list';
 
@@ -32,30 +32,6 @@ export const rowClass =
 
 /** Wrapper for a list of rows. */
 export const rowListClass = 'divide-y divide-site-hairline border-y border-site-hairline';
-
-interface FilterSelectProps extends Omit<React.SelectHTMLAttributes<HTMLSelectElement>, 'onChange' | 'value'> {
-  label: string;
-  value: string;
-  onValueChange: (value: string) => void;
-}
-
-/** Compact native select: the browser's own picker on phones, a labelled control everywhere. */
-export function FilterSelect({ label, value, onValueChange, className, children, ...props }: FilterSelectProps) {
-  return (
-    <div className={cn('relative min-w-0', className)}>
-      <select
-        aria-label={label}
-        value={value}
-        onChange={(event) => onValueChange(event.target.value)}
-        className={cn(siteInputClass, 'cursor-pointer appearance-none truncate pr-9 sm:text-sm')}
-        {...props}
-      >
-        {children}
-      </select>
-      <ChevronDown className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-site-body" aria-hidden="true" />
-    </div>
-  );
-}
 
 /** Grid or list, as a two-button segmented control. */
 export function ViewSwitch({ view, onChange }: { view: BrowseView; onChange: (view: BrowseView) => void }) {
@@ -113,17 +89,6 @@ export function ControlsRow({ search, filters, count, hasMore, one, many, view, 
   );
 }
 
-/** "Load more" pill shared by the tabs. */
-export function LoadMore({ loading, onClick, children }: { loading: boolean; onClick: () => void; children: React.ReactNode }) {
-  return (
-    <div className="flex justify-center pt-10">
-      <PillButton variant="outline" size="lg" loading={loading} onClick={onClick} className="min-w-[200px]">
-        {children}
-      </PillButton>
-    </div>
-  );
-}
-
 /** Loading rows with the same outline as the list view. */
 export function RowSkeletons({ count = 8, square = false }: { count?: number; square?: boolean }) {
   const { t } = useI18n();
@@ -139,18 +104,6 @@ export function RowSkeletons({ count = 8, square = false }: { count?: number; sq
           <Shimmer className="h-4 w-14 shrink-0" />
         </div>
       ))}
-    </div>
-  );
-}
-
-const AVATAR_SIZES = { sm: 'size-11 text-sm', lg: 'size-16 text-lg' } as const;
-
-/** Fixed-size round avatar with an initials fallback. */
-export function Avatar({ name, photo, size = 'sm', className }: { name: string; photo?: string; size?: keyof typeof AVATAR_SIZES; className?: string }) {
-  const initials = name.split(' ').map((n) => n[0]).join('').toUpperCase().slice(0, 2);
-  return (
-    <div className={cn('flex shrink-0 items-center justify-center overflow-hidden rounded-full border border-site-hairline bg-site-sunken font-semibold text-site-ink', AVATAR_SIZES[size], className)}>
-      {photo ? <img src={photo} alt="" loading="lazy" className="size-full object-cover" /> : <span aria-hidden="true">{initials}</span>}
     </div>
   );
 }

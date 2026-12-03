@@ -27,7 +27,7 @@ export const COOKIE_ITEMS: CookieItem[] = [
   {
     id: 'auth',
     name: 'firebaseLocalStorageDb',
-    purpose: 'Keeps you signed in to your account (Firebase Authentication session).',
+    purpose: 'Keeps you logged in to your account (Firebase Authentication session).',
     provider: 'Google Firebase',
     duration: 'Until you sign out',
     type: 'IndexedDB',
@@ -36,7 +36,7 @@ export const COOKIE_ITEMS: CookieItem[] = [
   {
     id: 'firebase-internal',
     name: 'firebase-heartbeat-database, firebase-installations-database',
-    purpose: 'Internal Firebase SDK records needed for the sign-in and database services to work.',
+    purpose: 'Internal Firebase SDK records needed for the login and database services to work.',
     provider: 'Google Firebase',
     duration: 'Persistent until cleared',
     type: 'IndexedDB',
@@ -45,7 +45,7 @@ export const COOKIE_ITEMS: CookieItem[] = [
   {
     id: 'project-context',
     name: 'projectChallengeContext',
-    purpose: 'Carries the challenge you chose into the project form while you are signed in.',
+    purpose: 'Carries the challenge you chose into the project form while you are logged in.',
     provider: 'GenLink (first party)',
     duration: 'Current browser tab session',
     type: 'Session storage',

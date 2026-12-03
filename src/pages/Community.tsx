@@ -47,7 +47,7 @@ const Community = () => {
 
   return (
     <SitePage>
-      <Section className="pb-24 !pt-12 md:!pt-20">
+      <Section className="pb-16 pt-12 md:pb-24 md:pt-20">
         <header className="max-w-3xl">
           <Heading level={1}>{t('common.site.community.title', 'Community')}</Heading>
           <Lede className="mt-5">

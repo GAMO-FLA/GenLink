@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Github, Twitter, Linkedin } from 'lucide-react';
-import { MonoLabel, SiteCard, StatusTag, safeExternalUrl } from '@/components/site';
-import { Avatar, cardClass, coverLink, startAtTop } from './BrowseControls';
+import { Avatar, MonoLabel, SiteCard, StatusTag, safeExternalUrl } from '@/components/site';
+import { cardClass, coverLink, startAtTop } from './BrowseControls';
 
 interface PersonCardProps {
   id: string;

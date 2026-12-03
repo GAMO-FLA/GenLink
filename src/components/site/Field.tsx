@@ -87,7 +87,7 @@ export const PasswordInput = React.forwardRef<HTMLInputElement, Omit<SiteInputPr
           onClick={() => setVisible((v) => !v)}
           aria-pressed={visible}
           aria-label={visible ? t('common.site.field.hidePassword', 'Hide password') : t('common.site.field.showPassword', 'Show password')}
-          className="absolute right-1 top-1/2 flex size-9 -translate-y-1/2 items-center justify-center rounded-full text-site-body transition-colors hover:bg-site-ink/[0.06] hover:text-site-ink"
+          className="absolute right-0.5 top-1/2 flex size-10 -translate-y-1/2 items-center justify-center rounded-full text-site-body transition-colors hover:bg-site-ink/[0.06] hover:text-site-ink"
         >
           {visible ? <EyeOff className="size-4" aria-hidden="true" /> : <Eye className="size-4" aria-hidden="true" />}
         </button>

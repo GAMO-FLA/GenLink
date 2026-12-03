@@ -137,10 +137,10 @@ const HelpCenter = () => {
   );
 
   const quickLinks = [
-    { icon: BookOpen, label: t('common.helpCenter.userGuide', 'User Guide'), href: "#guide" },
-    { icon: Target, label: t('common.helpCenter.challengeRules', 'Challenge Rules'), href: "#rules" },
-    { icon: Zap, label: t('common.helpCenter.quickTips', 'Quick Tips'), href: "#tips" },
-    { icon: Mail, label: t('common.helpCenter.contactUs', 'Contact Us'), href: "#contact" },
+    { icon: BookOpen, label: t('common.helpCenter.userGuide', 'User guide'), href: "#guide" },
+    { icon: Target, label: t('common.helpCenter.challengeRules', 'Challenge rules'), href: "#rules" },
+    { icon: Zap, label: t('common.helpCenter.quickTips', 'Quick tips'), href: "#tips" },
+    { icon: Mail, label: t('common.helpCenter.contactUs', 'Contact us'), href: "#contact" },
   ];
 
   // Search functionality - search across all content
@@ -258,10 +258,10 @@ const HelpCenter = () => {
     <>
       <SitePage>
         {/* Head and search */}
-        <Section width="narrow" className="relative z-20">
+        <Section width="narrow" className="relative z-20 pt-12 md:pt-20">
           <div className="text-center">
             <Heading level={1}>{t('common.site.help.title', 'How can we help?')}</Heading>
-            <Lede className="mx-auto mt-6 max-w-xl">
+            <Lede className="mx-auto mt-5 max-w-xl">
               {t('common.site.help.lede', 'Search the guide, the rules and common questions, or talk to our support team.')}
             </Lede>
           </div>
@@ -330,11 +330,11 @@ const HelpCenter = () => {
                 </p>
                 {user ? (
                   <PillButton variant="ghost" size="sm" onClick={() => setIsChatOpen(true)} className="mt-3 h-10">
-                    {t('common.helpCenter.contactSupport', 'Contact Support')}
+                    {t('common.helpCenter.contactSupport', 'Contact support')}
                   </PillButton>
                 ) : (
                   <PillButton asChild variant="ghost" size="sm" className="mt-3 h-10">
-                    <Link to="/signin?redirect=/help">{t('common.helpCenter.signInToGetSupport', 'Sign In to Get Support')}</Link>
+                    <Link to="/signin?redirect=/help">{t('common.helpCenter.signInToGetSupport', 'Log in to get support')}</Link>
                   </PillButton>
                 )}
               </div>
@@ -368,8 +368,8 @@ const HelpCenter = () => {
         <Section id="guide" className="scroll-mt-10">
           <div className="grid gap-8 lg:grid-cols-12 lg:gap-16">
             <div className="lg:col-span-4">
-              <MonoLabel as="p">{t('common.helpCenter.userGuide', 'User Guide')}</MonoLabel>
-              <Heading level={3} as="h2" className="mt-4">{t('common.helpCenter.gettingStarted', 'Getting Started with GenLink')}</Heading>
+              <MonoLabel as="p">{t('common.helpCenter.userGuide', 'User guide')}</MonoLabel>
+              <Heading level={3} as="h2" className="mt-4">{t('common.helpCenter.gettingStarted', 'Getting started with GenLink')}</Heading>
               <p className="mt-4 leading-7 text-site-body text-pretty">
                 {t('common.helpCenter.gettingStartedDesc', 'Follow these steps to go from sign-up to submitting your first winning project.')}
               </p>
@@ -397,8 +397,8 @@ const HelpCenter = () => {
         <Section id="rules" className="scroll-mt-10">
           <div className="grid gap-8 lg:grid-cols-12 lg:gap-16">
             <div className="lg:col-span-4">
-              <MonoLabel as="p">{t('common.helpCenter.challengeRules', 'Challenge Rules')}</MonoLabel>
-              <Heading level={3} as="h2" className="mt-4">{t('common.helpCenter.rulesGuidelines', 'Rules & Guidelines')}</Heading>
+              <MonoLabel as="p">{t('common.helpCenter.challengeRules', 'Challenge rules')}</MonoLabel>
+              <Heading level={3} as="h2" className="mt-4">{t('common.helpCenter.rulesGuidelines', 'Rules and guidelines')}</Heading>
               <p className="mt-4 leading-7 text-site-body text-pretty">
                 {t('common.helpCenter.rulesDesc', 'Fair play is essential. Please review these rules before participating in any challenge.')}
               </p>
@@ -423,8 +423,8 @@ const HelpCenter = () => {
         <Section id="tips" className="scroll-mt-10">
           <div className="grid gap-8 lg:grid-cols-12 lg:gap-16">
             <div className="lg:col-span-4">
-              <MonoLabel as="p">{t('common.helpCenter.quickTips', 'Quick Tips')}</MonoLabel>
-              <Heading level={3} as="h2" className="mt-4">{t('common.helpCenter.proTips', 'Pro Tips for Success')}</Heading>
+              <MonoLabel as="p">{t('common.helpCenter.quickTips', 'Quick tips')}</MonoLabel>
+              <Heading level={3} as="h2" className="mt-4">{t('common.helpCenter.proTips', 'Pro tips for success')}</Heading>
               <p className="mt-4 leading-7 text-site-body text-pretty">
                 {t('common.helpCenter.proTipsDesc', 'Learn from experienced participants and increase your chances of winning.')}
               </p>
@@ -448,7 +448,7 @@ const HelpCenter = () => {
           <div className="grid gap-8 lg:grid-cols-12 lg:gap-16">
             <div className="lg:col-span-4">
               <MonoLabel as="p">{t('common.helpCenter.faqLabel', 'FAQ')}</MonoLabel>
-              <Heading level={3} as="h2" className="mt-4">{t('common.helpCenter.faq', 'Frequently Asked Questions')}</Heading>
+              <Heading level={3} as="h2" className="mt-4">{t('common.helpCenter.faq', 'Frequently asked questions')}</Heading>
             </div>
             <div className="lg:col-span-8">
               {filteredFaqs.length > 0 && (
@@ -481,25 +481,25 @@ const HelpCenter = () => {
             <Lede className="mx-auto mt-5 max-w-xl">
               {user
                 ? t('common.helpCenter.supportSignedIn', "Our support team is here to help. Start a conversation and we'll get back to you as soon as possible.")
-                : t('common.helpCenter.supportSignedOut', "Sign in to your account to start a support conversation with our team.")}
+                : t('common.helpCenter.supportSignedOut', "Log in to your account to start a support conversation with our team.")}
             </Lede>
 
             <div className="mt-8 flex flex-wrap justify-center gap-3">
               {user ? (
                 <PillButton size="lg" onClick={() => setIsChatOpen(true)} className="relative">
                   <MessageCircle aria-hidden="true" />
-                  {hasUnread ? t('common.helpCenter.viewMessages', 'View Messages') : t('common.helpCenter.startSupportChat', 'Start Support Chat')}
+                  {hasUnread ? t('common.helpCenter.viewMessages', 'View messages') : t('common.helpCenter.startSupportChat', 'Start support chat')}
                   {unreadBadge("-right-1.5 -top-1.5")}
                 </PillButton>
               ) : (
                 <>
                   <PillButton asChild size="lg">
-                    <Link to="/signin">{t('common.helpCenter.signInToGetSupport', 'Sign In to Get Support')}</Link>
+                    <Link to="/signin">{t('common.helpCenter.signInToGetSupport', 'Log in to get support')}</Link>
                   </PillButton>
                   <PillButton asChild size="lg" variant="outline">
                     <a href="mailto:support@genlink.africa">
                       <Mail aria-hidden="true" />
-                      {t('common.helpCenter.emailUs', 'Email Us')}
+                      {t('common.helpCenter.emailUs', 'Email us')}
                     </a>
                   </PillButton>
                 </>

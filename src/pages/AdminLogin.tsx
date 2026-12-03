@@ -31,7 +31,7 @@ const AdminLogin = () => {
 
       navigate('/admin/dashboard');
     } catch (error: unknown) {
-      console.error('Admin sign in error:', error);
+      console.error('Admin log in error:', error);
       const message = error instanceof Error ? error.message : 'Invalid credentials';
       setError(message);
       toast.error(message);
@@ -44,13 +44,13 @@ const AdminLogin = () => {
 
   return (
     <AuthLayout
-      title={t('common.site.adminLogin.title', 'Admin sign in.')}
+      title={t('common.site.adminLogin.title', 'Admin log in.')}
       subtitle={t('common.site.adminLogin.subtitle', 'For platform administrators only.')}
       footer={
         <p>
           {t('common.site.adminLogin.notAdmin', 'Not an administrator?')}{' '}
           <Link to="/signin" className="site-link">
-            {t('common.site.adminLogin.back', 'Back to sign in')}
+            {t('common.site.adminLogin.back', 'Back to log in')}
           </Link>
         </p>
       }
@@ -105,7 +105,7 @@ const AdminLogin = () => {
         </div>
 
         <PillButton type="submit" size="lg" loading={isLoading} className="mt-8 w-full">
-          {t('common.site.signIn.submit', 'Sign in')}
+          {t('common.site.signIn.submit', 'Log in')}
         </PillButton>
       </form>
     </AuthLayout>

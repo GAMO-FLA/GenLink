@@ -3,7 +3,7 @@ import { useParams, useNavigate, Link } from 'react-router-dom';
 import { doc, getDoc, collection, query, where, getDocs } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import {
-  SitePage, Section, Panel, SiteCard, Heading, MonoLabel, StatusTag, PillButton, EmptyState, Shimmer,
+  SitePage, Section, Panel, SiteCard, Heading, MonoLabel, StatusTag, PillButton, EmptyState, Shimmer, BackLink, Fact,
 } from '@/components/site';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useAuth } from '@/contexts/AuthContext';
@@ -209,6 +209,9 @@ const EventDetails = () => {
       <SitePage>
         <div role="status" aria-label={t('common.site.states.loading', 'Loading')}>
           <Section flush className="pt-4 md:pt-6">
+            <div className="mb-3 flex h-10 items-center">
+              <Shimmer className="h-4 w-28" />
+            </div>
             <Panel>
               <Shimmer className="h-24 w-full rounded-none md:h-32" />
               <div className="px-6 pb-8 md:px-10 md:pb-10">
@@ -300,19 +303,13 @@ const EventDetails = () => {
   return (
     <SitePage>
       <Section flush className="pt-4 md:pt-6">
+        <BackLink to="/community/events">{backLabel}</BackLink>
         <Panel>
           {/* Colour band: meadow marks event pages. The cover image sits on top of it when there is one. */}
           <div className={`site-gradient-meadow site-grain relative p-4 md:p-6 ${event.coverImage ? 'h-40 md:h-64' : 'h-24 md:h-32'}`}>
             {event.coverImage && (
               <img src={event.coverImage} alt="" className="absolute inset-0 size-full object-cover" />
-            )}
-            <PillButton asChild variant="white" className="relative">
-              <Link to="/community/events">
-                <ArrowLeft aria-hidden="true" />
-                {backLabel}
-              </Link>
-            </PillButton>
-          </div>
+            )}          </div>
 
           <div className="px-6 pb-8 md:px-10 md:pb-10">
             {/* Date block */}
@@ -367,20 +364,11 @@ const EventDetails = () => {
                     : event.date}
                 </dd>
               </div>
-              <div>
-                <MonoLabel as="dt">{t('common.eventDetails.time', 'Time')}</MonoLabel>
-                <dd className="mt-1.5 text-lg font-semibold leading-6 tabular-nums text-site-ink">{event.time}</dd>
-              </div>
-              <div>
-                <MonoLabel as="dt">{t('common.eventDetails.format', 'Format')}</MonoLabel>
-                <dd className="mt-1.5 text-lg font-semibold leading-6 text-site-ink">{event.type}</dd>
-              </div>
+              <Fact label={t('common.eventDetails.time', 'Time')}>{event.time}</Fact>
+              <Fact label={t('common.eventDetails.format', 'Format')}>{event.type}</Fact>
               {/* As before the redesign, the location of an online event (often a meeting link) is not shown. */}
               {event.type !== 'Online' && event.location && (
-                <div className="col-span-2 min-w-0">
-                  <MonoLabel as="dt">{t('common.site.event.place', 'Place')}</MonoLabel>
-                  <dd className="mt-1.5 text-lg font-semibold leading-6 text-site-ink [overflow-wrap:anywhere]">{event.location}</dd>
-                </div>
+                <Fact label={t('common.site.event.place', 'Place')} className="col-span-2 min-w-0">{event.location}</Fact>
               )}
             </dl>
           </div>

@@ -5,8 +5,8 @@ import { useI18n } from '@/contexts/I18nContext';
 import { SearchBar } from './SearchBar';
 import { EventListItem } from './EventListItem';
 import { EventCard } from './EventCard';
-import { ControlsRow, FilterSelect, LoadMore, RowSkeletons, rowListClass, type BrowseView } from './BrowseControls';
-import { EmptyState, ErrorState, PillButton, SkeletonGrid, siteGridColumns } from '@/components/site';
+import { ControlsRow, RowSkeletons, rowListClass, type BrowseView } from './BrowseControls';
+import { ClearFilters, EmptyState, ErrorState, LoadMore, PillButton, SiteSelect, SkeletonGrid, siteGridColumns } from '@/components/site';
 import { Calendar } from 'lucide-react';
 import { useDebounce } from '@/hooks/useDebounce';
 import { toast } from 'sonner';
@@ -129,21 +129,21 @@ export const EventsTab = () => {
         }
         filters={
           <>
-            <FilterSelect label={t('common.events.type', 'Type')} value={typeFilter} onValueChange={(value) => setTypeFilter(value as EventType)}>
+            <SiteSelect compact label={t('common.events.type', 'Type')} value={typeFilter} onValueChange={(value) => setTypeFilter(value as EventType)}>
               <option value="All">{t('common.site.community.anyType', 'Any type')}</option>
               <option value="In-Person">{t('common.events.inPerson', 'In-Person')}</option>
               <option value="Online">{t('common.events.online', 'Online')}</option>
               <option value="Hybrid">{t('common.events.hybrid', 'Hybrid')}</option>
-            </FilterSelect>
-            <FilterSelect label={t('common.events.category', 'Category')} value={categoryFilter} onValueChange={setCategoryFilter}>
+            </SiteSelect>
+            <SiteSelect compact label={t('common.events.category', 'Category')} value={categoryFilter} onValueChange={setCategoryFilter}>
               <option value="All">{t('common.site.community.anyCategory', 'Any category')}</option>
               <option value="Workshop">{t('common.events.workshop', 'Workshop')}</option>
               <option value="Networking">{t('common.events.networking', 'Networking')}</option>
               <option value="Hackathon">{t('common.events.hackathon', 'Hackathon')}</option>
               <option value="Conference">{t('common.events.conference', 'Conference')}</option>
               <option value="Meetup">{t('common.events.meetup', 'Meetup')}</option>
-            </FilterSelect>
-            <FilterSelect
+            </SiteSelect>
+            <SiteSelect compact
               label={t('common.events.date', 'Date')}
               value={dateFilter}
               onValueChange={(value) => setDateFilter(value as typeof dateFilter)}
@@ -153,11 +153,11 @@ export const EventsTab = () => {
               <option value="Upcoming">{t('common.events.upcoming', 'Upcoming')}</option>
               <option value="This Week">{t('common.site.community.thisWeek', 'This week')}</option>
               <option value="This Month">{t('common.site.community.thisMonth', 'This month')}</option>
-            </FilterSelect>
+            </SiteSelect>
             {filtersActive && (
-              <PillButton variant="ghost" size="md" onClick={clearFilters} className="col-span-2 justify-self-start">
-                {t('common.actions.clear', 'Clear')}
-              </PillButton>
+              <ClearFilters onClick={clearFilters} className="col-span-2 justify-self-start">
+                {t('common.site.community.clearFilters', 'Clear filters')}
+              </ClearFilters>
             )}
           </>
         }

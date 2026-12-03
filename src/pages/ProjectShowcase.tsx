@@ -11,7 +11,10 @@ import remarkGfm from 'remark-gfm';
 import { format } from 'date-fns';
 import { useI18n } from '@/contexts/I18nContext';
 import {
+  Avatar,
+  BackLink,
   EmptyState,
+  Fact,
   Heading,
   Lede,
   MonoLabel,
@@ -23,23 +26,10 @@ import {
   SitePage,
   StatusTag,
   safeExternalUrl,
+  coverFor,
 } from '@/components/site';
 
 // Projects carry no image, so the header band is one of the site gradients, always the same for a given id.
-const COVER_GRADIENTS = [
-  { className: 'site-gradient-sunrise', ink: 'text-[#131619]' },
-  { className: 'site-gradient-meadow', ink: 'text-[#131619]' },
-  { className: 'site-gradient-ocean', ink: 'text-[#fff]' },
-  { className: 'site-gradient-blossom', ink: 'text-[#131619]' },
-  { className: 'site-gradient-dusk', ink: 'text-[#fff]' },
-] as const;
-
-function coverFor(id: string) {
-  let hash = 0;
-  for (let i = 0; i < id.length; i += 1) hash = (hash * 31 + id.charCodeAt(i)) >>> 0;
-  return COVER_GRADIENTS[hash % COVER_GRADIENTS.length];
-}
-
 // Long-form markdown from the project: 16/28, 65 characters wide, site colours in both themes.
 const PROSE =
   'prose mt-6 max-w-[65ch] break-words text-base leading-7 text-site-body ' +
@@ -53,18 +43,6 @@ const PROSE =
 // A YouTube video id is exactly 11 URL-safe characters; anything else from project data is not embedded.
 function youtubeId(value: unknown): string | undefined {
   return typeof value === 'string' && /^[A-Za-z0-9_-]{11}$/.test(value) ? value : undefined;
-}
-
-/** Stand-in for a missing avatar: the first letter of the name on the sunken surface. */
-function Initial({ name, className }: { name?: string; className?: string }) {
-  return (
-    <span
-      className={cn('flex shrink-0 items-center justify-center rounded-full bg-site-sunken font-medium text-site-body', className)}
-      aria-hidden="true"
-    >
-      {Array.from(String(name ?? '').trim())[0]?.toUpperCase() ?? ''}
-    </span>
-  );
 }
 
 const ProjectShowcase = () => {
@@ -263,13 +241,15 @@ const ProjectShowcase = () => {
   if (loading) {
     return (
       <SitePage>
-        <Section className="pb-16 pt-6 md:pb-24 md:pt-10">
+        <Section className="pb-16 pt-4 md:pb-24 md:pt-6">
           <div role="status" aria-label={t('common.site.states.loading', 'Loading')}>
+            <div className="mb-3 flex h-10 items-center">
+              <Shimmer className="h-4 w-28" />
+            </div>
             <div className="overflow-hidden rounded-panel border border-site-hairline bg-site-card">
-              <Shimmer className="h-28 w-full rounded-none md:h-40" />
+              <Shimmer className="h-24 w-full rounded-none md:h-32" />
               <div className="p-6 md:p-10">
-                <Shimmer className="h-4 w-32" />
-                <div className="mt-8 flex gap-2">
+                <div className="flex gap-2">
                   <Shimmer className="h-6 w-24 rounded-full" />
                   <Shimmer className="h-6 w-20 rounded-full" />
                 </div>
@@ -283,7 +263,7 @@ const ProjectShowcase = () => {
                 </div>
               </div>
             </div>
-            <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+            <div className="mt-6 grid gap-6 md:mt-8 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-8">
               <div className="min-w-0 space-y-6">
                 <div className="rounded-card border border-site-hairline bg-site-card p-6 md:p-8">
                   <Shimmer className="h-6 w-40" />
@@ -316,14 +296,18 @@ const ProjectShowcase = () => {
   if (!project) {
     return (
       <SitePage>
-        <Section className="pb-16 pt-12 md:pb-24 md:pt-20">
+        <Section width="narrow" className="pb-16 md:pb-24">
+          <h1 className="sr-only">{t('common.projectShowcase.projectNotFound', 'Project not found')}</h1>
           <EmptyState
             icon={<FileText />}
             title={t('common.projectShowcase.projectNotFound', 'Project not found')}
             description={t('common.site.project.missingBody', 'This project does not exist or is not public.')}
             action={
               <PillButton asChild variant="outline">
-                <Link to="/projects">{t('common.site.project.back', 'All projects')}</Link>
+                <Link to="/projects">
+                  <ArrowLeft aria-hidden="true" />
+                  {t('common.site.project.back', 'All projects')}
+                </Link>
               </PillButton>
             }
           />
@@ -358,24 +342,17 @@ const ProjectShowcase = () => {
 
   return (
     <SitePage>
-      <Section className="pb-16 pt-6 md:pb-24 md:pt-10">
+      <Section className="pb-16 pt-4 md:pb-24 md:pt-6">
+        <BackLink to="/projects">{t('common.site.project.back', 'All projects')}</BackLink>
         <Panel gradient="plain">
-          <div className={cn('site-grain flex h-28 items-end overflow-hidden px-6 md:h-40 md:px-10', cover.className)} aria-hidden="true">
-            <span className={cn('select-none text-[120px] font-semibold leading-[0.72] tracking-[-0.06em] opacity-25 md:text-[180px]', cover.ink)}>
+          <div className={cn('site-grain flex h-24 items-end overflow-hidden px-6 md:h-32 md:px-10', cover.className)} aria-hidden="true">
+            <span className={cn('select-none text-[104px] font-semibold leading-[0.72] tracking-[-0.06em] opacity-25 md:text-[144px]', cover.ink)}>
               {Array.from(title)[0]?.toUpperCase()}
             </span>
           </div>
 
           <div className="p-6 md:p-10">
-            <Link
-              to="/projects"
-              className="-ml-3 inline-flex h-10 items-center gap-2 rounded-full px-3 text-sm font-medium text-site-body transition-colors duration-150 hover:bg-site-ink/[0.06] hover:text-site-ink"
-            >
-              <ArrowLeft className="size-4" aria-hidden="true" />
-              {t('common.site.project.back', 'All projects')}
-            </Link>
-
-            <div className="mt-6 flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               {project.status === 'submitted' ? (
                 <StatusTag tone="success">{t('common.projectShowcase.submitted', 'Submitted')}</StatusTag>
               ) : (
@@ -384,38 +361,35 @@ const ProjectShowcase = () => {
               {categories.length > 0 && <StatusTag className="block max-w-full truncate">{categories[0]}</StatusTag>}
             </div>
 
-            <Heading level={1} className="mt-5 max-w-[22ch] break-words !text-[clamp(2rem,1.4rem+2.6vw,3.25rem)]">
+            <Heading level={1} className="mt-4 max-w-4xl !text-[clamp(2rem,1.4rem+2.6vw,3.25rem)] [overflow-wrap:anywhere]">
               {title}
             </Heading>
 
             {project.description && (
-              <Lede className="mt-5 max-w-[65ch] break-words text-pretty">{project.description}</Lede>
+              <Lede className="mt-3 max-w-[65ch] break-words text-pretty">{project.description}</Lede>
             )}
 
             {(creator || challenge || project.submittedAt) && (
-              <dl className="mt-8 flex flex-wrap gap-x-12 gap-y-5 border-t border-site-hairline pt-6">
+              <dl className="mt-8 grid grid-cols-2 gap-x-8 gap-y-6 border-t border-site-hairline pt-6 sm:flex sm:flex-wrap sm:gap-x-12">
                 {creator && (
-                  <div className="min-w-0 max-w-full">
-                    <MonoLabel as="dt" className="block text-[11px]">{creatorLabel}</MonoLabel>
-                    <dd className="mt-1.5 flex min-w-0 items-center gap-2 text-[15px] font-medium text-site-ink">
+                  <Fact label={creatorLabel} className="col-span-2">
+                    <span className="flex min-w-0 items-center gap-2">
                       {creator.type === 'individual' && creator.photo && (
                         <img src={creator.photo} alt="" className="size-6 shrink-0 rounded-full bg-site-sunken object-cover" />
                       )}
-                      <span className="truncate">{creator.name}</span>
-                    </dd>
-                  </div>
+                      <span className="min-w-0">{creator.name}</span>
+                    </span>
+                  </Fact>
                 )}
                 {challenge && (
-                  <div className="min-w-0 max-w-full">
-                    <MonoLabel as="dt" className="block text-[11px]">{t('common.projectShowcase.challenge', 'Challenge')}</MonoLabel>
-                    <dd className="mt-1.5 truncate text-[15px] font-medium text-site-ink">{challenge.title}</dd>
-                  </div>
+                  <Fact label={t('common.projectShowcase.challenge', 'Challenge')} className="col-span-2">
+                    <span className="line-clamp-2">{challenge.title}</span>
+                  </Fact>
                 )}
                 {project.submittedAt && (
-                  <div className="min-w-0 max-w-full">
-                    <MonoLabel as="dt" className="block text-[11px]">{t('common.projectShowcase.submittedLabel', 'Submitted')}</MonoLabel>
-                    <dd className="mt-1.5 text-[15px] font-medium tabular-nums text-site-ink">{format(project.submittedAt, 'MMMM d, yyyy')}</dd>
-                  </div>
+                  <Fact label={t('common.projectShowcase.submittedLabel', 'Submitted')} className="col-span-2">
+                    {format(project.submittedAt, 'MMMM d, yyyy')}
+                  </Fact>
                 )}
               </dl>
             )}
@@ -435,7 +409,7 @@ const ProjectShowcase = () => {
           </div>
         </Panel>
 
-        <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+        <div className="mt-6 grid items-start gap-6 md:mt-8 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-8">
           {/* Main column */}
           <div className="min-w-0 space-y-6">
             {videoId && (
@@ -499,11 +473,7 @@ const ProjectShowcase = () => {
               <SiteCard as="section" aria-labelledby="project-creator">
                 <h2 id="project-creator" className="site-h4">{creatorLabel}</h2>
                 <div className="mt-6 flex min-w-0 items-center gap-3">
-                  {creator.type === 'individual' && creator.photo ? (
-                    <img src={creator.photo} alt="" className="size-11 shrink-0 rounded-full bg-site-sunken object-cover" />
-                  ) : (
-                    <Initial name={creator.name} className="size-11 text-base" />
-                  )}
+                  <Avatar name={creator.name} photo={creator.type === 'individual' ? creator.photo : undefined} />
                   <div className="min-w-0">
                     <p className="truncate font-medium text-site-ink">{creator.name}</p>
                     {creator.title && <p className="truncate text-sm text-site-body">{creator.title}</p>}
@@ -512,7 +482,7 @@ const ProjectShowcase = () => {
 
                 {hasMembers && (
                   <div className="mt-6 border-t border-site-hairline pt-5">
-                    <MonoLabel as="h3" className="text-[11px]">{t('common.projectShowcase.teamMembers', 'Team Members')}</MonoLabel>
+                    <MonoLabel as="h3">{t('common.projectShowcase.teamMembers', 'Team members')}</MonoLabel>
                     <ul className="mt-3 grid gap-x-6 gap-y-1 sm:grid-cols-2">
                       {teamMembersWithProfiles.slice(0, 5).map((member) => (
                         <li key={member.id} className="min-w-0">
@@ -520,11 +490,7 @@ const ProjectShowcase = () => {
                             to={member.username ? `/u/${member.username}` : `/u/${member.userId}`}
                             className="-mx-2 flex min-h-11 min-w-0 items-center gap-3 rounded-field px-2 text-[15px] font-medium text-site-ink transition-colors duration-150 hover:bg-site-ink/[0.06]"
                           >
-                            {member.photo ? (
-                              <img src={member.photo} alt="" loading="lazy" className="size-7 shrink-0 rounded-full bg-site-sunken object-cover" />
-                            ) : (
-                              <Initial name={member.name} className="size-7 text-xs" />
-                            )}
+                            <Avatar name={member.name} photo={member.photo} size="xs" />
                             <span className="truncate">{member.name}</span>
                           </Link>
                         </li>
@@ -542,7 +508,7 @@ const ProjectShowcase = () => {
           </div>
 
           {/* Side card */}
-          <SiteCard as="aside" padded={false} className="p-6 lg:sticky lg:top-24" aria-label={t('common.projectShowcase.projectDetails', 'Project Details')}>
+          <SiteCard as="aside" padded={false} className="p-6 lg:sticky lg:top-24" aria-label={t('common.projectShowcase.projectDetails', 'Project details')}>
             <div className="hidden space-y-3 lg:block">
               {shareButton('w-full')}
               {videoUrl && (
@@ -557,7 +523,7 @@ const ProjectShowcase = () => {
 
             <dl className="space-y-5 lg:mt-6 lg:border-t lg:border-site-hairline lg:pt-6">
               <div>
-                <MonoLabel as="dt" className="block text-[11px]">{t('common.projectShowcase.status', 'Status')}</MonoLabel>
+                <MonoLabel as="dt" className="block">{t('common.projectShowcase.status', 'Status')}</MonoLabel>
                 <dd className="mt-1.5 text-[15px] font-medium text-site-ink">
                   {project.status === 'submitted' ? t('common.projectShowcase.submitted', 'Submitted') : t('common.projectShowcase.draft', 'Draft')}
                 </dd>
@@ -565,21 +531,21 @@ const ProjectShowcase = () => {
 
               {project.submittedAt && (
                 <div>
-                  <MonoLabel as="dt" className="block text-[11px]">{t('common.projectShowcase.submittedLabel', 'Submitted')}</MonoLabel>
+                  <MonoLabel as="dt" className="block">{t('common.projectShowcase.submittedLabel', 'Submitted')}</MonoLabel>
                   <dd className="mt-1.5 text-[15px] font-medium tabular-nums text-site-ink">{format(project.submittedAt, 'MMMM d, yyyy')}</dd>
                 </div>
               )}
 
               {project.createdAt && (
                 <div>
-                  <MonoLabel as="dt" className="block text-[11px]">{t('common.projectShowcase.created', 'Created')}</MonoLabel>
+                  <MonoLabel as="dt" className="block">{t('common.projectShowcase.created', 'Created')}</MonoLabel>
                   <dd className="mt-1.5 text-[15px] font-medium tabular-nums text-site-ink">{format(project.createdAt, 'MMMM d, yyyy')}</dd>
                 </div>
               )}
 
               {challenge && (
                 <div className="min-w-0">
-                  <MonoLabel as="dt" className="block text-[11px]">{t('common.projectShowcase.challenge', 'Challenge')}</MonoLabel>
+                  <MonoLabel as="dt" className="block">{t('common.projectShowcase.challenge', 'Challenge')}</MonoLabel>
                   <dd className="mt-1.5 min-w-0">
                     <p className="line-clamp-2 break-words text-[15px] font-medium text-site-ink">{challenge.title}</p>
                     {challenge.companyInfo?.name && (
@@ -593,7 +559,7 @@ const ProjectShowcase = () => {
 
               {categories.length > 0 && (
                 <div className="min-w-0">
-                  <MonoLabel as="dt" className="block text-[11px]">{t('common.projectShowcase.categories', 'Categories')}</MonoLabel>
+                  <MonoLabel as="dt" className="block">{t('common.projectShowcase.categories', 'Categories')}</MonoLabel>
                   <dd className="mt-2 flex min-w-0 flex-wrap gap-1.5">
                     {categories.map((category) => (
                       <StatusTag key={category} className="block max-w-full truncate">

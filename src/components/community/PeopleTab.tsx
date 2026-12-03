@@ -5,8 +5,8 @@ import { useI18n } from '@/contexts/I18nContext';
 import { SearchBar } from './SearchBar';
 import { PersonListItem } from './PersonListItem';
 import { PersonCard } from './PersonCard';
-import { ControlsRow, FilterSelect, LoadMore, RowSkeletons, rowListClass, type BrowseView } from './BrowseControls';
-import { EmptyState, ErrorState, PillButton, SkeletonGrid, siteGridColumns } from '@/components/site';
+import { ControlsRow, RowSkeletons, rowListClass, type BrowseView } from './BrowseControls';
+import { ClearFilters, EmptyState, ErrorState, LoadMore, PillButton, SiteSelect, SkeletonGrid, siteGridColumns } from '@/components/site';
 import { Users } from 'lucide-react';
 import ProfileModal from '@/components/ProfileModal';
 import { useDebounce } from '@/hooks/useDebounce';
@@ -150,7 +150,7 @@ export const PeopleTab = () => {
         }
         filters={
           <>
-            <FilterSelect label={t('common.community.location', 'Location')} value={locationFilter} onValueChange={setLocationFilter}>
+            <SiteSelect compact label={t('common.community.location', 'Location')} value={locationFilter} onValueChange={setLocationFilter}>
               <option value="All">{t('common.site.community.anyLocation', 'Any location')}</option>
               <option value="Rwanda">Rwanda</option>
               <option value="Uganda">Uganda</option>
@@ -165,8 +165,8 @@ export const PeopleTab = () => {
               <option value="Ghana">Ghana</option>
               <option value="Egypt">Egypt</option>
               <option value="Other">{t('common.site.community.otherLocation', 'Other')}</option>
-            </FilterSelect>
-            <FilterSelect label={t('common.community.skill', 'Skill')} value={skillFilter} onValueChange={setSkillFilter}>
+            </SiteSelect>
+            <SiteSelect compact label={t('common.community.skill', 'Skill')} value={skillFilter} onValueChange={setSkillFilter}>
               <option value="All">{t('common.site.community.anySkill', 'Any skill')}</option>
               <option value="React">React</option>
               <option value="Node.js">Node.js</option>
@@ -174,11 +174,11 @@ export const PeopleTab = () => {
               <option value="UI/UX Design">UI/UX Design</option>
               <option value="Machine Learning">Machine Learning</option>
               <option value="Mobile Development">Mobile Development</option>
-            </FilterSelect>
+            </SiteSelect>
             {filtersActive && (
-              <PillButton variant="ghost" size="md" onClick={clearFilters} className="col-span-2 justify-self-start">
-                {t('common.actions.clear', 'Clear')}
-              </PillButton>
+              <ClearFilters onClick={clearFilters} className="col-span-2 justify-self-start">
+                {t('common.site.community.clearFilters', 'Clear filters')}
+              </ClearFilters>
             )}
           </>
         }

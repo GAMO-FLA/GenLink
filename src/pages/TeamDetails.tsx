@@ -6,7 +6,7 @@ import { TeamService } from '@/services/teamService';
 import { useAuth } from '@/contexts/AuthContext';
 import { useI18n } from '@/contexts/I18nContext';
 import {
-  SitePage, Section, Panel, SiteCard, Heading, MonoLabel, StatusTag, PillButton, EmptyState, Shimmer,
+  SitePage, Section, Panel, SiteCard, Heading, MonoLabel, StatusTag, PillButton, EmptyState, Shimmer, BackLink, Fact,
 } from '@/components/site';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { toast } from 'sonner';
@@ -265,6 +265,9 @@ const TeamDetails = () => {
       <SitePage>
         <div role="status" aria-label={t('common.site.states.loading', 'Loading')}>
           <Section flush className="pt-4 md:pt-6">
+            <div className="mb-3 flex h-10 items-center">
+              <Shimmer className="h-4 w-28" />
+            </div>
             <Panel>
               <Shimmer className="h-24 w-full rounded-none md:h-32" />
               <div className="px-6 pb-8 md:px-10 md:pb-10">
@@ -360,15 +363,10 @@ const TeamDetails = () => {
   return (
     <SitePage>
       <Section flush className="pt-4 md:pt-6">
+        <BackLink to="/community/teams">{backLabel}</BackLink>
         <Panel>
           {/* Colour band: sunrise marks team pages. */}
           <div className="site-gradient-sunrise site-grain h-24 p-4 md:h-32 md:p-6">
-            <PillButton asChild variant="white">
-              <Link to="/community/teams">
-                <ArrowLeft aria-hidden="true" />
-                {backLabel}
-              </Link>
-            </PillButton>
           </div>
 
           <div className="px-6 pb-8 md:px-10 md:pb-10">
@@ -418,14 +416,8 @@ const TeamDetails = () => {
                   {team.status === 'active' ? t('common.teamDetails.active', 'Active') : team.status}
                 </dd>
               </div>
-              <div>
-                <MonoLabel as="dt">{t('common.teamDetails.created', 'Created')}</MonoLabel>
-                <dd className="mt-1.5 text-lg font-semibold leading-6 tabular-nums text-site-ink">{formatDay(team.createdAt)}</dd>
-              </div>
-              <div>
-                <MonoLabel as="dt">{t('common.site.team.lastActive', 'Last active')}</MonoLabel>
-                <dd className="mt-1.5 text-lg font-semibold leading-6 tabular-nums text-site-ink">{formatDay(team.lastActivity)}</dd>
-              </div>
+              <Fact label={t('common.teamDetails.created', 'Created')}>{formatDay(team.createdAt)}</Fact>
+              <Fact label={t('common.site.team.lastActive', 'Last active')}>{formatDay(team.lastActivity)}</Fact>
             </dl>
           </div>
         </Panel>
@@ -458,7 +450,7 @@ const TeamDetails = () => {
                   <p className="mt-2 text-sm leading-6 text-site-body text-pretty">
                     {user
                       ? t('common.site.team.joinBody', 'Send a request. The team admin reviews it and approves or declines.')
-                      : t('common.site.team.joinBodySignedOut', 'Sign in to send a request. The team admin reviews it and approves or declines.')}
+                      : t('common.site.team.joinBodySignedOut', 'Log in to send a request. The team admin reviews it and approves or declines.')}
                   </p>
                   <PillButton
                     onClick={handleRequestToJoin}
@@ -467,7 +459,7 @@ const TeamDetails = () => {
                     className="mt-5 w-full"
                   >
                     {!requesting && <UserPlus aria-hidden="true" />}
-                    {user ? t('common.site.team.request', 'Request to join') : t('common.site.team.signIn', 'Sign in to join')}
+                    {user ? t('common.site.team.request', 'Request to join') : t('common.site.team.signIn', 'Log in to join')}
                   </PillButton>
                 </div>
               )}
@@ -570,7 +562,7 @@ const TeamDetails = () => {
                       <div>
                         <MonoLabel as="dt">{t('common.teamDetails.deadline', 'Deadline')}</MonoLabel>
                         <dd className="mt-1.5 text-lg font-semibold tabular-nums text-site-ink">
-                          {new Date(team.challengeData.deadline).toLocaleDateString()}
+                          {new Date(team.challengeData.deadline).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })}
                         </dd>
                       </div>
                     )}

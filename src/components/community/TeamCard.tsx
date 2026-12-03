@@ -104,7 +104,7 @@ export const TeamCard = ({
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-site-hairline pt-4">
           <MemberStack currentMembers={currentMembers} maxMembers={maxMembers} />
           {createdAt && (
-            <MonoLabel className="tabular-nums">{new Date(createdAt).toLocaleDateString()}</MonoLabel>
+            <MonoLabel className="tabular-nums">{new Date(createdAt).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })}</MonoLabel>
           )}
         </div>
       </div>

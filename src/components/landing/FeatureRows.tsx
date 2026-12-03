@@ -249,7 +249,7 @@ export function FeatureRows() {
         <div className="mx-auto flex max-w-3xl flex-col items-center text-center">
           <Heading level={2}>{t('common.site.home.featuresTitle', 'From first brief to final prize')}</Heading>
           <PillButton asChild className="mt-8">
-            <Link to="/signup">{t('common.site.home.featuresCta', 'Create account')}</Link>
+            <Link to="/signup">{t('common.site.home.featuresCta', 'Sign up')}</Link>
           </PillButton>
         </div>
 

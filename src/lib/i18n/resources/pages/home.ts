@@ -59,7 +59,7 @@ export const homePageTranslations: Record<SupportedLanguage, Record<string, unkn
       enterprise: 'Enterprise',
       successStories: 'Success Stories',
       aboutUs: 'About Us',
-      adminPortal: 'Admin Portal',
+      adminPortal: 'Admin portal',
       documentation: 'Documentation',
       blog: 'Blog',
       madeWith: 'Made with',

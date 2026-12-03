@@ -81,7 +81,7 @@ export function WhoItsFor() {
         'common.site.home.whoParticipantsBodyPage',
         'Developers, designers, students and founders take on real briefs, and each project they submit gets a page they can share.',
       ),
-      cta: t('common.site.home.whoParticipantsCta', 'Create account'),
+      cta: t('common.site.home.whoParticipantsCta', 'Sign up'),
       to: '/signup',
       points: [
         t('common.site.home.whoParticipantsPoint1', 'Join solo or with a team'),
@@ -95,7 +95,7 @@ export function WhoItsFor() {
       value: 'organizers',
       label: t('common.site.home.whoTabOrganizers', 'Organizers'),
       eyebrow: t('common.site.home.whoOrganizersEyebrow', 'For organizers'),
-      title: t('common.site.home.whoOrganizersTitle', 'Put your problem in front of builders.'),
+      title: t('common.site.home.whoOrganizersTitle', 'Put your problem in front of people who can solve it.'),
       body: t(
         'common.site.home.whoOrganizersBody',
         'Companies, governments, NGOs and universities publish a challenge, score submissions with their judges and announce winners from one dashboard.',

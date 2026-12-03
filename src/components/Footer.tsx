@@ -9,7 +9,7 @@ import { SiteLanguageMenu, SiteLogo, SiteThemeToggle } from './site/controls';
 
 const DATA_PAGES = ['/challenges', '/projects', '/community'];
 
-const legalLinkClass = 'site-mono rounded-sm text-[11px] text-site-body transition-colors duration-150 hover:text-site-ink';
+const legalLinkClass = 'site-mono inline-flex min-h-10 items-center rounded-sm text-[11px] text-site-body transition-colors duration-150 hover:text-site-ink';
 
 export const Footer = () => {
   const { t, countryCode } = useI18n();
@@ -30,14 +30,14 @@ export const Footer = () => {
       title: t('common.footer.company', 'Company'),
       links: [
         { label: t('common.nav.organizers', 'Organizers'), href: '/organizers' },
-        { label: t('common.footer.adminPortal', 'Admin Portal'), href: '/admin/login' },
+        { label: t('common.footer.adminPortal', 'Admin portal'), href: '/admin/login' },
       ],
     },
     {
       title: t('common.footer.resources', 'Resources'),
       links: [
         { label: t('common.nav.help', 'Help Center'), href: '/help' },
-        { label: t('common.site.footer.getStarted', 'Create an account'), href: '/signup' },
+        { label: t('common.site.footer.getStarted', 'Sign up'), href: '/signup' },
         { label: t('common.site.nav.logIn', 'Log in'), href: '/signin' },
       ],
     },
@@ -60,7 +60,7 @@ export const Footer = () => {
           <div className="lg:col-span-5">
             <SiteLogo />
             <p className="mt-5 max-w-sm text-[15px] leading-6 text-site-body text-pretty">
-              {t('common.site.footer.blurb', 'Challenges and hackathons where builders solve real problems for real organizations.')}
+              {t('common.site.footer.blurb', 'Challenges and hackathons where participants solve real problems for real organizations.')}
             </p>
             <div className="-ml-3 mt-5 flex flex-wrap items-center gap-1">
               <SiteLanguageMenu />
@@ -81,10 +81,10 @@ export const Footer = () => {
                 <MonoLabel as="h2" className="text-[11px]">
                   {column.title}
                 </MonoLabel>
-                <ul className="mt-5 space-y-3.5">
+                <ul className="mt-3">
                   {column.links.map((link) => (
                     <li key={link.href}>
-                      <Link to={link.href} className="rounded-sm text-[15px] text-site-ink underline-offset-4 hover:underline">
+                      <Link to={link.href} className="inline-flex min-h-10 items-center rounded-sm text-[15px] text-site-ink underline-offset-4 hover:underline">
                         {link.label}
                       </Link>
                     </li>
@@ -102,7 +102,7 @@ export const Footer = () => {
                 key={social.label}
                 href={social.href}
                 aria-label={social.label}
-                className="flex size-9 items-center justify-center rounded-full bg-site-ink text-site-canvas transition-opacity duration-150 hover:opacity-80"
+                className="flex size-10 items-center justify-center rounded-full bg-site-ink text-site-canvas transition-opacity duration-150 hover:opacity-80"
               >
                 <social.icon className="size-4" aria-hidden="true" />
               </a>
@@ -110,11 +110,11 @@ export const Footer = () => {
           </div>
         )}
 
-        <div className="mt-12 flex flex-col gap-4 border-t border-site-hairline pt-6 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-12 flex flex-col gap-2 border-t border-site-hairline pt-4 sm:flex-row sm:items-center sm:justify-between">
           <p className="site-mono text-[11px] text-site-body">
             © {new Date().getFullYear()} {t('common.appName', 'GenLink')}
           </p>
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+          <div className="flex flex-wrap items-center gap-x-6">
             <Link to="/privacy" className={legalLinkClass}>
               {t('common.footer.privacy', 'Privacy Policy')}
             </Link>

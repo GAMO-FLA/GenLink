@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
-import { MonoLabel } from '@/components/site';
-import { Avatar, rowLink, rowClass, startAtTop } from './BrowseControls';
+import { Avatar, MonoLabel } from '@/components/site';
+import { rowLink, rowClass, startAtTop } from './BrowseControls';
 
 interface PersonListItemProps {
   id: string;

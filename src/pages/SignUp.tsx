@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
-import { AlertCircle, Check, ChevronDown, Trophy, Users } from 'lucide-react';
+import { AlertCircle, Check, Trophy, Users } from 'lucide-react';
 import { signUp, SignUpCredentials } from '@/services/auth';
 import { useI18n } from '@/contexts/I18nContext';
 import { cn } from '@/lib/utils';
@@ -12,7 +12,7 @@ import {
   PillButton,
   SiteInput,
   fieldDescribedBy,
-  siteInputClass,
+  SiteSelect,
 } from '@/components/site';
 
 type FieldName = 'email' | 'password' | 'confirmPassword';
@@ -232,7 +232,7 @@ const SignUp = () => {
         <p>
           {t('common.auth.alreadyHaveAccount', 'Already have an account?')}{' '}
           <Link to="/signin" className="site-link">
-            {t('common.site.signIn.submit', 'Sign in')}
+            {t('common.site.signIn.submit', 'Log in')}
           </Link>
         </p>
       }
@@ -396,30 +396,23 @@ const SignUp = () => {
 
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-4">
               <Field id="organizationType" label={t('common.site.signup.organizationType', 'Organization type')}>
-                <div className="relative">
-                  <select
-                    id="organizationType"
-                    name="organizationType"
-                    value={formData.organizationType}
-                    onChange={(e) => {
-                      const value = e.target.value;
-                      setFormData(prev => ({ ...prev, organizationType: value }));
-                    }}
-                    className={cn(siteInputClass, 'appearance-none truncate pr-10')}
-                  >
-                    <option value="Company">{t('common.auth.orgTypeCompany', 'Company')}</option>
-                    <option value="Startup">{t('common.auth.orgTypeStartup', 'Startup')}</option>
-                    <option value="Non-Profit">{t('common.auth.orgTypeNonProfit', 'Non-Profit')}</option>
-                    <option value="Government">{t('common.auth.orgTypeGovernment', 'Government')}</option>
-                    <option value="Educational Institution">{t('common.auth.orgTypeEducational', 'Educational Institution')}</option>
-                    <option value="Research Organization">{t('common.auth.orgTypeResearch', 'Research Organization')}</option>
-                    <option value="Other">{t('common.auth.orgTypeOther', 'Other')}</option>
-                  </select>
-                  <ChevronDown
-                    className="pointer-events-none absolute right-3.5 top-1/2 size-4 -translate-y-1/2 text-site-body"
-                    aria-hidden="true"
-                  />
-                </div>
+                <SiteSelect
+                  id="organizationType"
+                  name="organizationType"
+                  value={formData.organizationType}
+                  onChange={(e) => {
+                    const value = e.target.value;
+                    setFormData(prev => ({ ...prev, organizationType: value }));
+                  }}
+                >
+                  <option value="Company">{t('common.auth.orgTypeCompany', 'Company')}</option>
+                  <option value="Startup">{t('common.auth.orgTypeStartup', 'Startup')}</option>
+                  <option value="Non-Profit">{t('common.auth.orgTypeNonProfit', 'Non-Profit')}</option>
+                  <option value="Government">{t('common.auth.orgTypeGovernment', 'Government')}</option>
+                  <option value="Educational Institution">{t('common.auth.orgTypeEducational', 'Educational Institution')}</option>
+                  <option value="Research Organization">{t('common.auth.orgTypeResearch', 'Research Organization')}</option>
+                  <option value="Other">{t('common.auth.orgTypeOther', 'Other')}</option>
+                </SiteSelect>
               </Field>
 
               <Field id="position" label={t('common.auth.position', 'Position')}>

@@ -90,7 +90,7 @@ const EmailVerification = () => {
         const fullUserData = await getCurrentUser();
 
         if (!fullUserData) {
-          toast.error(t('common.site.verify.toastLoadFailed', 'We could not load your account. Sign in again.'));
+          toast.error(t('common.site.verify.toastLoadFailed', 'We could not load your account. Log in again.'));
           navigate('/signin');
           return;
         }
@@ -143,7 +143,7 @@ const EmailVerification = () => {
         <p role="status" className="text-center text-site-body">
           {loading
             ? t('common.site.verify.loadingSession', 'Checking your account…')
-            : t('common.site.verify.loadingSignin', 'Taking you to sign in…')}
+            : t('common.site.verify.loadingSignin', 'Taking you to log in…')}
         </p>
       </AuthLayout>
     );

@@ -16,7 +16,7 @@ const Index = () => {
 
   const paths = [
     {
-      label: t('common.site.home.pathBuildersLabel', 'For builders'),
+      label: t('common.site.home.pathBuildersLabel', 'For participants'),
       title: t('common.site.home.pathBuildersTitle', 'Bring your skills'),
       body: t(
         'common.site.home.pathBuildersBody',
@@ -55,12 +55,12 @@ const Index = () => {
       q: t('common.landing.faq.q1', 'What is GenLink?'),
       a: t(
         'common.landing.faq.a1',
-        'GenLink is a platform for innovation challenges and hackathons. Organizations post real problems, and innovators compete individually or in teams to solve them for prizes and recognition.',
+        'GenLink is a platform for innovation challenges and hackathons. Organizations post real problems, and participants compete individually or in teams to solve them for prizes and recognition.',
       ),
     },
     {
       q: t('common.landing.faq.q2', 'Does it cost anything to take part?'),
-      a: t('common.landing.faq.a2', 'No. Creating an innovator account and joining public challenges is free.'),
+      a: t('common.landing.faq.a2', 'No. Creating a participant account and joining public challenges is free.'),
     },
     {
       q: t('common.landing.faq.q3', 'Can I take part without a team?'),
@@ -185,7 +185,7 @@ const Index = () => {
           </Lede>
           <div className="relative mt-8 flex flex-wrap justify-center gap-3">
             <PillButton asChild size="lg">
-              <Link to="/signup">{t('common.site.home.ctaPrimary', 'Create account')}</Link>
+              <Link to="/signup">{t('common.site.home.ctaPrimary', 'Sign up')}</Link>
             </PillButton>
             <PillButton asChild size="lg" variant="outline">
               <Link to="/organizers">{t('common.site.home.ctaSecondary', 'Host a challenge')}</Link>

@@ -8,6 +8,7 @@ export * from './PillButton';
 export * from './PillTabs';
 export * from './Field';
 export * from './States';
+export * from './patterns';
 export * from './SiteFAQ';
 export * from './controls';
 export * from './SitePage';

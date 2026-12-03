@@ -65,14 +65,17 @@ export function Shimmer({ className }: { className?: string }) {
 /** Placeholder with the same outline as a SiteCard holding a title and a few lines. */
 export function CardSkeleton({ lines = 3, media = false, className }: { lines?: number; media?: boolean; className?: string }) {
   return (
-    <div className={cn('rounded-card border border-site-hairline bg-site-card p-6', className)} aria-hidden="true">
-      {media && <Shimmer className="mb-5 aspect-[16/9] w-full rounded-field" />}
-      <Shimmer className="h-3 w-20" />
-      <Shimmer className="mt-4 h-6 w-3/4" />
-      <div className="mt-4 space-y-2.5">
-        {Array.from({ length: lines }).map((_, i) => (
-          <Shimmer key={i} className={cn('h-3.5', i === lines - 1 ? 'w-1/2' : 'w-full')} />
-        ))}
+    <div className={cn('overflow-hidden rounded-card border border-site-hairline bg-site-card', className)} aria-hidden="true">
+      {/* Full-bleed like the covers on the real cards. */}
+      {media && <Shimmer className="aspect-[16/9] w-full rounded-none" />}
+      <div className="p-6">
+        <Shimmer className="h-3 w-20" />
+        <Shimmer className="mt-4 h-6 w-3/4" />
+        <div className="mt-4 space-y-2.5">
+          {Array.from({ length: lines }).map((_, i) => (
+            <Shimmer key={i} className={cn('h-3.5', i === lines - 1 ? 'w-1/2' : 'w-full')} />
+          ))}
+        </div>
       </div>
     </div>
   );

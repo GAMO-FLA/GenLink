@@ -151,7 +151,7 @@ const VerifyAction = () => {
 
   const signInButton = (
     <PillButton size="lg" className="w-full" onClick={() => navigate('/signin')}>
-      {t('common.site.action.backToSignIn', 'Back to sign in')}
+      {t('common.site.action.backToSignIn', 'Back to log in')}
     </PillButton>
   );
 
@@ -196,10 +196,10 @@ const VerifyAction = () => {
     const next = missing || unknown
       ? null
       : actionMode === 'resetPassword'
-      ? t('common.site.action.nextReset', 'Go back to sign in and ask for a new reset link.')
+      ? t('common.site.action.nextReset', 'Go back to log in and ask for a new reset link.')
       : actionMode === 'verifyEmail'
-      ? t('common.site.action.nextVerify', 'Sign in to get a new one.')
-      : t('common.site.action.nextOther', 'Sign in to carry on.');
+      ? t('common.site.action.nextVerify', 'Log in to get a new one.')
+      : t('common.site.action.nextOther', 'Log in to carry on.');
 
     return (
       <AuthLayout
@@ -243,21 +243,21 @@ const VerifyAction = () => {
       ) : mode === 'resetPassword' ? (
         email ? (
           <>
-            {t('common.site.action.resetDoneBody', 'Use your new password to sign in as')} <Address>{email}</Address>
+            {t('common.site.action.resetDoneBody', 'Use your new password to log in as')} <Address>{email}</Address>
             {'. '}
-            {t('common.site.action.toSignIn', 'Taking you to sign in…')}
+            {t('common.site.action.toSignIn', 'Taking you to log in…')}
           </>
         ) : (
-          t('common.site.action.resetDoneBodyNoEmail', 'Use your new password to sign in. Taking you there…')
+          t('common.site.action.resetDoneBodyNoEmail', 'Use your new password to log in. Taking you there…')
         )
       ) : email ? (
         <>
-          {t('common.site.action.recoveredBody', 'Your sign-in address is back to')} <Address>{email}</Address>
+          {t('common.site.action.recoveredBody', 'Your login address is back to')} <Address>{email}</Address>
           {'. '}
-          {t('common.site.action.toSignIn', 'Taking you to sign in…')}
+          {t('common.site.action.toSignIn', 'Taking you to log in…')}
         </>
       ) : (
-        t('common.site.action.recoveredBodyNoEmail', 'Your sign-in address is restored. Taking you to sign in…')
+        t('common.site.action.recoveredBodyNoEmail', 'Your login address is restored. Taking you to log in…')
       );
 
     return (
@@ -273,7 +273,7 @@ const VerifyAction = () => {
         <PillButton size="lg" className="w-full" onClick={() => navigate(toDashboard ? '/dashboard' : '/signin')}>
           {toDashboard
             ? t('common.site.action.openDashboard', 'Open dashboard')
-            : t('common.site.action.signIn', 'Sign in')}
+            : t('common.site.action.signIn', 'Log in')}
         </PillButton>
       </AuthLayout>
     );
@@ -298,12 +298,12 @@ const VerifyAction = () => {
             {t('common.site.action.resetFor', 'For')} <Address>{email}</Address>
           </>
         ) : (
-          t('common.site.action.resetForNoEmail', 'You will use it the next time you sign in.')
+          t('common.site.action.resetForNoEmail', 'You will use it the next time you log in.')
         )
       }
       footer={
         <Link to="/signin" className="site-link">
-          {t('common.site.action.backToSignIn', 'Back to sign in')}
+          {t('common.site.action.backToSignIn', 'Back to log in')}
         </Link>
       }
     >

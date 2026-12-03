@@ -305,6 +305,11 @@
     outline-offset: 2px;
   }
 
+  /* The skip link moves focus to <main> so reading continues there; the landmark itself shows no ring. */
+  .site #main:focus-visible {
+    outline: none;
+  }
+
   .site ::selection {
     background-color: rgb(var(--site-accent) / 0.35);
   }

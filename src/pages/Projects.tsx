@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { ChevronDown, Search, X } from 'lucide-react';
+import { Search } from 'lucide-react';
 import { httpsCallable } from 'firebase/functions';
 import { functions } from '@/lib/firebase';
 import { useDebounce } from '@/hooks/useDebounce';
@@ -10,39 +10,28 @@ import { format } from 'date-fns';
 import { useI18n } from '@/contexts/I18nContext';
 import { cn } from '@/lib/utils';
 import {
+  ClearFilters,
   EmptyState,
   ErrorState,
+  Fact,
   Heading,
   Lede,
+  LoadMore,
   MonoLabel,
   PillButton,
   PillTabs,
+  SearchInput,
   Section,
   Shimmer,
   SiteCard,
-  SiteInput,
+  SiteSelect,
   SitePage,
   SkeletonGrid,
   StatusTag,
-  siteInputClass,
+  coverFor,
 } from '@/components/site';
 
 const getProjectsFunction = httpsCallable(functions, 'projects');
-
-// Projects carry no image, so each cover is one of the site gradients, always the same for a given id.
-const COVER_GRADIENTS = [
-  { className: 'site-gradient-sunrise', ink: 'text-[#131619]' },
-  { className: 'site-gradient-meadow', ink: 'text-[#131619]' },
-  { className: 'site-gradient-ocean', ink: 'text-[#fff]' },
-  { className: 'site-gradient-blossom', ink: 'text-[#131619]' },
-  { className: 'site-gradient-dusk', ink: 'text-[#fff]' },
-] as const;
-
-function coverFor(id: string) {
-  let hash = 0;
-  for (let i = 0; i < id.length; i += 1) hash = (hash * 31 + id.charCodeAt(i)) >>> 0;
-  return COVER_GRADIENTS[hash % COVER_GRADIENTS.length];
-}
 
 const MAX_TAGS = 3;
 
@@ -56,26 +45,6 @@ function formatDate(date: Date | undefined | string | unknown) {
   } catch {
     return null;
   }
-}
-
-function FilterSelect({ label, className, children, ...props }: React.SelectHTMLAttributes<HTMLSelectElement> & { label: string }) {
-  return (
-    <div className={cn('relative min-w-0', className)}>
-      <select aria-label={label} className={cn(siteInputClass, 'cursor-pointer appearance-none truncate pr-10 text-[15px]')} {...props}>
-        {children}
-      </select>
-      <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 size-4 -translate-y-1/2 text-site-body" aria-hidden="true" />
-    </div>
-  );
-}
-
-function Fact({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div className="min-w-0 max-w-full">
-      <MonoLabel as="dt" className="block text-[11px]">{label}</MonoLabel>
-      <dd className="mt-1 truncate text-[15px] font-medium tabular-nums text-site-ink">{children}</dd>
-    </div>
-  );
 }
 
 function ProjectCard({ project }: { project: Project }) {
@@ -138,11 +107,11 @@ function ProjectCard({ project }: { project: Project }) {
           <div className="mt-auto pt-6">
             <dl className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-6 border-t border-site-hairline pt-5">
               {project.challengeTitle ? (
-                <Fact label={t('common.projectShowcase.challenge', 'Challenge')}>{project.challengeTitle}</Fact>
+                <Fact size="sm" label={t('common.projectShowcase.challenge', 'Challenge')}>{project.challengeTitle}</Fact>
               ) : (
                 <div />
               )}
-              {formattedDate && <Fact label={t('common.projects.submitted', 'Submitted')}>{formattedDate}</Fact>}
+              {formattedDate && <Fact size="sm" label={t('common.projects.submitted', 'Submitted')}>{formattedDate}</Fact>}
             </dl>
           </div>
         )}
@@ -316,39 +285,32 @@ const Projects = () => {
           )}
         >
           <div className={hasCategories ? 'sm:col-span-2 lg:col-span-1' : undefined}>
-            <SiteInput
-              type="search"
-              icon={<Search />}
-              aria-label={t('common.site.projects.searchLabel', 'Search projects')}
-              placeholder={t('common.site.projects.searchPlaceholder', 'Search by title, description or challenge')}
-              autoComplete="off"
-              enterKeyHint="search"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-            />
+            <SearchInput label={t('common.site.projects.searchLabel', 'Search projects')} placeholder={t('common.site.projects.searchPlaceholder', 'Search by title, description or challenge')} value={searchQuery} onChange={setSearchQuery} />
           </div>
           {hasCategories && (
-            <FilterSelect
+            <SiteSelect
+            compact
               label={t('common.projects.categories', 'Categories')}
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
             >
-              <option value="All">{t('common.projects.allCategories', 'All Categories')}</option>
+              <option value="All">{t('common.projects.allCategories', 'All categories')}</option>
               {availableCategories.map((category) => (
                 <option key={category} value={category}>
                   {category}
                 </option>
               ))}
-            </FilterSelect>
+            </SiteSelect>
           )}
-          <FilterSelect
-            label={t('common.projects.sortBy', 'Sort By')}
+          <SiteSelect
+            compact
+            label={t('common.projects.sortBy', 'Sort by')}
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as 'newest' | 'oldest')}
           >
             <option value="newest">{t('common.site.projects.sortNewest', 'Newest first')}</option>
             <option value="oldest">{t('common.site.projects.sortOldest', 'Oldest first')}</option>
-          </FilterSelect>
+          </SiteSelect>
         </div>
 
         <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
@@ -364,10 +326,9 @@ const Projects = () => {
             ]}
           />
           {hasActiveFilters && (
-            <PillButton variant="ghost" size="sm" className="shrink-0" onClick={clearFilters}>
-              <X aria-hidden="true" />
+            <ClearFilters onClick={clearFilters}>
               {t('common.site.projects.clear', 'Clear filters')}
-            </PillButton>
+          </ClearFilters>
           )}
         </div>
 
@@ -409,11 +370,9 @@ const Projects = () => {
               </div>
 
               {hasMore && (
-                <div className="mt-10 flex justify-center">
-                  <PillButton variant="outline" loading={loadingMore} onClick={() => fetchProjects(false)}>
+                <LoadMore loading={loadingMore} onClick={() => fetchProjects(false)}>
                     {t('common.site.projects.loadMore', 'Load more')}
-                  </PillButton>
-                </div>
+                </LoadMore>
               )}
             </>
           )}
