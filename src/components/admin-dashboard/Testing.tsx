@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useTheme } from "@/contexts/ThemeContext";
 import { cn } from "@/lib/utils";
+import { PrivacyMigrationCard } from "./PrivacyMigrationCard";
 import { toast } from "sonner";
 import {
   AlertTriangle,
@@ -548,6 +549,9 @@ export default function Testing() {
           </AlertDialog>
         </CardContent>
       </Card>
+
+      {/* One-off data migration */}
+      <PrivacyMigrationCard />
     </div>
   );
 }
