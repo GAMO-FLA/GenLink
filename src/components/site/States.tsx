@@ -21,7 +21,7 @@ interface EmptyStateProps {
 export function EmptyState({ scene, title, description, action, className }: EmptyStateProps) {
   return (
     <div className={cn('flex flex-col items-center rounded-card border border-dashed border-site-hairline px-6 py-12 text-center', className)}>
-      <SceneTile scene={scene ?? sceneFor(typeof title === 'string' ? title : 'empty')} className="mb-6 size-28 -rotate-3" />
+      <SceneTile scene={scene ?? sceneFor(typeof title === 'string' ? title : 'empty')} className="mb-6 size-28 -rotate-3" tilt={-3} />
       <p className="site-h4">{title}</p>
       {description && <p className="mt-2 max-w-md text-site-body text-pretty">{description}</p>}
       {action && <div className="mt-6">{action}</div>}

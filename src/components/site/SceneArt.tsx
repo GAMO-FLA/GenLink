@@ -1,5 +1,6 @@
 import type { ComponentType, CSSProperties } from 'react';
 import { cn } from '@/lib/utils';
+import { DriftGroup, SceneMotion, type SceneMotionProps } from './SceneMotion';
 import { EducationScene, EnergyScene, FarmingScene, HealthScene, LogisticsScene, MobileMoneyScene, WaterScene } from './SectorArt';
 
 /*
@@ -48,58 +49,77 @@ export function sceneFor(seed: string, hints: readonly string[] = []): SceneKey 
 
 const DIM: CSSProperties = { filter: 'brightness(var(--site-panel-dim))' };
 
-/** One scene in a rounded gradient tile. Give it a size and, if wanted, a tilt with classes. */
-export function SceneTile({ scene, className, style }: { scene: SceneKey; className?: string; style?: CSSProperties }) {
+export interface SceneTileProps extends Omit<SceneMotionProps, 'children'> {
+  scene: SceneKey;
+}
+
+/**
+ * One scene in a rounded gradient tile, with the shared brand motion (entrance, hover lift, drift inside a DriftGroup).
+ * Give it a size and, if wanted, a tilt with classes; pass the same tilt in degrees as `tilt` so hover can straighten it.
+ */
+export function SceneTile({ scene, className, ...motion }: SceneTileProps) {
   const { Scene, background } = SCENES[scene];
   return (
-    <div
-      className={cn('site-grain relative isolate aspect-square overflow-hidden rounded-[22%] shadow-[0_14px_30px_-14px_rgba(26,20,96,0.5)]', className)}
-      style={{ background, ...DIM, ...style }}
-      aria-hidden="true"
-    >
-      <Scene />
-    </div>
+    <SceneMotion className={cn('aspect-square', className)} {...motion}>
+      <div
+        className="site-grain relative isolate h-full w-full overflow-hidden rounded-[22%] shadow-[0_14px_30px_-14px_rgba(26,20,96,0.5)]"
+        style={{ background, ...DIM }}
+        aria-hidden="true"
+      >
+        <Scene />
+      </div>
+    </SceneMotion>
   );
 }
 
-/** Scene card set into the right of a stand-in cover (a 16:9 box with `relative`). */
+/** Scene card set into the right of a stand-in cover (a 16:9 box with `relative`). Lifts a little when its `.group` card is hovered. */
 export function CoverScene({ seed, hints }: { seed: string; hints?: readonly string[] }) {
-  return <SceneTile scene={sceneFor(seed, hints)} className="absolute -bottom-[9%] right-[5%] h-[90%] w-auto rotate-[4deg]" />;
+  return (
+    <SceneTile
+      scene={sceneFor(seed, hints)}
+      className="absolute -bottom-[9%] right-[5%] h-[90%] w-auto rotate-[4deg]"
+      tilt={4}
+      hover="group"
+      replay={false}
+    />
+  );
 }
 
 /** Two or three overlapping tilted tiles, for the side of a page header or hero. */
 export function SceneCluster({ scenes, className }: { scenes: SceneKey[]; className?: string }) {
-  const spots = [
-    'left-0 top-0 w-[54%] -rotate-3 z-0',
-    'right-0 top-[14%] w-[54%] rotate-3 z-10',
-    'left-[24%] bottom-0 w-[50%] -rotate-1 z-20',
+  const spots: [string, number, number][] = [
+    ['left-0 top-0 w-[54%] -rotate-3 z-0', -3, 8],
+    ['right-0 top-[14%] w-[54%] rotate-3 z-10', 3, 12],
+    ['left-[24%] bottom-0 w-[50%] -rotate-1 z-20', -1, 16],
   ];
   return (
-    <div className={cn('relative aspect-[5/4] w-full', className)} aria-hidden="true">
+    <DriftGroup className={cn('relative aspect-[5/4] w-full', className)} aria-hidden="true">
       {scenes.slice(0, 3).map((scene, i) => (
-        <SceneTile key={`${scene}-${i}`} scene={scene} className={cn('absolute', spots[i])} />
+        <SceneTile key={`${scene}-${i}`} scene={scene} className={cn('absolute', spots[i][0])} tilt={spots[i][1]} depth={spots[i][2]} order={i} />
       ))}
-    </div>
+    </DriftGroup>
   );
 }
 
 /** Four tiles bleeding in from the lower corners of a centred panel. Hidden on phones. Parent must be `relative`. */
 export function CornerScenes({ scenes }: { scenes: [SceneKey, SceneKey, SceneKey, SceneKey] }) {
-  const base = 'absolute isolate overflow-hidden rounded-[28px]';
-  const tile = (scene: SceneKey, className: string) => {
+  const base = 'pointer-events-auto absolute';
+  const tile = (scene: SceneKey, order: number, depth: number, className: string) => {
     const { Scene, background } = SCENES[scene];
     return (
-      <span className={cn('site-grain', base, className)} style={{ background }}>
-        <Scene />
-      </span>
+      <SceneMotion className={cn(base, className)} order={order} depth={depth}>
+        <span className="site-grain relative isolate block h-full w-full overflow-hidden rounded-[28px]" style={{ background }}>
+          <Scene />
+        </span>
+      </SceneMotion>
     );
   };
   return (
-    <div className="pointer-events-none absolute inset-0 hidden [filter:brightness(var(--site-panel-dim))] md:block" aria-hidden="true">
-      {tile(scenes[0], '-left-5 bottom-10 size-40 lg:size-48')}
-      {tile(scenes[1], '-bottom-12 left-16 size-36 lg:left-24 lg:size-44')}
-      {tile(scenes[2], '-right-5 bottom-10 size-40 lg:size-48')}
-      {tile(scenes[3], '-bottom-12 right-16 size-36 lg:right-24 lg:size-44')}
-    </div>
+    <DriftGroup className="pointer-events-none absolute inset-0 hidden [filter:brightness(var(--site-panel-dim))] md:block" aria-hidden="true">
+      {tile(scenes[0], 0, 8, '-left-5 bottom-10 size-40 lg:size-48')}
+      {tile(scenes[1], 1, 14, '-bottom-12 left-16 size-36 lg:left-24 lg:size-44')}
+      {tile(scenes[2], 2, 8, '-right-5 bottom-10 size-40 lg:size-48')}
+      {tile(scenes[3], 3, 14, '-bottom-12 right-16 size-36 lg:right-24 lg:size-44')}
+    </DriftGroup>
   );
 }

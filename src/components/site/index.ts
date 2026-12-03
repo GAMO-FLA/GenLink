@@ -15,3 +15,4 @@ export * from './SitePage';
 export * from './AuthLayout';
 export * from './links';
 export * from './SceneArt';
+export * from './SceneMotion';

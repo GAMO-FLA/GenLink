@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
-import { Heading, MonoLabel, PillButton, PillTabs, Section } from '@/components/site';
+import { Heading, MonoLabel, PillButton, PillTabs, SceneMotion, Section } from '@/components/site';
 import { useI18n } from '@/contexts/I18nContext';
 import { BuilderScene, PodiumScene, TeamScene } from '@/components/site/SectorArt';
 
@@ -132,7 +132,9 @@ export function WhoItsFor() {
           >
             {/* Illustration: stands on the point cards below it. Decorative. */}
             <div className="relative -mx-4 -mt-4 min-h-[200px] flex-1 sm:-mx-8 sm:-mt-8 sm:min-h-[230px]" aria-hidden="true">
-              {story.figure}
+              <SceneMotion className="absolute inset-0" key={story.value}>
+                <div className="relative h-full w-full">{story.figure}</div>
+              </SceneMotion>
             </div>
             {story.points.map((point, i) => (
               <div

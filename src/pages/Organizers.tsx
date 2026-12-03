@@ -4,7 +4,7 @@ import { Check, Globe, Link2, Lock } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useI18n } from '@/contexts/I18nContext';
 import {
-  SitePage, SceneTile, Section, Heading, Lede, MonoLabel, PillButton, SiteCard, Panel, StatusTag,
+  SitePage, SceneTile, DriftGroup, Section, Heading, Lede, MonoLabel, PillButton, SiteCard, Panel, StatusTag,
   HairlineList, SiteFAQ, type PanelGradient,
 } from '@/components/site';
 
@@ -123,11 +123,11 @@ const Organizers = () => {
               </div>
             </div>
 
-            <div className="relative order-first lg:order-none">
+            <DriftGroup className="relative order-first lg:order-none">
               {/* Three scene cards in front of the brief. They may cover its text on purpose; the top-left stays clear. */}
-              <SceneTile scene="energy" className="absolute -top-14 right-2 z-20 size-28 rotate-6 sm:-top-14 sm:right-4 sm:size-40 lg:-right-[100px] lg:-top-[118px] lg:size-48" />
-              <SceneTile scene="logistics" className="absolute -bottom-14 left-2 z-20 hidden size-28 rotate-6 sm:-bottom-10 sm:left-4 sm:block sm:size-40 lg:-bottom-[110px] lg:-left-[110px] lg:size-56" />
-              <SceneTile scene="farming" className="absolute -bottom-14 right-2 z-20 hidden size-28 -rotate-6 sm:-bottom-10 sm:right-4 sm:block sm:size-40 lg:-bottom-[110px] lg:-right-[90px] lg:size-56" />
+              <SceneTile scene="energy" className="absolute -top-14 right-2 z-20 size-28 rotate-6 sm:-top-14 sm:right-4 sm:size-40 lg:-right-[100px] lg:-top-[118px] lg:size-48" tilt={6} order={0} depth={10} />
+              <SceneTile scene="logistics" className="absolute -bottom-14 left-2 z-20 hidden size-28 rotate-6 sm:-bottom-10 sm:left-4 sm:block sm:size-40 lg:-bottom-[110px] lg:-left-[110px] lg:size-56" tilt={6} order={1} depth={14} />
+              <SceneTile scene="farming" className="absolute -bottom-14 right-2 z-20 hidden size-28 -rotate-6 sm:-bottom-10 sm:right-4 sm:block sm:size-40 lg:-bottom-[110px] lg:-right-[90px] lg:size-56" tilt={-6} order={2} depth={14} />
               <MockCard className="relative rounded-card p-6 sm:p-7">
               <div className="flex items-center justify-between gap-3">
                 <MonoLabel>{t('common.site.organizers.mock.briefLabel', 'Challenge brief')}</MonoLabel>
@@ -150,7 +150,7 @@ const Organizers = () => {
                 <StatusTag>{example}</StatusTag>
               </div>
             </MockCard>
-            </div>
+            </DriftGroup>
           </div>
         </Panel>
       </div>
