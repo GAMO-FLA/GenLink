@@ -10,12 +10,12 @@ import {
 
 const SIGNUP_PARTNER = '/signup?type=partner';
 
-/** Hero wash: the blossom panel re-tinted warm so this page does not repeat the home hero. */
+/** Hero wash: the blossom panel re-tinted yellow and green so this page does not repeat the home hero. */
 const HERO_WASH = {
   background:
-    'radial-gradient(110% 80% at 0% 0%, #ffe3cf 0%, transparent 60%), ' +
-    'radial-gradient(90% 80% at 100% 0%, #f4dcf0 0%, transparent 65%), ' +
-    'linear-gradient(180deg, #f8e4d6 0%, #f1e6cf 50%, #cfead9 82%, #b9e6e4 100%)',
+    'radial-gradient(110% 80% at 0% 0%, #fff1b8 0%, transparent 60%), ' +
+    'radial-gradient(90% 80% at 100% 0%, #e4dcff 0%, transparent 65%), ' +
+    'linear-gradient(180deg, #fbefb9 0%, #f1e6cf 50%, #cfead9 82%, #b9e6e4 100%)',
 };
 
 /** White product card that sits inside a gradient panel. */

@@ -51,13 +51,13 @@ export function HeroCollage({ className }: { className?: string }) {
   return (
     <div className={cn('relative aspect-square w-full [container-type:inline-size]', className)} aria-hidden="true">
       {/* Back layer */}
-      <Tile box={[0, 5, 38, 45]} z={2} order={1} tilt={-2} background="linear-gradient(135deg, #ffc24b 0%, #ff7a59 48%, #ff4fa3 100%)">
+      <Tile box={[0, 5, 38, 45]} z={2} order={1} tilt={-2} background="linear-gradient(135deg, #ffd23f 0%, #c9e6f6 50%, #8b6bff 100%)">
         <EducationScene />
       </Tile>
-      <Tile box={[62, 7, 38, 45]} z={2} order={2} tilt={2} background="linear-gradient(215deg, #ff3d8b 0%, #ff8a3d 55%, #ffd23f 100%)">
+      <Tile box={[62, 7, 38, 45]} z={2} order={2} tilt={2} background="linear-gradient(215deg, #1f8fff 0%, #8fd3ff 48%, #ffe27a 100%)">
         <EnergyScene />
       </Tile>
-      <Tile box={[31, 63, 38, 37]} z={6} order={3} tilt={-1.5} background="linear-gradient(180deg, #8fd3ff 0%, #c4c2ff 58%, #ffd9e6 100%)">
+      <Tile box={[31, 63, 38, 37]} z={6} order={3} tilt={-1.5} background="linear-gradient(180deg, #8fd3ff 0%, #c4c2ff 58%, #e9e4ff 100%)">
         <WaterScene />
       </Tile>
 
@@ -68,12 +68,12 @@ export function HeroCollage({ className }: { className?: string }) {
       <Tile box={[1, 51, 38, 44]} z={5} order={5} tilt={1.5} background="linear-gradient(150deg, #f6e56b 0%, #9be36a 50%, #2fc98f 100%)">
         <FarmingScene />
       </Tile>
-      <Tile box={[61, 53, 38, 44]} z={5} order={6} tilt={-2} background="linear-gradient(160deg, #cdb8ff 0%, #e9c4f2 60%, #ffd3e2 100%)">
+      <Tile box={[61, 53, 38, 44]} z={5} order={6} tilt={-2} background="linear-gradient(160deg, #cdb8ff 0%, #b9c8ff 55%, #cdf3ea 100%)">
         <MobileMoneyScene />
       </Tile>
 
       {/* Front */}
-      <Tile box={[31, 36, 38, 31]} z={8} order={7} tilt={-1} className="rounded-[4cqw]" background="linear-gradient(160deg, #ffd86b 0%, #ff9a6b 45%, #c75bff 100%)">
+      <Tile box={[31, 36, 38, 31]} z={8} order={7} tilt={-1} className="rounded-[4cqw]" background="linear-gradient(160deg, #ffe27a 0%, #a8e6cf 48%, #6aa0ff 100%)">
         <LogisticsScene />
       </Tile>
     </div>

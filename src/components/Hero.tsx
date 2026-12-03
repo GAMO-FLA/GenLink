@@ -16,7 +16,7 @@ export const Hero = () => {
       >
         <div className="max-w-[600px] text-[#131619]">
           <Heading level={1} className="text-[#131619]">
-            {t('common.site.home.heroTitle', 'Real problems, solved together')}
+            {t('common.site.home.heroTitle', 'Real Problems, Practical Innovations')}
           </Heading>
           <p className="site-lede mt-6 max-w-[30rem] text-[#131619]/75">
             {t(

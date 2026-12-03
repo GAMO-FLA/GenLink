@@ -88,7 +88,7 @@ export function WhoItsFor() {
         t('common.site.home.whoParticipantsPointProfile', 'A profile for your skills and badges'),
         t('common.site.home.whoParticipantsPoint3', 'Prizes credited to your wallet'),
       ],
-      art: 'linear-gradient(140deg, #ffc24b 0%, #ff7a59 45%, #ff4fa3 100%)',
+      art: 'linear-gradient(140deg, #ffd23f 0%, #c9e6f6 50%, #8b6bff 100%)',
       figure: <NetworkFigure />,
     },
     {

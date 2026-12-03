@@ -88,7 +88,7 @@ function RosterMock() {
       skill: t('common.site.home.mockSkillOne', 'Backend'),
       role: t('common.site.home.mockOwner', 'Owner'),
       tone: 'accent' as const,
-      avatar: 'linear-gradient(135deg, #ffc24b, #ff4fa3)',
+      avatar: 'linear-gradient(135deg, #ffd23f, #6aa0ff)',
     },
     {
       initial: 'B',

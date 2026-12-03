@@ -401,7 +401,7 @@
   }
 
   .site-gradient-sunrise {
-    background: linear-gradient(120deg, #ffb07c 0%, #ff9a8b 38%, #ff5fa8 100%);
+    background: linear-gradient(120deg, #ffe27a 0%, #c9e6f6 52%, #8b6bff 100%);
   }
 
   .site-gradient-meadow {
@@ -413,14 +413,14 @@
   }
 
   .site-gradient-dusk {
-    background: linear-gradient(135deg, #2a1f6b 0%, #7a2f8f 55%, #ff7a59 100%);
+    background: linear-gradient(135deg, #2a1f6b 0%, #4b3bd6 55%, #1f8fff 100%);
   }
 
   .site-gradient-blossom {
     background:
-      radial-gradient(120% 80% at 0% 0%, #f9d5e6 0%, transparent 60%),
+      radial-gradient(120% 80% at 0% 0%, #e4dcff 0%, transparent 60%),
       radial-gradient(90% 70% at 100% 10%, #e3d7f7 0%, transparent 65%),
-      linear-gradient(180deg, #f2dbe8 0%, #d9e6ee 55%, #bfe6ea 78%, #f3e2a0 100%);
+      linear-gradient(180deg, #e8e0fb 0%, #d9e6ee 55%, #bfe6ea 78%, #f3e2a0 100%);
   }
 
   /* Giant footer wordmark: one word in three colour fields, sunk below the page edge. */

@@ -32,7 +32,7 @@ function Head({
   cy,
   skin,
   hair = 'short',
-  wrap = '#ff8a3d',
+  wrap = '#6b4dff',
 }: {
   cx: number;
   cy: number;
@@ -102,11 +102,11 @@ export function FarmingScene() {
       <rect x="102" y="128" width="12" height="46" rx="5" fill="#2b2a63" />
       <Shoes x={100} y={176} />
       <rect x="82" y="88" width="36" height="48" rx="15" fill="#ffc93c" />
-      <rect x="82" y="124" width="36" height="6" fill="#e0572d" opacity=".9" />
+      <rect x="82" y="124" width="36" height="6" fill="#5a3fe0" opacity=".9" />
       <Head cx={100} cy={72} skin={skin} hair="none" />
       <ellipse cx="100" cy="66" rx="25" ry="5.5" fill="#f3d38a" />
       <path d="M86 66 Q86 47 100 47 Q114 47 114 66Z" fill="#f3d38a" />
-      <rect x="86" y="60" width="28" height="4.5" fill="#e0572d" />
+      <rect x="86" y="60" width="28" height="4.5" fill="#5a3fe0" />
       {/* Hoe, held with both hands */}
       <line x1="136" y1="82" x2="121" y2="178" stroke="#8a5a2b" strokeWidth="3.6" strokeLinecap="round" />
       <path d="M112 172 L136 167 L139 176 L114 181Z" fill="#aab3bd" />
@@ -152,7 +152,7 @@ export function EducationScene() {
       <rect x="60" y="149" width="80" height="5" rx="2.5" fill="#aab1bb" />
       {/* Books */}
       <g transform="translate(-16 0)">
-      <rect x="142" y="142" width="36" height="8" rx="2" fill="#ff4fa3" />
+      <rect x="142" y="142" width="36" height="8" rx="2" fill="#19b37a" />
       <rect x="146" y="134" width="30" height="8" rx="2" fill="#2f7bff" />
       <rect x="144" y="126" width="32" height="8" rx="2" fill="#ffd23f" />
       </g>
@@ -176,7 +176,7 @@ export function HealthScene() {
       <rect x="10" y="90" width="72" height="8" rx="4" fill="#0f8f8f" />
       <rect x="14" y="98" width="64" height="80" rx="3" fill="#fff" opacity=".92" />
       <rect x="35" y="140" width="22" height="38" rx="11" fill="#19b3b3" />
-      <circle cx="46" cy="116" r="12" fill="#ff4f6d" />
+      <circle cx="46" cy="116" r="12" fill="#2f7bff" />
       <rect x="44" y="108" width="4" height="16" fill="#fff" />
       <rect x="38" y="114" width="16" height="4" fill="#fff" />
       <path d="M0 178 H200 V200 H0Z" fill="#0a6f7a" opacity=".55" />
@@ -194,7 +194,7 @@ export function HealthScene() {
       <Hand x={162} y={130} skin={skin} />
       <Sleeve from={[116, 100]} to={[108, 122]} color="#eef1f5" w={11} />
       {/* Clipboard */}
-      <rect x="94" y="112" width="24" height="32" rx="3" fill="#c8844a" />
+      <rect x="94" y="112" width="24" height="32" rx="3" fill="#6aa0ff" />
       <rect x="97" y="117" width="18" height="24" rx="1.5" fill="#fff" />
       <g stroke="#b7bfc9" strokeWidth="2" strokeLinecap="round">
         <path d="M100 124 H112" />
@@ -219,10 +219,10 @@ export function EnergyScene() {
           return <line key={i} x1={48 + Math.cos(a) * 24} y1={48 + Math.sin(a) * 24} x2={48 + Math.cos(a) * 32} y2={48 + Math.sin(a) * 32} />;
         })}
       </g>
-      <path d="M0 174 H200 V200 H0Z" fill="#b92a64" opacity=".6" />
+      <path d="M0 174 H200 V200 H0Z" fill="#1d3fa8" opacity=".5" />
       {/* Solar panel */}
       <g transform="translate(-14 0)">
-      <rect x="152" y="136" width="6" height="40" fill="#7a2e55" />
+      <rect x="152" y="136" width="6" height="40" fill="#3b4252" />
       <path d="M118 96 L186 84 L196 132 L128 144Z" fill="#1d3fa8" />
       <g stroke="#6aa0ff" strokeWidth="1.6">
         <path d="M135 93 L150.5 141 M152 90 L162 138 M169 87 L173.5 135" />
@@ -234,16 +234,16 @@ export function EnergyScene() {
       <rect x="75" y="134" width="11" height="42" rx="4" fill="#3b4252" />
       <rect x="89" y="134" width="11" height="42" rx="4" fill="#3b4252" />
       <Shoes x={87.5} y={178} gap={14} />
-      <rect x="66" y="88" width="38" height="52" rx="13" fill="#ff8a3d" />
-      <rect x="66" y="110" width="38" height="5" fill="#fff6b8" />
-      <rect x="66" y="124" width="38" height="5" fill="#fff6b8" />
+      <rect x="66" y="88" width="38" height="52" rx="13" fill="#ffd23f" />
+      <rect x="66" y="110" width="38" height="5" fill="#fff" />
+      <rect x="66" y="124" width="38" height="5" fill="#fff" />
       <Head cx={85} cy={70} skin={skin} hair="none" />
-      <path d="M71 68 Q71 49 85 49 Q99 49 99 68Z" fill="#ffd23f" />
-      <rect x="67" y="64" width="37" height="5.5" rx="2.7" fill="#ffd23f" />
-      <rect x="83" y="47" width="4" height="18" rx="2" fill="#f0b400" />
-      <Sleeve from={[101, 98]} to={[116, 88]} color="#ff8a3d" w={9} />
+      <path d="M71 68 Q71 49 85 49 Q99 49 99 68Z" fill="#fff" />
+      <rect x="67" y="64" width="37" height="5.5" rx="2.7" fill="#fff" />
+      <rect x="83" y="47" width="4" height="18" rx="2" fill="#d3d9e0" />
+      <Sleeve from={[101, 98]} to={[116, 88]} color="#ffd23f" w={9} />
       <Hand x={119} y={86} skin={skin} />
-      <Sleeve from={[69, 100]} to={[74, 124]} color="#e9742a" w={9} />
+      <Sleeve from={[69, 100]} to={[74, 124]} color="#e6b800" w={9} />
       <rect x="64" y="114" width="22" height="15" rx="2.5" fill={INK} />
       <rect x="66.5" y="116.5" width="17" height="10" rx="1.5" fill="#19e0c7" />
       <Hand x={76} y={127} skin={skin} />
@@ -258,7 +258,7 @@ export function MobileMoneyScene() {
     <Scene>
       {/* Stall awning */}
       {Array.from({ length: 10 }, (_, i) => (
-        <g key={i} fill={i % 2 === 0 ? '#ff4fa3' : CREAM}>
+        <g key={i} fill={i % 2 === 0 ? '#2f7bff' : CREAM}>
           <rect x={i * 20} y="0" width="20" height="38" />
           <circle cx={i * 20 + 10} cy="38" r="10" />
         </g>
@@ -289,7 +289,7 @@ export function MobileMoneyScene() {
         ))}
       </g>
       <rect x="80" y="92" width="36" height="34" rx="14" fill="#19b37a" />
-      <Head cx={98} cy={76} skin={skin} hair="wrap" wrap="#ff8a3d" />
+      <Head cx={98} cy={76} skin={skin} hair="wrap" wrap="#6b4dff" />
       <Sleeve from={[82, 104]} to={[84, 134]} color="#14a06b" w={9} />
       <Hand x={85} y={138} skin={skin} />
       <Sleeve from={[114, 104]} to={[128, 94]} color="#19b37a" w={9} />
@@ -321,7 +321,7 @@ export function WaterScene() {
       <rect x="146" y="84" width="9" height="90" rx="3" fill="#5b6b82" />
       <rect x="116" y="82" width="38" height="9" rx="4.5" fill="#5b6b82" />
       <rect x="112" y="82" width="9" height="16" rx="2.5" fill="#46556b" />
-      <rect x="150" y="72" width="16" height="5.5" rx="2.7" fill="#ff4f6d" />
+      <rect x="150" y="72" width="16" height="5.5" rx="2.7" fill="#2f7bff" />
       <rect x="114.5" y="98" width="4" height="46" rx="2" fill="#7fd6ff" />
       <path d="M130 118 q-3.5 6 0 9 q3.5 -3 0 -9z M170 100 q-3 5 0 8 q3 -3 0 -8z" fill="#7fd6ff" />
       {/* Jerrycan */}
@@ -387,10 +387,10 @@ export function LogisticsScene() {
       {/* Parcel on the rack */}
       <rect x="40" y="134" width="46" height="6" rx="3" fill={INK} />
       <rect x="44" y="98" width="40" height="38" rx="4" fill="#ffc93c" />
-      <rect x="62" y="98" width="4" height="38" fill="#e0572d" />
-      <rect x="48" y="108" width="12" height="3" rx="1.5" fill="#e0572d" opacity=".8" />
+      <rect x="62" y="98" width="4" height="38" fill="#6b4dff" />
+      <rect x="48" y="108" width="12" height="3" rx="1.5" fill="#6b4dff" opacity=".8" />
       {/* Bike */}
-      <path d="M76 154 L92 124 H116 Q125 124 129 133 L138 152Z" fill="#ff4fa3" />
+      <path d="M76 154 L92 124 H116 Q125 124 129 133 L138 152Z" fill="#6b4dff" />
       <rect x="84" y="116" width="36" height="9" rx="4.5" fill={INK} />
       <path d="M127 134 L120 104" stroke={INK} strokeWidth="4" strokeLinecap="round" />
       <path d="M127 134 L141 160" stroke={INK} strokeWidth="4" strokeLinecap="round" />
