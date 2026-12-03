@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { User, ChevronDown, Menu, ArrowRight, LogOut, LayoutDashboard, Code, X, Folder, HelpCircle, Building2 } from 'lucide-react';
+import { User, ChevronDown, Menu, ArrowRight, LogOut, LayoutDashboard, Code, X, Folder, HelpCircle, Building2, Home } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import {
   DropdownMenu,
@@ -26,15 +26,15 @@ export const Header = () => {
   const [scrolled, setScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
-  // Pages that only make sense once there is real data are muted (not clickable) until SHOW_LIVE_DATA is on.
+  // Pages that only make sense once there is real data stay out of the menu until SHOW_LIVE_DATA is on.
   const navItems = [
-    { label: t('common.nav.challenges', 'Challenges'), path: '/challenges', icon: Code, muted: !SHOW_LIVE_DATA },
-    { label: t('common.nav.projects', 'Projects'), path: '/projects', icon: Folder, muted: !SHOW_LIVE_DATA },
-    { label: t('common.nav.community', 'Community'), path: '/community', icon: User, muted: !SHOW_LIVE_DATA },
-    { label: t('common.nav.organizers', 'Organizers'), path: '/organizers', icon: Building2, muted: false },
-    { label: t('common.nav.help', 'Help Center'), path: '/help', icon: HelpCircle, muted: false },
-  ];
-  const comingSoon = t('common.nav.comingSoon', 'Coming soon');
+    { label: t('common.nav.home', 'Home'), path: '/', icon: Home, needsData: false },
+    { label: t('common.nav.challenges', 'Challenges'), path: '/challenges', icon: Code, needsData: true },
+    { label: t('common.nav.projects', 'Projects'), path: '/projects', icon: Folder, needsData: true },
+    { label: t('common.nav.community', 'Community'), path: '/community', icon: User, needsData: true },
+    { label: t('common.nav.organizers', 'Organizers'), path: '/organizers', icon: Building2, needsData: false },
+    { label: t('common.nav.help', 'Help Center'), path: '/help', icon: HelpCircle, needsData: false },
+  ].filter((item) => SHOW_LIVE_DATA || !item.needsData);
 
 
   useEffect(() => {
@@ -132,23 +132,10 @@ export const Header = () => {
             <Logo />
 
             {/* Navigation Items */}
-            <nav className="hidden md:flex items-center space-x-1">
+            <nav className="hidden md:flex items-center space-x-1 lg:absolute lg:left-1/2 lg:top-0 lg:h-16 lg:-translate-x-1/2">
               {navItems.map((item) => {
                 const Icon = item.icon;
                 const isActive = location.pathname === item.path;
-                if (item.muted) {
-                  return (
-                    <div
-                      key={item.label}
-                      aria-disabled="true"
-                      title={comingSoon}
-                      className="px-3 py-2 text-sm font-medium rounded-md flex items-center space-x-2 text-muted-foreground/50 cursor-not-allowed select-none"
-                    >
-                      <Icon className="w-4 h-4" />
-                      <span>{item.label}</span>
-                    </div>
-                  );
-                }
                 return (
                   <Link
                     key={item.label}
@@ -223,19 +210,6 @@ export const Header = () => {
               {navItems.map((item) => {
                 const Icon = item.icon;
                 const isActive = location.pathname === item.path;
-                if (item.muted) {
-                  return (
-                    <div
-                      key={item.label}
-                      aria-disabled="true"
-                      className="px-4 py-3 rounded-md flex items-center space-x-3 text-muted-foreground/50 cursor-not-allowed select-none"
-                    >
-                      <Icon className="w-5 h-5" />
-                      <span>{item.label}</span>
-                      <span className="text-xs">{comingSoon}</span>
-                    </div>
-                  );
-                }
                 return (
                   <Link
                     key={item.label}

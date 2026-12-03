@@ -2,12 +2,14 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { 
   Github, Twitter, Linkedin, Mail, 
-  ArrowUpRight, Heart, MapPin
+  ArrowUpRight, MapPin
 } from 'lucide-react';
 import Logo from './Logo';
 import ThemeSwitcher from './ThemeSwitcher';
 import LanguageSwitcher from './LanguageSwitcher';
 import { useI18n } from '@/contexts/I18nContext';
+import { SHOW_LIVE_DATA } from '@/config/features';
+import { openCookieSettings } from '@/components/cookies/consent';
 import { getCountryDisplayName, getCountryFlag } from '@/lib/i18n/config';
 
 export const Footer = () => {
@@ -56,7 +58,7 @@ export const Footer = () => {
 
   // Hide links to pages that don't exist yet, and sections left empty by that.
   const visibleLinks = Object.entries(links)
-    .map(([section, items]) => [section, items.filter((item) => existingPages.has(item.href))] as const)
+    .map(([section, items]) => [section, items.filter((item) => existingPages.has(item.href) && (SHOW_LIVE_DATA || !['/challenges', '/projects', '/community'].includes(item.href)))] as const)
     .filter(([, items]) => items.length > 0);
 
   return (
@@ -156,13 +158,7 @@ export const Footer = () => {
         </div>
 
         {/* Bottom Bar */}
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-[13px] text-muted-foreground">
-          <div className="flex items-center gap-1">
-            {t('common.footer.madeWith', 'Made with')}
-            <Heart className="h-3.5 w-3.5 mx-0.5 text-destructive" />
-            <span className="font-medium text-accent">{t('common.footer.inKigaliRwanda', 'in Kigali, Rwanda')}</span>
-          </div>
-
+        <div className="flex flex-col sm:flex-row items-center justify-end gap-4 text-[13px] text-muted-foreground">
           <div className="flex items-center gap-4 sm:gap-6">
             <Link
               to="/privacy"
@@ -176,6 +172,19 @@ export const Footer = () => {
             >
               {t('common.footer.terms', 'Terms of Service')}
             </Link>
+            <Link
+              to="/cookies"
+              className="text-muted-foreground hover:text-foreground transition-colors duration-200"
+            >
+              {t('common.footer.cookies', 'Cookie Policy')}
+            </Link>
+            <button
+              type="button"
+              onClick={openCookieSettings}
+              className="text-muted-foreground hover:text-foreground transition-colors duration-200"
+            >
+              {t('common.footer.cookieSettings', 'Cookie settings')}
+            </button>
             <span className="hidden sm:inline text-border">|</span>
             <span>
               © {new Date().getFullYear()} <span className="font-medium text-foreground">{t('common.appName', 'GenLink')}</span>
