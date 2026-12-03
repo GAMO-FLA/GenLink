@@ -4,31 +4,72 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>GenLink</title>
-    
-    <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100;200;300;400;500;600;700;800;900&family=JetBrains+Mono:wght@100;200;300;400;500;600;700;800&display=swap" rel="stylesheet" />
-    
-    <!-- SEO Meta Tags -->
-    <meta name="description" content="GenLink is Rwanda's Premier Innovation Platform connecting innovators, entrepreneurs, and opportunities." />
-    <meta name="keywords" content="innovation, Rwanda, platform, entrepreneurship, technology" />
-    <meta name="author" content="GAMO & FLA" />
-    
-    <!-- Open Graph / Social Media Meta Tags -->
-    <meta property="og:title" content="GenLink" />
-    <meta property="og:description" content="GenLink is Rwanda's Premier Innovation Platform connecting innovators, entrepreneurs, and opportunities." />
-    <meta property="og:image" content="/og-image.png" />
+    <meta name="description" content="GenLink connects innovators with organizations that have real challenges to solve: join challenges, form teams, build and ship solutions." />
+    <meta name="author" content="GAMO &amp; FLA" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="canonical" href="https://genlink.africa/" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+
+    <!-- Open Graph -->
     <meta property="og:type" content="website" />
-    
-    <!-- Favicon -->
-    <link rel="icon" type="image/x-icon" href="/favicons/favicon.ico" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/favicons/apple-touch-icon.png" />
+    <meta property="og:site_name" content="GenLink" />
+    <meta property="og:title" content="GenLink" />
+    <meta property="og:description" content="GenLink connects innovators with organizations that have real challenges to solve: join challenges, form teams, build and ship solutions." />
+    <meta property="og:url" content="https://genlink.africa/" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:image" content="https://genlink.africa/favicons/android-chrome-512x512.png" />
+    <meta property="og:image:width" content="512" />
+    <meta property="og:image:height" content="512" />
+    <meta property="og:image:alt" content="GenLink logo" />
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="GenLink" />
+    <meta name="twitter:description" content="GenLink connects innovators with organizations that have real challenges to solve: join challenges, form teams, build and ship solutions." />
+    <meta name="twitter:image" content="https://genlink.africa/favicons/android-chrome-512x512.png" />
+    <meta name="twitter:image:alt" content="GenLink logo" />
+
+    <!-- Icons and manifest -->
+    <link rel="icon" type="image/x-icon" href="/favicons/favicon.ico" sizes="48x48" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicons/favicon-32x32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="/favicons/favicon-16x16.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/favicons/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <!-- Fonts (Geist is bundled; Inter and JetBrains Mono are fallbacks) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+    <!-- Structured data -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Organization",
+          "@id": "https://genlink.africa/#organization",
+          "name": "GenLink",
+          "url": "https://genlink.africa/",
+          "logo": "https://genlink.africa/favicons/android-chrome-512x512.png",
+          "description": "GenLink connects innovators with organizations that have real challenges to solve."
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://genlink.africa/#website",
+          "name": "GenLink",
+          "url": "https://genlink.africa/",
+          "inLanguage": "en",
+          "publisher": { "@id": "https://genlink.africa/#organization" }
+        }
+      ]
+    }
+    </script>
   </head>
 
   <body>
+    <noscript>GenLink needs JavaScript enabled to run.</noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
