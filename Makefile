@@ -1,6 +1,9 @@
 # GenLink — common developer commands.
 # Run `make` or `make help` to list them.
 #
+# Works in the main checkout and in git worktrees: in a worktree, `make dev` (and friends)
+# link node_modules and .env from the main checkout automatically, so a fresh worktree runs as-is.
+#
 # Firebase project: qiesto (see .firebaserc). Override with: make deploy PROJECT=other-project
 # Production deploys ask for confirmation; skip the prompt with YES=1 (e.g. in scripts).
 
@@ -11,44 +14,69 @@ FB       := $(FIREBASE) --project $(PROJECT)
 PORT     ?= 5173
 CHANNEL  ?= preview
 
+# Root of the main checkout (same as the current directory when not in a worktree)
+MAIN_CHECKOUT := $(shell dirname "$$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null)" 2>/dev/null)
+BRANCH        := $(shell git rev-parse --abbrev-ref HEAD 2>/dev/null)
+
 .DEFAULT_GOAL := help
-.PHONY: help install dev dev-emulators emulators build build-functions preview lint lint-functions \
-        typecheck check deploy deploy-preview deploy-functions deploy-rules deploy-indexes \
-        deploy-storage deploy-all logs clean confirm
+.PHONY: help install deps deps-functions dev dev-emulators emulators build build-functions preview lint \
+        lint-functions typecheck check deploy deploy-preview deploy-functions deploy-rules deploy-indexes \
+        deploy-all logs clean confirm
 
 ## —— Setup ————————————————————————————————————————————————
-install: ## Install frontend and functions dependencies
+install: ## Install dependencies locally (replaces linked node_modules in a worktree)
+	@if [ -L node_modules ]; then rm node_modules; fi
+	@if [ -L functions/node_modules ]; then rm functions/node_modules; fi
 	npm ci
 	npm ci --prefix functions
 
+deps: ## Make sure frontend deps and .env exist (links them from the main checkout in a worktree)
+	@if [ ! -e node_modules ]; then \
+		if [ "$(MAIN_CHECKOUT)" != "$(CURDIR)" ] && [ -d "$(MAIN_CHECKOUT)/node_modules" ]; then \
+			ln -s "$(MAIN_CHECKOUT)/node_modules" node_modules && echo "→ Linked node_modules from $(MAIN_CHECKOUT)"; \
+		else npm ci; fi; \
+	fi
+	@if [ ! -e .env ] && [ "$(MAIN_CHECKOUT)" != "$(CURDIR)" ] && [ -f "$(MAIN_CHECKOUT)/.env" ]; then \
+		ln -s "$(MAIN_CHECKOUT)/.env" .env && echo "→ Linked .env from $(MAIN_CHECKOUT)"; \
+	fi
+	@if [ ! -e .env ]; then echo "⚠  No .env found: copy .env.example to .env and fill in the Firebase config."; fi
+
+deps-functions: ## Make sure Cloud Functions deps exist (linked from the main checkout in a worktree)
+	@if [ ! -e functions/node_modules ]; then \
+		if [ "$(MAIN_CHECKOUT)" != "$(CURDIR)" ] && [ -d "$(MAIN_CHECKOUT)/functions/node_modules" ]; then \
+			ln -s "$(MAIN_CHECKOUT)/functions/node_modules" functions/node_modules && echo "→ Linked functions/node_modules from $(MAIN_CHECKOUT)"; \
+		else npm ci --prefix functions; fi; \
+	fi
+
 ## —— Develop ——————————————————————————————————————————————
-dev: ## Run the frontend dev server against the real Firebase project
+dev: deps ## Run the frontend dev server against the real Firebase project (PORT=5173)
+	@echo "→ Branch: $(BRANCH)  ·  $(CURDIR)"
 	npx vite --port $(PORT)
 
-dev-emulators: ##Run the frontend against local Firebase emulators (start `make emulators` first)
+dev-emulators: deps ## Run the frontend against local Firebase emulators (start `make emulators` first)
 	VITE_USE_EMULATORS=true npx vite --port $(PORT)
 
 emulators: build-functions ## Start the Firebase emulators (auth, firestore, functions, storage, UI on :4000)
 	$(FB) emulators:start
 
 ## —— Quality ——————————————————————————————————————————————
-lint: ## Lint the frontend
+lint: deps ## Lint the frontend
 	npm run lint
 
-lint-functions: ## Lint Cloud Functions
+lint-functions: deps-functions ## Lint Cloud Functions
 	npm run lint --prefix functions
 
-typecheck: ## Type-check the frontend and functions
+typecheck: deps deps-functions ## Type-check the frontend and functions
 	npx tsc -p tsconfig.app.json --noEmit
 	npm run build --prefix functions -- --noEmit
 
 check: lint lint-functions typecheck build ## Run everything CI runs, plus typecheck
 
 ## —— Build ————————————————————————————————————————————————
-build: ## Build the frontend into dist/
+build: deps ## Build the frontend into dist/
 	npm run build
 
-build-functions: ## Compile Cloud Functions (functions/lib)
+build-functions: deps-functions ## Compile Cloud Functions (functions/lib)
 	npm run build --prefix functions
 
 preview: build ## Serve the production build locally
@@ -64,7 +92,7 @@ deploy: confirm build ## Deploy the frontend to Firebase Hosting (live)
 deploy-preview: build ## Deploy the frontend to a temporary preview channel (CHANNEL=name, expires in 7d)
 	$(FB) hosting:channel:deploy $(CHANNEL) --expires 7d
 
-deploy-functions: confirm ## Deploy Cloud Functions
+deploy-functions: confirm deps-functions ## Deploy Cloud Functions
 	$(FB) deploy --only functions
 
 deploy-rules: confirm ## Deploy Firestore and Storage security rules
@@ -73,7 +101,7 @@ deploy-rules: confirm ## Deploy Firestore and Storage security rules
 deploy-indexes: confirm ## Deploy Firestore indexes
 	$(FB) deploy --only firestore:indexes
 
-deploy-all: confirm build ## Deploy hosting, functions, rules and indexes
+deploy-all: confirm build deps-functions ## Deploy hosting, functions, rules and indexes
 	$(FB) deploy
 
 ## —— Ops ——————————————————————————————————————————————————
