@@ -33,6 +33,9 @@ export function Section({ width = 'default', flush = false, className, children,
 
 type HeadingLevel = 1 | 2 | 3 | 4;
 
+// Written out in full so Tailwind keeps these classes in the stylesheet.
+const HEADING_CLASS: Record<HeadingLevel, string> = { 1: 'site-h1', 2: 'site-h2', 3: 'site-h3', 4: 'site-h4' };
+
 interface HeadingProps extends React.HTMLAttributes<HTMLHeadingElement> {
   level: HeadingLevel;
   /** Render a different tag than the visual level (keep the document outline correct). */
@@ -40,7 +43,7 @@ interface HeadingProps extends React.HTMLAttributes<HTMLHeadingElement> {
 }
 
 export function Heading({ level, as, className, ...props }: HeadingProps) {
-  return React.createElement(as ?? `h${level}`, { className: cn(`site-h${level}`, className), ...props });
+  return React.createElement(as ?? `h${level}`, { className: cn(HEADING_CLASS[level], className), ...props });
 }
 
 export function Lede({ className, ...props }: React.HTMLAttributes<HTMLParagraphElement>) {
@@ -81,6 +84,16 @@ SiteCard.displayName = 'SiteCard';
 
 export type PanelGradient = 'plain' | 'sunrise' | 'meadow' | 'ocean' | 'blossom' | 'dusk';
 
+// Written out in full so Tailwind keeps these classes in the stylesheet.
+const PANEL_CLASS: Record<PanelGradient, string> = {
+  plain: 'border border-site-hairline bg-site-card shadow-site',
+  sunrise: 'site-gradient-sunrise site-grain',
+  meadow: 'site-gradient-meadow site-grain',
+  ocean: 'site-gradient-ocean site-grain',
+  blossom: 'site-gradient-blossom site-grain',
+  dusk: 'site-gradient-dusk site-grain',
+};
+
 interface PanelProps extends React.HTMLAttributes<HTMLDivElement> {
   gradient?: PanelGradient;
 }
@@ -91,7 +104,7 @@ export function Panel({ gradient = 'plain', className, ...props }: PanelProps) {
     <div
       className={cn(
         'overflow-hidden rounded-panel',
-        gradient === 'plain' ? 'border border-site-hairline bg-site-card shadow-site' : `site-gradient-${gradient} site-grain`,
+        PANEL_CLASS[gradient],
         className,
       )}
       {...props}

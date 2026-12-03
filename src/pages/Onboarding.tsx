@@ -1,12 +1,6 @@
 import { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
-import { Label } from '@/components/ui/label';
-import { Badge } from '@/components/ui/badge';
-import { Progress } from '@/components/ui/progress';
-import { 
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import {
   User, MapPin, Briefcase, Code, Linkedin, Github, Twitter,
   ArrowRight, ArrowLeft, CheckCircle2, X, GraduationCap, Building2, AtSign, Loader2
 } from 'lucide-react';
@@ -15,10 +9,19 @@ import { db, auth, functions } from '@/lib/firebase';
 import { doc, updateDoc, getDoc } from 'firebase/firestore';
 import { httpsCallable } from 'firebase/functions';
 import { useNavigate } from 'react-router-dom';
-import Logo from '@/components/Logo';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/contexts/AuthContext';
 import { useI18n } from '@/contexts/I18nContext';
+import { AuthLayout, Field, PillButton, Shimmer, SiteInput, SiteTextarea } from '@/components/site';
+
+// Pill toggle: 40px tall, ink fill when selected, card with hairline otherwise.
+const pillToggleClass =
+  'inline-flex h-10 max-w-full items-center rounded-full border px-4 text-sm font-medium transition-colors duration-150';
+const pillToggleOn = 'border-site-ink bg-site-ink text-site-canvas';
+const pillToggleOff = 'border-site-hairline bg-site-card text-site-ink hover:border-site-ink/30';
+
+const iconButtonClass =
+  'inline-flex size-10 shrink-0 items-center justify-center rounded-full transition-colors duration-150';
 
 const Onboarding = () => {
   const { t } = useI18n();
@@ -468,764 +471,690 @@ const Onboarding = () => {
     },
   ];
 
+  // Heading and one-line description for each step, in the same order as `steps`.
+  const stepCopy = [
+    {
+      title: t('common.site.onboarding.usernameTitle', 'Pick your username.'),
+      subtitle: t('common.site.onboarding.usernameSubtitle', 'Choose a unique name for your profile.'),
+    },
+    {
+      title: t('common.site.onboarding.basicsTitle', 'The basics.'),
+      subtitle: t('common.site.onboarding.basicsSubtitle', 'Your role and where you are based.'),
+    },
+    {
+      title: t('common.site.onboarding.aboutTitle', 'About you.'),
+      subtitle: t('common.site.onboarding.aboutSubtitle', 'A short intro and the field you work in.'),
+    },
+    {
+      title: t('common.site.onboarding.skillsTitle', 'Your skills.'),
+      subtitle: t('common.site.onboarding.skillsSubtitle', 'Add at least three, up to ten.'),
+    },
+    {
+      title: t('common.site.onboarding.experienceTitle', 'Your experience.'),
+      subtitle: t('common.site.onboarding.experienceSubtitle', 'Add past or current roles. This step is optional.'),
+    },
+    {
+      title: t('common.site.onboarding.educationTitle', 'Your education.'),
+      subtitle: t('common.site.onboarding.educationSubtitle', 'Add where you studied. This step is optional.'),
+    },
+    {
+      title: t('common.site.onboarding.linksTitle', 'Your links.'),
+      subtitle: t('common.site.onboarding.linksSubtitle', 'Link your other profiles. This step is optional.'),
+    },
+  ];
+
+  const reduceMotion = useReducedMotion();
+  const usernameInvalid = usernameStatus === 'taken' || usernameStatus === 'invalid';
+
   // Show loading state while fetching profile
   if (isLoadingProfile) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="text-center">
-          <div className="w-12 h-12 md:w-16 md:h-16 border-4 border-primary/30 border-t-primary rounded-full animate-spin mx-auto mb-4" />
-          <p className="text-muted-foreground text-sm md:text-base">{t('common.onboarding.loadingProfile', 'Loading your profile...')}</p>
+      <AuthLayout
+        wide
+        title={t('common.site.onboarding.loadingTitle', 'One moment.')}
+        subtitle={t('common.onboarding.loadingProfile', 'Loading your profile...')}
+      >
+        <div role="status" aria-busy="true">
+          <span className="sr-only">{t('common.onboarding.loadingProfile', 'Loading your profile...')}</span>
+          <Shimmer className="h-1 w-full rounded-full" />
+          <div className="mt-8 space-y-6">
+            <div className="space-y-2">
+              <Shimmer className="h-4 w-28" />
+              <Shimmer className="h-11 w-full rounded-field" />
+            </div>
+            <div className="space-y-2">
+              <Shimmer className="h-4 w-36" />
+              <Shimmer className="h-11 w-full rounded-field" />
+            </div>
+          </div>
+          <div className="mt-10 flex items-center justify-between gap-3 border-t border-site-hairline pt-6">
+            <Shimmer className="h-12 w-28 rounded-full" />
+            <Shimmer className="h-12 w-36 rounded-full" />
+          </div>
         </div>
-      </div>
+      </AuthLayout>
     );
   }
 
   return (
-    <div className="min-h-screen bg-background relative overflow-hidden">
-      {/* Subtle animated background blobs */}
-      <motion.div
-        className="absolute top-0 right-0 w-64 h-64 md:w-96 md:h-96 bg-primary/5 dark:bg-primary/10 rounded-full blur-3xl"
-        animate={{
-          scale: [1, 1.1, 1],
-          opacity: [0.2, 0.3, 0.2],
-        }}
-        transition={{
-          duration: 10,
-          repeat: Infinity,
-          ease: "easeInOut",
-        }}
-      />
-      <motion.div
-        className="absolute bottom-0 left-0 w-64 h-64 md:w-96 md:h-96 bg-accent/5 dark:bg-accent/10 rounded-full blur-3xl"
-        animate={{
-          scale: [1.1, 1, 1.1],
-          opacity: [0.3, 0.2, 0.3],
-        }}
-        transition={{
-          duration: 10,
-          repeat: Infinity,
-          ease: "easeInOut",
-        }}
-      />
+    <AuthLayout
+      wide
+      eyebrow={
+        <span className="tabular-nums">
+          {t('common.onboarding.stepOf')} {currentStep + 1} {t('common.onboarding.of')} {steps.length}
+        </span>
+      }
+      title={stepCopy[currentStep].title}
+      subtitle={stepCopy[currentStep].subtitle}
+    >
+      {/* Progress bar */}
+      <div
+        role="progressbar"
+        aria-label={t('common.site.onboarding.progressLabel', 'Profile setup progress')}
+        aria-valuenow={currentStep + 1}
+        aria-valuemin={0}
+        aria-valuemax={steps.length}
+        className="h-1 w-full overflow-hidden rounded-full bg-site-hairline"
+      >
+        <div
+          className="h-full w-full origin-left rounded-full bg-site-ink transition-transform duration-200 ease-out motion-reduce:transition-none"
+          style={{ transform: `scaleX(${progress / 100})` }}
+        />
+      </div>
 
-      <div className="relative z-10 container mx-auto px-4 py-6 md:py-8">
-        {/* Compact Header */}
-        <div className="max-w-3xl mx-auto mb-6 md:mb-8">
-          <div className="flex justify-center mb-4">
-            <Logo class_name="scale-75 md:scale-100" />
-          </div>
+      <div className="mt-8">
+        <AnimatePresence mode="wait" initial={false}>
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            key={currentStep}
+            initial={reduceMotion ? false : { opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            className="text-center mb-6"
+            exit={reduceMotion ? { opacity: 1 } : { opacity: 0, y: -8 }}
+            transition={{ duration: reduceMotion ? 0 : 0.12, ease: 'easeOut' }}
           >
-            <h1 className="text-2xl md:text-3xl font-bold mb-2 text-foreground">
-              {t('common.onboarding.welcomeTitle', "Welcome! Let's set up your profile")}
-            </h1>
-            <p className="text-muted-foreground text-sm md:text-base">
-              {t('common.onboarding.welcomeSubtitle', 'Tell us about yourself so we can personalize your experience')}
-            </p>
-          </motion.div>
-
-          {/* Compact Progress bar */}
-          <div className="space-y-1.5">
-            <div className="flex justify-between text-xs md:text-sm text-muted-foreground">
-              <span>{t('common.onboarding.stepOf')} {currentStep + 1} {t('common.onboarding.of')} {steps.length}</span>
-              <span className="hidden sm:inline">{Math.round(progress)}% {t('common.onboarding.percentComplete')}</span>
-            </div>
-            <Progress value={progress} className="h-1.5" />
-          </div>
-
-          {/* Compact Steps indicator */}
-          <div className="flex justify-between mt-4 md:mt-6 gap-2">
-            {steps.map((step, index) => {
-              const StepIcon = step.icon;
-              const isCompleted = index < currentStep;
-              const isCurrent = index === currentStep;
-              
-              return (
-                <div key={step.id} className="flex flex-col items-center flex-1">
-                  <motion.div
-                    className={cn(
-                      "w-8 h-8 md:w-10 md:h-10 rounded-full flex items-center justify-center mb-1.5 md:mb-2 border-2 transition-colors",
-                      isCompleted && "bg-primary border-primary text-primary-foreground",
-                      isCurrent && "bg-accent border-accent text-accent-foreground",
-                      !isCompleted && !isCurrent && "bg-muted border-muted-foreground/20 text-muted-foreground"
-                    )}
-                    initial={{ scale: 0 }}
-                    animate={{ scale: 1 }}
-                    transition={{ delay: index * 0.1 }}
+            {/* Step 0: Username */}
+            {currentStep === 0 && (
+              <div className="space-y-6">
+                <div className="space-y-2">
+                  <Field
+                    id="username"
+                    label={t('common.site.onboarding.usernameLabel', 'Username')}
+                    error={usernameError}
                   >
-                    {isCompleted ? (
-                      <CheckCircle2 className="w-4 h-4 md:w-5 md:h-5" />
-                    ) : (
-                      <StepIcon className="w-4 h-4 md:w-5 md:h-5" />
-                    )}
-                  </motion.div>
-                  <span className={cn(
-                    "text-[10px] md:text-xs font-medium text-center",
-                    isCurrent && "text-foreground",
-                    !isCurrent && "text-muted-foreground"
-                  )}>
-                    {t(step.titleKey)}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Compact Form content */}
-        <motion.div
-          className="max-w-2xl mx-auto bg-card border border-border rounded-xl md:rounded-2xl shadow-lg p-4 md:p-6 lg:p-8"
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-        >
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={currentStep}
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -20 }}
-              transition={{ duration: 0.3 }}
-              className="space-y-4 md:space-y-5"
-            >
-              {/* Step 0: Username */}
-              {currentStep === 0 && (
-                <>
-                  <div className="text-center mb-4 md:mb-6">
-                    <h2 className="text-xl md:text-2xl font-bold mb-2">{t(steps[0].titleKey)}</h2>
-                    <p className="text-muted-foreground text-sm md:text-base">{t(steps[0].subtitleKey)}</p>
-                  </div>
-
-                  <div className="space-y-4 md:space-y-5">
-                    <div>
-                      <Label htmlFor="username" className="text-sm">{t('common.onboarding.chooseUsernameLabel', 'Choose your username *')}</Label>
-                      <div className="relative mt-1.5">
-                        <AtSign className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
-                        <Input
-                          id="username"
-                          name="username"
-                          value={formData.username}
-                          onChange={handleInputChange}
-                          placeholder={t('common.onboarding.usernamePlaceholder', 'your_username')}
-                          className={cn(
-                            "pl-10 h-9 md:h-10",
-                            usernameStatus === 'available' && 'border-green-500 focus-visible:ring-green-500',
-                            usernameStatus === 'taken' && 'border-red-500 focus-visible:ring-red-500',
-                            usernameStatus === 'invalid' && 'border-amber-500 focus-visible:ring-amber-500'
-                          )}
-                        />
-                        {usernameStatus === 'checking' && (
-                          <div className="absolute right-3 top-1/2 -translate-y-1/2">
-                            <Loader2 className="w-4 h-4 animate-spin text-primary" />
-                          </div>
-                        )}
-                        {usernameStatus === 'available' && (
-                          <CheckCircle2 className="absolute right-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-green-500" />
-                        )}
-                        {usernameStatus === 'taken' && (
-                          <X className="absolute right-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-red-500" />
-                        )}
-                      </div>
-                      {usernameError && (
-                        <p className="text-xs text-red-500 mt-1.5">{usernameError}</p>
+                    <div className="relative">
+                      <SiteInput
+                        id="username"
+                        name="username"
+                        value={formData.username}
+                        onChange={handleInputChange}
+                        placeholder={t('common.onboarding.usernamePlaceholder', 'your_username')}
+                        icon={<AtSign />}
+                        autoComplete="username"
+                        autoCapitalize="none"
+                        autoCorrect="off"
+                        spellCheck={false}
+                        aria-invalid={usernameInvalid}
+                        aria-describedby={usernameError ? 'username-rules username-error' : 'username-rules'}
+                        className="pr-10"
+                      />
+                      {usernameStatus === 'checking' && (
+                        <Loader2 className="absolute right-3.5 top-1/2 size-4 -translate-y-1/2 animate-spin text-site-body" aria-hidden="true" />
                       )}
                       {usernameStatus === 'available' && (
-                        <p className="text-xs text-green-600 dark:text-green-400 mt-1.5">
-                          {t('common.onboarding.usernameAvailable', '✓ Username is available!')}
-                        </p>
+                        <CheckCircle2 className="absolute right-3.5 top-1/2 size-4 -translate-y-1/2 text-site-success" aria-hidden="true" />
                       )}
-                      <p className="text-xs text-muted-foreground mt-1.5">
-                        {t('common.onboarding.usernameChars', '3-20 characters. Letters, numbers, underscores, and hyphens only.')}
-                      </p>
+                      {usernameStatus === 'taken' && (
+                        <X className="absolute right-3.5 top-1/2 size-4 -translate-y-1/2 text-site-danger" aria-hidden="true" />
+                      )}
                     </div>
+                  </Field>
+                  <p role="status" className={cn('text-sm text-site-success', usernameStatus !== 'available' && 'sr-only')}>
+                    {usernameStatus === 'checking' && t('common.site.onboarding.usernameChecking', 'Checking availability')}
+                    {usernameStatus === 'available' && t('common.site.onboarding.usernameAvailable', 'That username is available.')}
+                  </p>
+                  <p id="username-rules" className="text-sm text-site-body">
+                    {t('common.onboarding.usernameChars', '3-20 characters. Letters, numbers, underscores, and hyphens only.')}
+                  </p>
+                </div>
 
-                    {/* Username Suggestions */}
-                    {usernameSuggestions.length > 0 && (
-                      <div className="space-y-2">
-                        <Label className="text-xs text-muted-foreground">{t('common.onboarding.suggestions', 'Suggestions:')}</Label>
-                        <div className="flex flex-wrap gap-2">
-                          {usernameSuggestions.slice(0, 6).map((suggestion) => (
-                            <Badge
-                              key={suggestion}
-                              variant="outline"
-                              className="cursor-pointer hover:bg-accent hover:border-primary transition-colors"
-                              onClick={() => {
-                                setFormData(prev => ({ ...prev, username: suggestion }));
-                              }}
-                            >
-                              @{suggestion}
-                            </Badge>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                </>
-              )}
-
-              {/* Step 1: Basic Info */}
-              {currentStep === 1 && (
-                <>
-                  <div className="text-center mb-4 md:mb-6">
-                    <h2 className="text-xl md:text-2xl font-bold mb-2">{t(steps[1].titleKey)}</h2>
-                    <p className="text-muted-foreground text-sm md:text-base">{t(steps[1].subtitleKey)}</p>
-                  </div>
-
-                  <div className="space-y-3 md:space-y-4">
-                    <div>
-                      <Label htmlFor="title" className="text-sm">{t('common.onboarding.yourTitleRole', 'Your Title / Role *')}</Label>
-                      <Input
-                        id="title"
-                        name="title"
-                        value={formData.title}
-                        onChange={handleInputChange}
-                        placeholder={t('common.onboarding.titlePlaceholder', 'e.g., Full Stack Developer')}
-                        className="mt-1.5 h-9 md:h-10"
-                      />
-                    </div>
-
-                    <div>
-                      <Label htmlFor="location" className="text-sm">{t('common.onboarding.location', 'Location *')}</Label>
-                      <div className="relative mt-1.5">
-                        <MapPin className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
-                        <Input
-                          id="location"
-                          name="location"
-                          value={formData.location}
-                          onChange={handleInputChange}
-                          placeholder={t('common.onboarding.locationPlaceholder', 'e.g., Kigali, Rwanda')}
-                          className="pl-10 h-9 md:h-10"
-                        />
-                      </div>
-                    </div>
-
-                    <div>
-                      <Label htmlFor="phone" className="text-sm">{t('common.onboarding.phoneOptional', 'Phone Number (Optional)')}</Label>
-                      <Input
-                        id="phone"
-                        name="phone"
-                        value={formData.phone}
-                        onChange={handleInputChange}
-                        placeholder={t('common.onboarding.phonePlaceholder', '+250 XXX XXX XXX')}
-                        className="mt-1.5 h-9 md:h-10"
-                      />
-                    </div>
-                  </div>
-                </>
-              )}
-
-              {/* Step 2: About You */}
-              {currentStep === 2 && (
-                <>
-                  <div className="text-center mb-4 md:mb-6">
-                    <h2 className="text-xl md:text-2xl font-bold mb-2">{t(steps[2].titleKey)}</h2>
-                    <p className="text-muted-foreground text-sm md:text-base">{t(steps[2].subtitleKey)}</p>
-                  </div>
-
-                  <div className="space-y-3 md:space-y-4">
-                    <div>
-                      <Label htmlFor="about" className="text-sm">{t('common.onboarding.tellUsAboutYourself', 'Tell us about yourself *')}</Label>
-                      <Textarea
-                        id="about"
-                        name="about"
-                        value={formData.about}
-                        onChange={handleInputChange}
-                        placeholder={t('common.onboarding.aboutPlaceholder', "A brief description... e.g., I'm a developer passionate about building innovative solutions")}
-                        className="mt-1.5 min-h-[80px] md:min-h-[100px] text-sm"
-                        maxLength={300}
-                      />
-                      <p className="text-xs text-muted-foreground mt-1">
-                        {formData.about.length}/300 {t('common.onboarding.charactersCount', 'characters')}
-                      </p>
-                    </div>
-
-                    <div>
-                      <Label htmlFor="fieldType" className="text-sm">{t('common.onboarding.yourField', 'Your Field *')}</Label>
-                      <select
-                        id="fieldType"
-                        name="fieldType"
-                        value={formData.fieldType}
-                        onChange={(e) => handleInputChange(e as any)}
-                        className="w-full mt-1.5 px-3 py-2 h-9 md:h-10 text-sm bg-background border border-input rounded-md focus:outline-none focus:ring-2 focus:ring-ring"
-                      >
-                        <option value="">{t('common.onboarding.selectField', 'Select your field...')}</option>
-                        {fieldTypes.map(field => (
-                          <option key={field.value} value={field.value}>{field.label}</option>
-                        ))}
-                      </select>
-                    </div>
-                  </div>
-                </>
-              )}
-
-              {/* Step 3: Skills */}
-              {currentStep === 3 && (
-                <>
-                  <div className="text-center mb-4 md:mb-6">
-                    <h2 className="text-xl md:text-2xl font-bold mb-2">{t(steps[3].titleKey)}</h2>
-                    <p className="text-muted-foreground text-sm md:text-base">{t(steps[3].subtitleKey)}</p>
-                  </div>
-
-                  <div className="space-y-3 md:space-y-4">
-                    <div>
-                      <Label htmlFor="skillInput" className="text-sm">{t('common.onboarding.addYourSkills', 'Add Your Skills *')}</Label>
-                      <div className="flex gap-2 mt-1.5">
-                        <Input
-                          id="skillInput"
-                          name="skillInput"
-                          value={formData.skillInput}
-                          onChange={handleInputChange}
-                          placeholder={t('common.onboarding.skillPlaceholder', 'e.g., React, Python, UI Design')}
-                          className="h-9 md:h-10 text-sm"
-                          onKeyPress={(e) => {
-                            if (e.key === 'Enter') {
-                              e.preventDefault();
-                              handleAddSkill();
-                            }
-                          }}
-                        />
-                        <Button
-                          type="button"
-                          onClick={handleAddSkill}
-                          disabled={!formData.skillInput.trim() || formData.skills.length >= 10}
-                          className="h-9 md:h-10 text-sm"
-                          variant="outline"
-                        >
-                          {t('common.onboarding.add', 'Add')}
-                        </Button>
-                      </div>
-                      <p className="text-xs text-muted-foreground mt-1.5">
-                        {formData.skills.length >= 10
-                          ? t('common.onboarding.maxSkillsReached', 'Maximum 10 skills')
-                          : t('common.onboarding.pressEnterToAdd', 'Press Enter or click Add to add each skill')}
-                      </p>
-                    </div>
-
-                    {formData.skills.length > 0 && (
-                      <div>
-                        <Label className="text-sm">{t('common.onboarding.yourSkillsCount', 'Your Skills')} ({formData.skills.length})</Label>
-                        <div className="flex flex-wrap gap-2 mt-2">
-                          {formData.skills.map((skill, index) => (
-                            <Badge key={index} className="py-1 px-3 text-sm">
-                              {skill}
-                              <button
-                                type="button"
-                                onClick={() => handleRemoveSkill(index)}
-                                className="ml-2 hover:text-destructive"
-                                aria-label={t('common.onboarding.removeSkill', 'Remove skill')}
-                              >
-                                <X className="w-3 h-3" />
-                              </button>
-                            </Badge>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                </>
-              )}
-
-              {/* Step 4: Experience */}
-              {currentStep === 4 && (
-                <>
-                  <div className="text-center mb-4 md:mb-6">
-                    <h2 className="text-xl md:text-2xl font-bold mb-2">{t(steps[4].titleKey)}</h2>
-                    <p className="text-muted-foreground text-sm md:text-base">{t(steps[4].subtitleKey)}</p>
-                  </div>
-
-                  <div className="space-y-3 md:space-y-4">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                      <div>
-                        <Label htmlFor="experienceForm.role" className="text-sm">{t('common.onboarding.rolePosition', 'Role/Position')}</Label>
-                        <Input
-                          id="experienceForm.role"
-                          name="experienceForm.role"
-                          value={formData.experienceForm.role}
-                          onChange={handleInputChange}
-                          placeholder={t('common.onboarding.rolePlaceholder', 'e.g., Software Engineer')}
-                          className="mt-1.5 h-9 md:h-10 text-sm"
-                        />
-                      </div>
-
-                      <div>
-                        <Label htmlFor="experienceForm.company" className="text-sm">{t('common.onboarding.company', 'Company')}</Label>
-                        <Input
-                          id="experienceForm.company"
-                          name="experienceForm.company"
-                          value={formData.experienceForm.company}
-                          onChange={handleInputChange}
-                          placeholder={t('common.onboarding.companyPlaceholder', 'e.g., Tech Corp')}
-                          className="mt-1.5 h-9 md:h-10 text-sm"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                      <div>
-                        <Label htmlFor="experienceForm.startDate" className="text-sm">{t('common.onboarding.startDate', 'Start Date')}</Label>
-                        <Input
-                          id="experienceForm.startDate"
-                          name="experienceForm.startDate"
-                          type="month"
-                          value={formData.experienceForm.startDate}
-                          onChange={handleInputChange}
-                          className="mt-1.5 h-9 md:h-10 text-sm"
-                        />
-                      </div>
-
-                      <div>
-                        <Label htmlFor="experienceForm.endDate" className="text-sm">
-                          {t('common.onboarding.endDate', 'End Date')} {formData.experienceForm.current && `(${t('common.onboarding.endDateCurrent', 'Current')})`}
-                        </Label>
-                        <Input
-                          id="experienceForm.endDate"
-                          name="experienceForm.endDate"
-                          type="month"
-                          value={formData.experienceForm.endDate}
-                          onChange={handleInputChange}
-                          disabled={formData.experienceForm.current}
-                          className="mt-1.5 h-9 md:h-10 text-sm"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                      <input
-                        type="checkbox"
-                        id="experienceForm.current"
-                        checked={formData.experienceForm.current}
-                        onChange={(e) => setFormData(prev => ({
-                          ...prev,
-                          experienceForm: {
-                            ...prev.experienceForm,
-                            current: e.target.checked,
-                            endDate: e.target.checked ? '' : prev.experienceForm.endDate
-                          }
-                        }))}
-                        className="w-4 h-4 rounded border-input"
-                      />
-                      <Label htmlFor="experienceForm.current" className="text-sm cursor-pointer">
-                        {t('common.onboarding.currentlyWorkHere', 'I currently work here')}
-                      </Label>
-                    </div>
-
-                    <div>
-                      <Label htmlFor="experienceForm.description" className="text-sm">{t('common.onboarding.descriptionOptional', 'Description (Optional)')}</Label>
-                      <Textarea
-                        id="experienceForm.description"
-                        name="experienceForm.description"
-                        value={formData.experienceForm.description}
-                        onChange={handleInputChange}
-                        placeholder={t('common.onboarding.descriptionPlaceholder', 'Brief description of your role and achievements...')}
-                        className="mt-1.5 min-h-[60px] md:min-h-[80px] text-sm"
-                        maxLength={200}
-                      />
-                    </div>
-
-                    <Button 
-                      type="button" 
-                      onClick={handleAddExperience}
-                      disabled={!formData.experienceForm.role.trim() || !formData.experienceForm.company.trim() || !formData.experienceForm.startDate}
-                      className="w-full h-9 md:h-10 text-sm"
-                      variant="outline"
-                    >
-                      {t('common.onboarding.addExperience', 'Add Experience')}
-                    </Button>
-
-                    {formData.experience.length > 0 && (
-                      <div>
-                        <Label className="text-sm">{t('common.onboarding.addedExperience', 'Added Experience')}</Label>
-                        <div className="space-y-2 mt-2">
-                          {formData.experience.map((exp, index) => (
-                            <motion.div
-                              key={index}
-                              initial={{ scale: 0, opacity: 0 }}
-                              animate={{ scale: 1, opacity: 1 }}
-                              exit={{ scale: 0, opacity: 0 }}
-                              className="border border-border rounded-lg p-3 bg-card/50"
-                            >
-                              <div className="flex justify-between items-start">
-                                <div className="flex-1">
-                                  <h4 className="font-medium text-sm">{exp.role}</h4>
-                                  <p className="text-xs text-muted-foreground">{exp.company}</p>
-                                  <p className="text-xs text-muted-foreground mt-1">
-                                    {exp.startDate} - {exp.current ? t('common.onboarding.present', 'Present') : exp.endDate}
-                                  </p>
-                                  {exp.description && (
-                                    <p className="text-xs text-muted-foreground mt-1">{exp.description}</p>
-                                  )}
-                                </div>
-                                <button
-                                  type="button"
-                                  onClick={() => handleRemoveExperience(index)}
-                                  className="text-muted-foreground hover:text-destructive ml-2"
-                                  aria-label={t('common.onboarding.removeExperience', 'Remove experience')}
-                                >
-                                  <X className="w-4 h-4" />
-                                </button>
-                              </div>
-                            </motion.div>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                </>
-              )}
-
-              {/* Step 5: Education */}
-              {currentStep === 5 && (
-                <>
-                  <div className="text-center mb-4 md:mb-6">
-                    <h2 className="text-xl md:text-2xl font-bold mb-2">{t(steps[5].titleKey)}</h2>
-                    <p className="text-muted-foreground text-sm md:text-base">{t(steps[5].subtitleKey)}</p>
-                  </div>
-
-                  <div className="space-y-3 md:space-y-4">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                      <div>
-                        <Label htmlFor="educationForm.degree" className="text-sm">{t('common.onboarding.degree', 'Degree')}</Label>
-                        <Input
-                          id="educationForm.degree"
-                          name="educationForm.degree"
-                          value={formData.educationForm.degree}
-                          onChange={handleInputChange}
-                          placeholder={t('common.onboarding.degreePlaceholder', 'e.g., Bachelor of Science')}
-                          className="mt-1.5 h-9 md:h-10 text-sm"
-                        />
-                      </div>
-
-                      <div>
-                        <Label htmlFor="educationForm.field" className="text-sm">{t('common.onboarding.fieldOfStudy', 'Field of Study')}</Label>
-                        <Input
-                          id="educationForm.field"
-                          name="educationForm.field"
-                          value={formData.educationForm.field}
-                          onChange={handleInputChange}
-                          placeholder={t('common.onboarding.fieldPlaceholder', 'e.g., Computer Science')}
-                          className="mt-1.5 h-9 md:h-10 text-sm"
-                        />
-                      </div>
-                    </div>
-
-                    <div>
-                      <Label htmlFor="educationForm.institution" className="text-sm">{t('common.onboarding.institution', 'Institution')}</Label>
-                      <Input
-                        id="educationForm.institution"
-                        name="educationForm.institution"
-                        value={formData.educationForm.institution}
-                        onChange={handleInputChange}
-                        placeholder={t('common.onboarding.institutionPlaceholder', 'e.g., University of Rwanda')}
-                        className="mt-1.5 h-9 md:h-10 text-sm"
-                      />
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                      <div>
-                        <Label htmlFor="educationForm.startDate" className="text-sm">{t('common.onboarding.startDate', 'Start Date')}</Label>
-                        <Input
-                          id="educationForm.startDate"
-                          name="educationForm.startDate"
-                          type="month"
-                          value={formData.educationForm.startDate}
-                          onChange={handleInputChange}
-                          className="mt-1.5 h-9 md:h-10 text-sm"
-                        />
-                      </div>
-
-                      <div>
-                        <Label htmlFor="educationForm.endDate" className="text-sm">
-                          {t('common.onboarding.endDate', 'End Date')} {formData.educationForm.current && t('common.onboarding.endDateCurrent', '(Current)')}
-                        </Label>
-                        <Input
-                          id="educationForm.endDate"
-                          name="educationForm.endDate"
-                          type="month"
-                          value={formData.educationForm.endDate}
-                          onChange={handleInputChange}
-                          disabled={formData.educationForm.current}
-                          className="mt-1.5 h-9 md:h-10 text-sm"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                      <input
-                        type="checkbox"
-                        id="educationForm.current"
-                        checked={formData.educationForm.current}
-                        onChange={(e) => setFormData(prev => ({
-                          ...prev,
-                          educationForm: {
-                            ...prev.educationForm,
-                            current: e.target.checked,
-                            endDate: e.target.checked ? '' : prev.educationForm.endDate
-                          }
-                        }))}
-                        className="w-4 h-4 rounded border-input"
-                      />
-                      <Label htmlFor="educationForm.current" className="text-sm cursor-pointer">
-                        {t('common.onboarding.currentlyStudyHere', 'I currently study here')}
-                      </Label>
-                    </div>
-
-                    <Button 
-                      type="button" 
-                      onClick={handleAddEducation}
-                      disabled={!formData.educationForm.degree.trim() || !formData.educationForm.institution.trim() || !formData.educationForm.startDate}
-                      className="w-full h-9 md:h-10 text-sm"
-                      variant="outline"
-                    >
-                      {t('common.onboarding.addEducation', 'Add Education')}
-                    </Button>
-
-                    {formData.education.length > 0 && (
-                      <div>
-                        <Label className="text-sm">{t('common.onboarding.addedEducation', 'Added Education')}</Label>
-                        <div className="space-y-2 mt-2">
-                          {formData.education.map((edu, index) => (
-                            <motion.div
-                              key={index}
-                              initial={{ scale: 0, opacity: 0 }}
-                              animate={{ scale: 1, opacity: 1 }}
-                              exit={{ scale: 0, opacity: 0 }}
-                              className="border border-border rounded-lg p-3 bg-card/50"
-                            >
-                              <div className="flex justify-between items-start">
-                                <div className="flex-1">
-                                  <h4 className="font-medium text-sm">{edu.degree}</h4>
-                                  {edu.field && <p className="text-xs text-muted-foreground">{edu.field}</p>}
-                                  <p className="text-xs text-muted-foreground">{edu.institution}</p>
-                                  <p className="text-xs text-muted-foreground mt-1">
-                                    {edu.startDate} - {edu.current ? t('common.onboarding.present', 'Present') : edu.endDate}
-                                  </p>
-                                </div>
-                                <button
-                                  type="button"
-                                  onClick={() => handleRemoveEducation(index)}
-                                  className="text-muted-foreground hover:text-destructive ml-2"
-                                  aria-label={t('common.onboarding.removeEducation', 'Remove education')}
-                                >
-                                  <X className="w-4 h-4" />
-                                </button>
-                              </div>
-                            </motion.div>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                </>
-              )}
-
-              {/* Step 6: Social Links */}
-              {currentStep === 6 && (
-                <>
-                  <div className="text-center mb-4 md:mb-6">
-                    <h2 className="text-xl md:text-2xl font-bold mb-2">{t(steps[6].titleKey)}</h2>
-                    <p className="text-muted-foreground text-sm md:text-base">
-                      {t('common.onboarding.linkProfilesOptional', 'Link your profiles (Optional)')}
+                {/* Username Suggestions */}
+                {usernameSuggestions.length > 0 && (
+                  <div role="group" aria-labelledby="username-suggestions-label" className="space-y-3">
+                    <p id="username-suggestions-label" className="text-sm font-medium text-site-ink">
+                      {t('common.site.onboarding.suggestions', 'Suggestions')}
                     </p>
-                  </div>
-
-                  <div className="space-y-3 md:space-y-4">
-                    <div>
-                      <Label htmlFor="social.linkedin" className="text-sm">{t('common.onboarding.linkedinProfile', 'LinkedIn Profile')}</Label>
-                      <div className="relative mt-1.5">
-                        <Linkedin className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
-                        <Input
-                          id="social.linkedin"
-                          name="social.linkedin"
-                          value={formData.social.linkedin}
-                          onChange={handleInputChange}
-                          placeholder={t('common.onboarding.linkedinPlaceholder', 'https://linkedin.com/in/yourname')}
-                          className="pl-10 h-9 md:h-10 text-sm"
-                        />
-                      </div>
-                    </div>
-
-                    <div>
-                      <Label htmlFor="social.github" className="text-sm">{t('common.onboarding.githubProfile', 'GitHub Profile')}</Label>
-                      <div className="relative mt-1.5">
-                        <Github className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
-                        <Input
-                          id="social.github"
-                          name="social.github"
-                          value={formData.social.github}
-                          onChange={handleInputChange}
-                          placeholder={t('common.onboarding.githubPlaceholder', 'https://github.com/yourname')}
-                          className="pl-10 h-9 md:h-10 text-sm"
-                        />
-                      </div>
-                    </div>
-
-                    <div>
-                      <Label htmlFor="social.twitter" className="text-sm">{t('common.onboarding.twitterProfile', 'Twitter/X Profile')}</Label>
-                      <div className="relative mt-1.5">
-                        <Twitter className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
-                        <Input
-                          id="social.twitter"
-                          name="social.twitter"
-                          value={formData.social.twitter}
-                          onChange={handleInputChange}
-                          placeholder={t('common.onboarding.twitterPlaceholder', 'https://twitter.com/yourname')}
-                          className="pl-10 h-9 md:h-10 text-sm"
-                        />
-                      </div>
+                    <div className="flex flex-wrap gap-2">
+                      {usernameSuggestions.slice(0, 6).map((suggestion) => {
+                        const selected = formData.username === suggestion;
+                        return (
+                          <button
+                            key={suggestion}
+                            type="button"
+                            aria-pressed={selected}
+                            className={cn(pillToggleClass, selected ? pillToggleOn : pillToggleOff)}
+                            onClick={() => {
+                              setFormData(prev => ({ ...prev, username: suggestion }));
+                            }}
+                          >
+                            <span className="truncate">@{suggestion}</span>
+                          </button>
+                        );
+                      })}
                     </div>
                   </div>
-                </>
-              )}
-            </motion.div>
-          </AnimatePresence>
-
-          {/* Compact Navigation buttons */}
-          <div className="flex justify-between mt-6 md:mt-8 pt-4 md:pt-6 border-t">
-            <Button
-              variant="outline"
-              onClick={handleBack}
-              disabled={currentStep === 0 || isLoading}
-              className="h-9 md:h-10 text-sm"
-            >
-              <ArrowLeft className="w-3 h-3 md:w-4 md:h-4 mr-1.5 md:mr-2" />
-              <span className="hidden sm:inline">{t('common.onboarding.back', 'Back')}</span>
-            </Button>
-
-            {currentStep < steps.length - 1 ? (
-              <Button onClick={handleNext} disabled={isLoading} className="h-9 md:h-10 text-sm">
-                <span className="hidden sm:inline">{t('common.onboarding.next', 'Next')}</span>
-                <span className="sm:hidden">{t('common.onboarding.next', 'Next')}</span>
-                <ArrowRight className="w-3 h-3 md:w-4 md:h-4 ml-1.5 md:ml-2" />
-              </Button>
-            ) : (
-              <Button 
-                onClick={handleComplete} 
-                disabled={isLoading}
-                className="bg-primary hover:bg-primary/90 h-9 md:h-10 text-sm"
-              >
-                {isLoading ? (
-                  <>
-                    <div className="w-3 h-3 md:w-4 md:h-4 border-2 border-primary-foreground/30 border-t-primary-foreground rounded-full animate-spin mr-1.5 md:mr-2" />
-                    <span className="hidden sm:inline">{t('common.onboarding.completing', 'Completing...')}</span>
-                    <span className="sm:hidden">{t('common.onboarding.completingShort', '...')}</span>
-                  </>
-                ) : (
-                  <>
-                    <span className="hidden sm:inline">{t('common.onboarding.completeSetup', 'Complete Setup')}</span>
-                    <span className="sm:hidden">{t('common.onboarding.complete', 'Complete')}</span>
-                    <CheckCircle2 className="w-3 h-3 md:w-4 md:h-4 ml-1.5 md:ml-2" />
-                  </>
                 )}
-              </Button>
+              </div>
             )}
-          </div>
-        </motion.div>
+
+            {/* Step 1: Basic Info */}
+            {currentStep === 1 && (
+              <div className="space-y-5">
+                <Field id="title" label={t('common.site.onboarding.titleLabel', 'Title or role')}>
+                  <SiteInput
+                    id="title"
+                    name="title"
+                    value={formData.title}
+                    onChange={handleInputChange}
+                    placeholder={t('common.onboarding.titlePlaceholder', 'e.g., Full Stack Developer')}
+                    autoComplete="organization-title"
+                  />
+                </Field>
+
+                <Field id="location" label={t('common.site.onboarding.locationLabel', 'Location')}>
+                  <SiteInput
+                    id="location"
+                    name="location"
+                    value={formData.location}
+                    onChange={handleInputChange}
+                    placeholder={t('common.onboarding.locationPlaceholder', 'e.g., Kigali, Rwanda')}
+                    icon={<MapPin />}
+                  />
+                </Field>
+
+                <Field id="phone" label={t('common.site.onboarding.phoneLabel', 'Phone number (optional)')}>
+                  <SiteInput
+                    id="phone"
+                    name="phone"
+                    type="tel"
+                    inputMode="tel"
+                    autoComplete="tel"
+                    value={formData.phone}
+                    onChange={handleInputChange}
+                    placeholder={t('common.onboarding.phonePlaceholder', '+250 XXX XXX XXX')}
+                  />
+                </Field>
+              </div>
+            )}
+
+            {/* Step 2: About You */}
+            {currentStep === 2 && (
+              <div className="space-y-6">
+                <Field
+                  id="about"
+                  label={t('common.site.onboarding.aboutLabel', 'About you')}
+                  aside={
+                    <span className="tabular-nums text-site-body">
+                      {formData.about.length}/300 {t('common.onboarding.charactersCount', 'characters')}
+                    </span>
+                  }
+                  hint={t('common.site.onboarding.aboutHint', 'At least 20 characters.')}
+                >
+                  <SiteTextarea
+                    id="about"
+                    name="about"
+                    value={formData.about}
+                    onChange={handleInputChange}
+                    placeholder={t('common.onboarding.aboutPlaceholder', "A brief description... e.g., I'm a developer passionate about building innovative solutions")}
+                    maxLength={300}
+                    aria-describedby="about-hint"
+                  />
+                </Field>
+
+                <fieldset className="min-w-0">
+                  <legend className="text-sm font-medium text-site-ink">
+                    {t('common.site.onboarding.fieldLabel', 'Your field')}
+                  </legend>
+                  <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    {fieldTypes.map(field => {
+                      const selected = formData.fieldType === field.value;
+                      return (
+                        <label key={field.value} className="relative block cursor-pointer">
+                          <input
+                            type="radio"
+                            name="fieldType"
+                            value={field.value}
+                            checked={selected}
+                            onChange={handleInputChange}
+                            className="peer sr-only"
+                          />
+                          <span
+                            className={cn(
+                              'flex min-h-11 items-center gap-3 rounded-field border bg-site-card px-3.5 py-2 text-[15px] text-site-ink transition-colors duration-150',
+                              'peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-site-ink',
+                              selected ? 'border-site-ink ring-1 ring-site-ink' : 'border-site-hairline hover:border-site-ink/30',
+                            )}
+                          >
+                            <span
+                              className={cn(
+                                'flex size-4 shrink-0 items-center justify-center rounded-full border',
+                                selected ? 'border-site-ink' : 'border-site-ink/30',
+                              )}
+                              aria-hidden="true"
+                            >
+                              {selected && <span className="size-2 rounded-full bg-site-ink" />}
+                            </span>
+                            <span className="min-w-0 break-words">{field.label}</span>
+                          </span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                </fieldset>
+              </div>
+            )}
+
+            {/* Step 3: Skills */}
+            {currentStep === 3 && (
+              <div className="space-y-6">
+                <Field
+                  id="skillInput"
+                  label={t('common.site.onboarding.skillLabel', 'Add a skill')}
+                  hint={
+                    formData.skills.length >= 10
+                      ? t('common.onboarding.maxSkillsReached', 'Maximum 10 skills')
+                      : t('common.onboarding.pressEnterToAdd', 'Press Enter or click Add to add each skill')
+                  }
+                >
+                  <div className="flex gap-2">
+                    <SiteInput
+                      id="skillInput"
+                      name="skillInput"
+                      value={formData.skillInput}
+                      onChange={handleInputChange}
+                      placeholder={t('common.onboarding.skillPlaceholder', 'e.g., React, Python, UI Design')}
+                      aria-describedby="skillInput-hint"
+                      className="min-w-0 flex-1"
+                      onKeyPress={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          handleAddSkill();
+                        }
+                      }}
+                    />
+                    <PillButton
+                      variant="outline"
+                      onClick={handleAddSkill}
+                      disabled={!formData.skillInput.trim() || formData.skills.length >= 10}
+                      className="h-11 shrink-0"
+                    >
+                      {t('common.onboarding.add', 'Add')}
+                    </PillButton>
+                  </div>
+                </Field>
+
+                {formData.skills.length > 0 && (
+                  <div>
+                    <p className="text-sm font-medium text-site-ink">
+                      {t('common.site.onboarding.skillsCount', 'Your skills')}{' '}
+                      <span className="tabular-nums text-site-body">({formData.skills.length})</span>
+                    </p>
+                    <ul className="mt-3 flex flex-wrap gap-2">
+                      {formData.skills.map((skill, index) => (
+                        <li
+                          key={index}
+                          className="inline-flex h-10 max-w-full items-center rounded-full bg-site-ink pl-4 text-sm font-medium text-site-canvas"
+                        >
+                          <span className="truncate">{skill}</span>
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveSkill(index)}
+                            className={cn(iconButtonClass, 'hover:bg-site-canvas/15')}
+                            aria-label={`${t('common.onboarding.removeSkill', 'Remove skill')}: ${skill}`}
+                          >
+                            <X className="size-4" aria-hidden="true" />
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Step 4: Experience */}
+            {currentStep === 4 && (
+              <div className="space-y-5">
+                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-4">
+                  <Field id="experienceForm.role" label={t('common.site.onboarding.roleLabel', 'Role')}>
+                    <SiteInput
+                      id="experienceForm.role"
+                      name="experienceForm.role"
+                      value={formData.experienceForm.role}
+                      onChange={handleInputChange}
+                      placeholder={t('common.onboarding.rolePlaceholder', 'e.g., Software Engineer')}
+                    />
+                  </Field>
+
+                  <Field id="experienceForm.company" label={t('common.onboarding.company', 'Company')}>
+                    <SiteInput
+                      id="experienceForm.company"
+                      name="experienceForm.company"
+                      value={formData.experienceForm.company}
+                      onChange={handleInputChange}
+                      placeholder={t('common.onboarding.companyPlaceholder', 'e.g., Tech Corp')}
+                    />
+                  </Field>
+                </div>
+
+                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-4">
+                  <Field id="experienceForm.startDate" label={t('common.site.onboarding.startDate', 'Start date')}>
+                    <SiteInput
+                      id="experienceForm.startDate"
+                      name="experienceForm.startDate"
+                      type="month"
+                      value={formData.experienceForm.startDate}
+                      onChange={handleInputChange}
+                    />
+                  </Field>
+
+                  <Field
+                    id="experienceForm.endDate"
+                    label={
+                      <>
+                        {t('common.site.onboarding.endDate', 'End date')}
+                        {formData.experienceForm.current && ` (${t('common.site.onboarding.endDateCurrent', 'current')})`}
+                      </>
+                    }
+                  >
+                    <SiteInput
+                      id="experienceForm.endDate"
+                      name="experienceForm.endDate"
+                      type="month"
+                      value={formData.experienceForm.endDate}
+                      onChange={handleInputChange}
+                      disabled={formData.experienceForm.current}
+                    />
+                  </Field>
+                </div>
+
+                <label htmlFor="experienceForm.current" className="flex min-h-10 cursor-pointer items-center gap-3 text-[15px] text-site-ink">
+                  <input
+                    type="checkbox"
+                    id="experienceForm.current"
+                    checked={formData.experienceForm.current}
+                    onChange={(e) => setFormData(prev => ({
+                      ...prev,
+                      experienceForm: {
+                        ...prev.experienceForm,
+                        current: e.target.checked,
+                        endDate: e.target.checked ? '' : prev.experienceForm.endDate
+                      }
+                    }))}
+                    className="size-5 shrink-0 rounded accent-site-ink"
+                  />
+                  {t('common.onboarding.currentlyWorkHere', 'I currently work here')}
+                </label>
+
+                <Field id="experienceForm.description" label={t('common.site.onboarding.descriptionLabel', 'Description (optional)')}>
+                  <SiteTextarea
+                    id="experienceForm.description"
+                    name="experienceForm.description"
+                    value={formData.experienceForm.description}
+                    onChange={handleInputChange}
+                    placeholder={t('common.onboarding.descriptionPlaceholder', 'Brief description of your role and achievements...')}
+                    className="min-h-[88px]"
+                    maxLength={200}
+                  />
+                </Field>
+
+                <PillButton
+                  variant="outline"
+                  onClick={handleAddExperience}
+                  disabled={!formData.experienceForm.role.trim() || !formData.experienceForm.company.trim() || !formData.experienceForm.startDate}
+                  className="h-11 w-full"
+                >
+                  {t('common.site.onboarding.addExperience', 'Add experience')}
+                </PillButton>
+
+                {formData.experience.length > 0 && (
+                  <div className="pt-1">
+                    <p className="text-sm font-medium text-site-ink">
+                      {t('common.site.onboarding.addedExperience', 'Added experience')}
+                    </p>
+                    <ul className="mt-3 space-y-2">
+                      {formData.experience.map((exp, index) => (
+                        <li
+                          key={index}
+                          className="flex items-start justify-between gap-2 rounded-field border border-site-hairline bg-site-card py-3 pl-4 pr-2"
+                        >
+                          <div className="min-w-0 flex-1 break-words py-0.5">
+                            <p className="text-[15px] font-medium text-site-ink">{exp.role}</p>
+                            <p className="text-sm text-site-body">{exp.company}</p>
+                            <p className="mt-1 text-sm tabular-nums text-site-body">
+                              {exp.startDate} - {exp.current ? t('common.onboarding.present', 'Present') : exp.endDate}
+                            </p>
+                            {exp.description && (
+                              <p className="mt-1 text-sm text-site-body">{exp.description}</p>
+                            )}
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveExperience(index)}
+                            className={cn(iconButtonClass, 'text-site-body hover:bg-site-ink/[0.06] hover:text-site-ink')}
+                            aria-label={t('common.onboarding.removeExperience', 'Remove experience')}
+                          >
+                            <X className="size-4" aria-hidden="true" />
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Step 5: Education */}
+            {currentStep === 5 && (
+              <div className="space-y-5">
+                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-4">
+                  <Field id="educationForm.degree" label={t('common.onboarding.degree', 'Degree')}>
+                    <SiteInput
+                      id="educationForm.degree"
+                      name="educationForm.degree"
+                      value={formData.educationForm.degree}
+                      onChange={handleInputChange}
+                      placeholder={t('common.onboarding.degreePlaceholder', 'e.g., Bachelor of Science')}
+                    />
+                  </Field>
+
+                  <Field id="educationForm.field" label={t('common.site.onboarding.fieldOfStudy', 'Field of study')}>
+                    <SiteInput
+                      id="educationForm.field"
+                      name="educationForm.field"
+                      value={formData.educationForm.field}
+                      onChange={handleInputChange}
+                      placeholder={t('common.onboarding.fieldPlaceholder', 'e.g., Computer Science')}
+                    />
+                  </Field>
+                </div>
+
+                <Field id="educationForm.institution" label={t('common.onboarding.institution', 'Institution')}>
+                  <SiteInput
+                    id="educationForm.institution"
+                    name="educationForm.institution"
+                    value={formData.educationForm.institution}
+                    onChange={handleInputChange}
+                    placeholder={t('common.onboarding.institutionPlaceholder', 'e.g., University of Rwanda')}
+                  />
+                </Field>
+
+                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-4">
+                  <Field id="educationForm.startDate" label={t('common.site.onboarding.startDate', 'Start date')}>
+                    <SiteInput
+                      id="educationForm.startDate"
+                      name="educationForm.startDate"
+                      type="month"
+                      value={formData.educationForm.startDate}
+                      onChange={handleInputChange}
+                    />
+                  </Field>
+
+                  <Field
+                    id="educationForm.endDate"
+                    label={
+                      <>
+                        {t('common.site.onboarding.endDate', 'End date')}
+                        {formData.educationForm.current && ` (${t('common.site.onboarding.endDateCurrent', 'current')})`}
+                      </>
+                    }
+                  >
+                    <SiteInput
+                      id="educationForm.endDate"
+                      name="educationForm.endDate"
+                      type="month"
+                      value={formData.educationForm.endDate}
+                      onChange={handleInputChange}
+                      disabled={formData.educationForm.current}
+                    />
+                  </Field>
+                </div>
+
+                <label htmlFor="educationForm.current" className="flex min-h-10 cursor-pointer items-center gap-3 text-[15px] text-site-ink">
+                  <input
+                    type="checkbox"
+                    id="educationForm.current"
+                    checked={formData.educationForm.current}
+                    onChange={(e) => setFormData(prev => ({
+                      ...prev,
+                      educationForm: {
+                        ...prev.educationForm,
+                        current: e.target.checked,
+                        endDate: e.target.checked ? '' : prev.educationForm.endDate
+                      }
+                    }))}
+                    className="size-5 shrink-0 rounded accent-site-ink"
+                  />
+                  {t('common.onboarding.currentlyStudyHere', 'I currently study here')}
+                </label>
+
+                <PillButton
+                  variant="outline"
+                  onClick={handleAddEducation}
+                  disabled={!formData.educationForm.degree.trim() || !formData.educationForm.institution.trim() || !formData.educationForm.startDate}
+                  className="h-11 w-full"
+                >
+                  {t('common.site.onboarding.addEducation', 'Add education')}
+                </PillButton>
+
+                {formData.education.length > 0 && (
+                  <div className="pt-1">
+                    <p className="text-sm font-medium text-site-ink">
+                      {t('common.site.onboarding.addedEducation', 'Added education')}
+                    </p>
+                    <ul className="mt-3 space-y-2">
+                      {formData.education.map((edu, index) => (
+                        <li
+                          key={index}
+                          className="flex items-start justify-between gap-2 rounded-field border border-site-hairline bg-site-card py-3 pl-4 pr-2"
+                        >
+                          <div className="min-w-0 flex-1 break-words py-0.5">
+                            <p className="text-[15px] font-medium text-site-ink">{edu.degree}</p>
+                            {edu.field && <p className="text-sm text-site-body">{edu.field}</p>}
+                            <p className="text-sm text-site-body">{edu.institution}</p>
+                            <p className="mt-1 text-sm tabular-nums text-site-body">
+                              {edu.startDate} - {edu.current ? t('common.onboarding.present', 'Present') : edu.endDate}
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveEducation(index)}
+                            className={cn(iconButtonClass, 'text-site-body hover:bg-site-ink/[0.06] hover:text-site-ink')}
+                            aria-label={t('common.onboarding.removeEducation', 'Remove education')}
+                          >
+                            <X className="size-4" aria-hidden="true" />
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Step 6: Social Links */}
+            {currentStep === 6 && (
+              <div className="space-y-5">
+                <Field id="social.linkedin" label={t('common.site.onboarding.linkedinLabel', 'LinkedIn')}>
+                  <SiteInput
+                    id="social.linkedin"
+                    name="social.linkedin"
+                    inputMode="url"
+                    autoCapitalize="none"
+                    spellCheck={false}
+                    value={formData.social.linkedin}
+                    onChange={handleInputChange}
+                    placeholder={t('common.onboarding.linkedinPlaceholder', 'https://linkedin.com/in/yourname')}
+                    icon={<Linkedin />}
+                  />
+                </Field>
+
+                <Field id="social.github" label={t('common.site.onboarding.githubLabel', 'GitHub')}>
+                  <SiteInput
+                    id="social.github"
+                    name="social.github"
+                    inputMode="url"
+                    autoCapitalize="none"
+                    spellCheck={false}
+                    value={formData.social.github}
+                    onChange={handleInputChange}
+                    placeholder={t('common.onboarding.githubPlaceholder', 'https://github.com/yourname')}
+                    icon={<Github />}
+                  />
+                </Field>
+
+                <Field id="social.twitter" label={t('common.site.onboarding.twitterLabel', 'X (Twitter)')}>
+                  <SiteInput
+                    id="social.twitter"
+                    name="social.twitter"
+                    inputMode="url"
+                    autoCapitalize="none"
+                    spellCheck={false}
+                    value={formData.social.twitter}
+                    onChange={handleInputChange}
+                    placeholder={t('common.onboarding.twitterPlaceholder', 'https://twitter.com/yourname')}
+                    icon={<Twitter />}
+                  />
+                </Field>
+              </div>
+            )}
+          </motion.div>
+        </AnimatePresence>
       </div>
-    </div>
+
+      {/* Navigation buttons */}
+      <div className="mt-10 flex items-center justify-between gap-3 border-t border-site-hairline pt-6">
+        <PillButton
+          variant="outline"
+          size="lg"
+          onClick={handleBack}
+          disabled={currentStep === 0 || isLoading}
+        >
+          <ArrowLeft aria-hidden="true" />
+          {t('common.onboarding.back', 'Back')}
+        </PillButton>
+
+        {currentStep < steps.length - 1 ? (
+          <PillButton size="lg" onClick={handleNext} disabled={isLoading}>
+            {t('common.site.onboarding.continue', 'Continue')}
+            <ArrowRight aria-hidden="true" />
+          </PillButton>
+        ) : (
+          <PillButton size="lg" onClick={handleComplete} loading={isLoading}>
+            {t('common.site.onboarding.finish', 'Finish setup')}
+          </PillButton>
+        )}
+      </div>
+    </AuthLayout>
   );
 };
 
 export default Onboarding;
-
