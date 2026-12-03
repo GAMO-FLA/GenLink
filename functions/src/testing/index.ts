@@ -8,6 +8,7 @@
 import * as admin from "firebase-admin";
 import { onCall, HttpsError } from "firebase-functions/v2/https";
 import { config } from "../config";
+import { requireAdmin } from "../utils/auth";
 import {
   FIRST_NAMES,
   LAST_NAMES,
@@ -79,6 +80,9 @@ interface GenerationResults {
 export const testing = onCall(
   { region: config.region, timeoutSeconds: 540 },
   async (request) => {
+    // SECURITY: test data tools are admin-only
+    await requireAdmin(request);
+
     const data = request.data as TestingRequest;
     const { action, counts } = data;
     const db = admin.firestore();
@@ -139,7 +143,6 @@ async function generateTestData(db: admin.firestore.Firestore, counts: any) {
     const firstName = getRandomItem(FIRST_NAMES);
     const lastName = getRandomItem(LAST_NAMES);
     const username = generateUsername(firstName, lastName);
-    const email = `${username}@testmail.com`;
 
     // Create user document (follows /users schema)
     await db.collection("users").doc(id).set({
@@ -158,7 +161,6 @@ async function generateTestData(db: admin.firestore.Firestore, counts: any) {
       username: username,
       firstName: firstName,
       lastName: lastName,
-      email: email,
       photo: getAvatarUrl(id),
       title: getRandomItem(PROFESSIONAL_TITLES),
       location: getRandomItem(LOCATIONS),
@@ -371,7 +373,6 @@ async function generateTestData(db: admin.firestore.Firestore, counts: any) {
       userId: id,
       firstName: "Auto",
       lastName: "User",
-      email: "auto@test.com",
       visibility: "public",
       skills: [],
       createdAt: nowISO,
