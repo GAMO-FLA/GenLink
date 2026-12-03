@@ -16,3 +16,4 @@ export * from './AuthLayout';
 export * from './links';
 export * from './SceneArt';
 export * from './SceneMotion';
+export * from './Steps';

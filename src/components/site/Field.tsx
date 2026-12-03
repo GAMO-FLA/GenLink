@@ -43,6 +43,9 @@ export function fieldDescribedBy(id: string, { error, hint }: { error?: unknown;
   return error ? `${id}-error` : hint ? `${id}-hint` : undefined;
 }
 
+/** Gives a small inline text link a hit area about 44px tall, without changing how it looks. */
+export const tapAreaClass = "relative after:absolute after:-inset-x-2 after:-inset-y-3.5 after:content-['']";
+
 export const siteInputClass =
   'block h-11 w-full rounded-field border border-site-hairline bg-site-card px-3.5 text-base text-site-ink ' +
   'placeholder:text-site-body/60 transition-[border-color,box-shadow] duration-150 ' +

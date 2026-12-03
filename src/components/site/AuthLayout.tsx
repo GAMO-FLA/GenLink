@@ -1,11 +1,13 @@
 import * as React from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import type { LucideIcon } from 'lucide-react';
 import { Trophy, Users } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useI18n } from '@/contexts/I18nContext';
 import { MonoLabel, useSiteScope } from './primitives';
 import { SiteLanguageMenu, SiteLogo, SiteThemeToggle } from './controls';
-import { SceneCluster, SceneTile, type SceneKey } from './SceneArt';
+import { SceneCluster, SceneDeck, SceneTile, type SceneKey } from './SceneArt';
+import { StepTransition } from './Steps';
 import { BuilderScene, PodiumScene, TeamScene } from './SectorArt';
 
 export type AuthPanelGradient = 'sunrise' | 'meadow' | 'ocean' | 'blossom' | 'dusk';
@@ -29,33 +31,54 @@ export interface AuthPanelProps {
   points?: { icon: LucideIcon; text: React.ReactNode }[];
   /** Replaces the headline and points, e.g. a live preview. */
   children?: React.ReactNode;
+  /** Change it to fade the card's text over to new content (e.g. once per step). Also keeps the headline two lines tall. */
+  contentKey?: React.Key;
 }
 
 /**
  * The right-hand panel of the auth screens: a site gradient holding brand art, with a white card at the foot.
  * The gradient sits on its own layer so the dark-mode dim never touches the card or its text.
  */
-export function AuthPanel({ gradient = 'blossom', art, eyebrow, headline, points, children }: AuthPanelProps) {
+export function AuthPanel({ gradient = 'blossom', art, eyebrow, headline, points, children, contentKey }: AuthPanelProps) {
+  const reduced = useReducedMotion() ?? false;
+  const content = (
+    <>
+      <MonoLabel as="p">{eyebrow}</MonoLabel>
+      {children ?? (
+        <>
+          <p className={cn('site-h4 mt-3 text-balance', contentKey !== undefined && 'min-h-[2lh]')}>{headline}</p>
+          {points && points.length > 0 && (
+            <ul className="mt-5 space-y-2">
+              {points.map(({ icon: Icon, text }, i) => (
+                <li key={i} className="flex items-center gap-2.5 rounded-field border border-site-hairline px-3 py-2.5 text-sm text-site-body">
+                  <Icon className="size-4 shrink-0 text-site-ink" />
+                  {text}
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
+      )}
+    </>
+  );
   return (
     <div className="relative isolate flex h-full flex-col gap-8 overflow-hidden rounded-panel p-10 xl:p-12">
       <div className={cn('site-grain !absolute inset-0 -z-10', GRADIENT_CLASS[gradient])} />
       <div className="flex min-h-0 flex-1 items-center justify-center">{art}</div>
       <div className="mx-auto w-full max-w-[460px] rounded-card bg-site-card p-7 shadow-site-lg">
-        <MonoLabel as="p">{eyebrow}</MonoLabel>
-        {children ?? (
-          <>
-            <p className="site-h4 mt-3 text-balance">{headline}</p>
-            {points && points.length > 0 && (
-              <ul className="mt-5 space-y-2">
-                {points.map(({ icon: Icon, text }, i) => (
-                  <li key={i} className="flex items-center gap-2.5 rounded-field border border-site-hairline px-3 py-2.5 text-sm text-site-body">
-                    <Icon className="size-4 shrink-0 text-site-ink" />
-                    {text}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </>
+        {contentKey === undefined ? (
+          content
+        ) : (
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={contentKey}
+              initial={reduced ? { opacity: 0 } : { opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0, transition: { duration: 0.2, ease: 'easeOut' } }}
+              exit={reduced ? { opacity: 0, transition: { duration: 0.12 } } : { opacity: 0, y: -6, transition: { duration: 0.12, ease: 'easeIn' } }}
+            >
+              {content}
+            </motion.div>
+          </AnimatePresence>
         )}
       </div>
     </div>
@@ -101,6 +124,19 @@ export function AuthSceneArt({ scenes }: { scenes: [SceneKey, SceneKey, SceneKey
 }
 
 /**
+ * Panel art: a deck of scene cards. Change `active` (e.g. to the step index) and the front card swings back while the
+ * next one comes forward; leave it at 0 for a still deck.
+ */
+export function AuthDeckArt({ scenes, active = 0 }: { scenes: SceneKey[]; active?: number }) {
+  return <SceneDeck scenes={scenes} active={active} className="w-full max-w-[460px]" />;
+}
+
+/** The same deck, small, for above the heading on phones and tablets where the panel is hidden. */
+export function AuthMobileDeck({ scenes, active = 0 }: { scenes: SceneKey[]; active?: number }) {
+  return <SceneDeck scenes={scenes} active={active} className="mx-auto w-[136px] sm:w-[168px]" />;
+}
+
+/**
  * Small fan of three scene tiles shown above the heading on phones and tablets, where the panel is hidden.
  * Same scenes as the panel's AuthSceneArt; the last one is in front in both.
  */
@@ -120,6 +156,12 @@ interface AuthLayoutProps {
   subtitle?: React.ReactNode;
   /** Mono label above the title, e.g. "Step 2 of 7". */
   eyebrow?: React.ReactNode;
+  /** Shown above the heading and kept still while the heading changes, e.g. a StepProgress. */
+  progress?: React.ReactNode;
+  /** For stepped forms: when this changes, the heading slides over like the step below it. */
+  stepKey?: React.Key;
+  /** 1 when moving forward, -1 when moving back. */
+  stepDirection?: number;
   children: React.ReactNode;
   /** Links under the form, e.g. "No account yet? Sign up". */
   footer?: React.ReactNode;
@@ -149,10 +191,29 @@ function useDefaultPanel(): AuthPanelProps {
 }
 
 /** Shared layout for sign-in, sign-up, verification and onboarding screens. */
-export function AuthLayout({ title, subtitle, eyebrow, children, footer, panel, showcase, mobileArt, wide = false }: AuthLayoutProps) {
+export function AuthLayout({
+  title,
+  subtitle,
+  eyebrow,
+  progress,
+  stepKey,
+  stepDirection = 1,
+  children,
+  footer,
+  panel,
+  showcase,
+  mobileArt,
+  wide = false,
+}: AuthLayoutProps) {
   const { t } = useI18n();
   const defaultPanel = useDefaultPanel();
   useSiteScope();
+  const heading = (
+    <>
+      <h1 className="site-h1 !text-[1.875rem] !leading-[1.1] sm:!text-[2.375rem] lg:!text-[clamp(2.25rem,1.6rem+2.4vw,2.875rem)] lg:!leading-none">{title}</h1>
+      {subtitle && <p className="mx-auto mt-2.5 max-w-[36ch] text-[15px] leading-6 text-site-body text-pretty sm:mt-4 sm:text-base">{subtitle}</p>}
+    </>
+  );
   return (
     <div className="site min-h-screen lg:grid lg:grid-cols-2">
       <a
@@ -162,23 +223,43 @@ export function AuthLayout({ title, subtitle, eyebrow, children, footer, panel, 
         {t('common.site.nav.skip', 'Skip to content')}
       </a>
 
-      <div className="flex min-h-screen flex-col px-4 py-8 sm:px-6 lg:py-10">
-        <header className="flex justify-center">
-          <SiteLogo />
+      <div className="flex min-h-[100dvh] flex-col px-4 pt-2 sm:px-6 sm:pt-4 lg:min-h-screen lg:py-10">
+        {/* Phones and tablets: one compact bar with the logo and the language and theme controls. */}
+        <header className="flex items-center justify-between gap-2 lg:justify-center">
+          <SiteLogo className="[&_img]:h-7 [&_span]:text-[20px] lg:[&_img]:h-8 lg:[&_span]:text-[22px]" />
+          <div className="-mr-2 flex items-center lg:hidden">
+            <SiteLanguageMenu align="end" compact />
+            <SiteThemeToggle />
+          </div>
         </header>
 
-        <main id="main" tabIndex={-1} className={cn('mx-auto flex w-full flex-1 flex-col justify-center py-10 outline-none', wide ? 'max-w-[520px]' : 'max-w-[400px]')}>
+        <main
+          id="main"
+          tabIndex={-1}
+          className={cn(
+            'mx-auto flex w-full flex-1 flex-col pb-6 pt-5 outline-none sm:pt-12',
+            // A stepped form hangs from a fixed point so the heading stays put while steps of different heights swap.
+            stepKey === undefined ? 'sm:justify-center sm:pb-12 lg:py-10' : 'lg:pb-10 lg:pt-[max(3rem,11vh)]',
+            wide ? 'max-w-[520px]' : 'max-w-[400px]',
+          )}
+        >
           <div className="text-center">
-            {mobileArt && <div className="mb-7 lg:hidden">{mobileArt}</div>}
-            {eyebrow && <MonoLabel as="p" className="mb-4">{eyebrow}</MonoLabel>}
-            <h1 className="site-h1 !text-[clamp(2.25rem,1.6rem+2.4vw,2.875rem)]">{title}</h1>
-            {subtitle && <p className="mx-auto mt-4 max-w-[36ch] text-site-body text-pretty">{subtitle}</p>}
+            {mobileArt && <div className="mb-4 sm:mb-6 lg:hidden">{mobileArt}</div>}
+            {progress && <div className="mx-auto mb-5 max-w-[320px] sm:mb-7">{progress}</div>}
+            {eyebrow && <MonoLabel as="p" className="mb-3 sm:mb-4">{eyebrow}</MonoLabel>}
+            {stepKey === undefined ? (
+              heading
+            ) : (
+              <StepTransition stepKey={stepKey} direction={stepDirection}>
+                {heading}
+              </StepTransition>
+            )}
           </div>
-          <div className="mt-10">{children}</div>
-          {footer && <div className="mt-8 text-center text-[15px] text-site-ink">{footer}</div>}
+          <div className="mt-6 sm:mt-8 lg:mt-10">{children}</div>
+          {footer && <div className="mt-6 text-center text-[15px] text-site-ink sm:mt-8">{footer}</div>}
         </main>
 
-        <footer className="flex items-center justify-center gap-1">
+        <footer className="hidden items-center justify-center gap-1 lg:flex">
           <SiteLanguageMenu align="start" />
           <SiteThemeToggle />
         </footer>

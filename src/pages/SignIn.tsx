@@ -6,7 +6,11 @@ import { AlertCircle } from 'lucide-react';
 import { signOut } from '@/services/auth';
 import { useI18n } from '@/contexts/I18nContext';
 import { useAuth } from '@/contexts/AuthContext';
-import { AuthLayout, AuthMobileArt, AuthSceneArt, Field, PasswordInput, PillButton, SiteInput, safeInternalPath } from '@/components/site';
+import { cn } from '@/lib/utils';
+import { AuthDeckArt, AuthLayout, AuthMobileDeck, Field, PasswordInput, PillButton, SiteInput, safeInternalPath, tapAreaClass, type SceneKey } from '@/components/site';
+
+// A still deck, the same art as sign-up's panel, with the health scene in front.
+const SCENES: SceneKey[] = ['health', 'education', 'energy'];
 
 // Focus the first field on load only where it will not pop a keyboard over the page.
 const autoFocusEmail = typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px) and (pointer: fine)').matches;
@@ -95,17 +99,17 @@ const SignIn = () => {
     <AuthLayout
       title={t('common.site.signIn.title', 'Welcome back.')}
       subtitle={t('common.site.signIn.subtitle', 'Log in to pick up where you left off.')}
-      mobileArt={<AuthMobileArt scenes={['education', 'energy', 'health']} />}
+      mobileArt={<AuthMobileDeck scenes={SCENES} />}
       panel={{
         gradient: 'sunrise',
-        art: <AuthSceneArt scenes={['education', 'energy', 'health']} />,
+        art: <AuthDeckArt scenes={SCENES} />,
         eyebrow: t('common.site.auth.signInEyebrow', 'Welcome back'),
         headline: t('common.site.auth.signInHeadline', 'Your teams and projects are right where you left them.'),
       }}
       footer={
         <p>
           {t('common.site.signIn.noAccount', 'No account yet?')}{' '}
-          <Link to="/signup" className="site-link">
+          <Link to="/signup" className={cn('site-link', tapAreaClass)}>
             {t('common.site.nav.signUp', 'Sign up')}
           </Link>
         </p>
@@ -133,7 +137,7 @@ const SignIn = () => {
             id="password"
             label={t('common.auth.password', 'Password')}
             aside={
-              <Link to="/forgot-password" className="site-link">
+              <Link to="/forgot-password" className={cn('site-link', tapAreaClass)}>
                 {t('common.site.signIn.forgot', 'Forgot password?')}
               </Link>
             }

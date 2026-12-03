@@ -16,7 +16,7 @@ export function SiteLogo({ className }: { className?: string }) {
   const { t } = useI18n();
   return (
     <Link to="/" className={cn('inline-flex min-h-10 items-center gap-2.5 rounded-field', className)} aria-label={t('common.site.nav.homeLabel', 'GenLink home')}>
-      <img src="/logo1.png" alt="" width={32} height={32} className="h-8 w-auto" />
+      <img src="/logo1.png" alt="" width={32} height={32} className="h-8 w-auto dark:brightness-[1.9] dark:saturate-[0.85]" />
       <span className="text-[22px] font-semibold leading-none tracking-[-0.03em] text-site-ink">GenLink</span>
     </Link>
   );
@@ -43,7 +43,7 @@ export function SiteThemeToggle({ className }: { className?: string }) {
 }
 
 /** Language menu showing each language in its own name. */
-export function SiteLanguageMenu({ className, align = 'start' }: { className?: string; align?: 'start' | 'end' }) {
+export function SiteLanguageMenu({ className, align = 'start', compact = false }: { className?: string; align?: 'start' | 'end'; /** Short code (EN) instead of the full name. */ compact?: boolean }) {
   const { language, setLanguage, supportedLanguages, t } = useI18n();
   return (
     <DropdownMenu>
@@ -55,7 +55,7 @@ export function SiteLanguageMenu({ className, align = 'start' }: { className?: s
         )}
       >
         <Globe aria-hidden="true" />
-        {supportedLanguages[language]?.nativeLabel}
+        {compact ? <span className="uppercase">{language}</span> : supportedLanguages[language]?.nativeLabel}
       </DropdownMenuTrigger>
       <DropdownMenuContent align={align} className="min-w-44 rounded-field border-site-hairline bg-site-card p-1.5 text-site-ink">
         {(Object.keys(supportedLanguages) as SupportedLanguage[]).map((code) => (

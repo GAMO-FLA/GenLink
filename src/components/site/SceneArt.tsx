@@ -1,4 +1,5 @@
-import type { ComponentType, CSSProperties } from 'react';
+import { useRef, type ComponentType, type CSSProperties } from 'react';
+import { AnimatePresence, motion, useReducedMotion, type Transition, type Variants } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { DriftGroup, SceneMotion, type SceneMotionProps } from './SceneMotion';
 import { EducationScene, EnergyScene, FarmingScene, HealthScene, LogisticsScene, MobileMoneyScene, WaterScene } from './SectorArt';
@@ -58,17 +59,24 @@ export interface SceneTileProps extends Omit<SceneMotionProps, 'children'> {
  * Give it a size and, if wanted, a tilt with classes; pass the same tilt in degrees as `tilt` so hover can straighten it.
  */
 export function SceneTile({ scene, className, ...motion }: SceneTileProps) {
-  const { Scene, background } = SCENES[scene];
   return (
     <SceneMotion className={cn('aspect-square', className)} {...motion}>
-      <div
-        className="site-grain relative isolate h-full w-full overflow-hidden rounded-[22%] shadow-[0_14px_30px_-14px_rgba(26,20,96,0.5)]"
-        style={{ background, ...DIM }}
-        aria-hidden="true"
-      >
-        <Scene />
-      </div>
+      <SceneCard scene={scene} />
     </SceneMotion>
+  );
+}
+
+/** The bare tile: one scene in its rounded gradient square, filling its parent. No motion. */
+export function SceneCard({ scene, className }: { scene: SceneKey; className?: string }) {
+  const { Scene, background } = SCENES[scene];
+  return (
+    <div
+      className={cn('site-grain relative isolate h-full w-full overflow-hidden rounded-[22%] shadow-[0_14px_30px_-14px_rgba(26,20,96,0.5)]', className)}
+      style={{ background, ...DIM }}
+      aria-hidden="true"
+    >
+      <Scene />
+    </div>
   );
 }
 
@@ -115,11 +123,131 @@ export function CornerScenes({ scenes }: { scenes: [SceneKey, SceneKey, SceneKey
     );
   };
   return (
-    <DriftGroup className="pointer-events-none absolute inset-0 hidden [filter:brightness(var(--site-panel-dim))] md:block" aria-hidden="true">
-      {tile(scenes[0], 0, 8, '-left-5 bottom-10 size-40 lg:size-48')}
-      {tile(scenes[1], 1, 14, '-bottom-12 left-16 size-36 lg:left-24 lg:size-44')}
-      {tile(scenes[2], 2, 8, '-right-5 bottom-10 size-40 lg:size-48')}
-      {tile(scenes[3], 3, 14, '-bottom-12 right-16 size-36 lg:right-24 lg:size-44')}
+    <DriftGroup className="pointer-events-none absolute inset-0 hidden [filter:brightness(var(--site-panel-dim))] lg:block" aria-hidden="true">
+      {tile(scenes[0], 0, 8, '-left-5 bottom-10 size-48')}
+      {tile(scenes[1], 1, 14, '-bottom-12 left-24 size-44')}
+      {tile(scenes[2], 2, 8, '-right-5 bottom-10 size-48')}
+      {tile(scenes[3], 3, 14, '-bottom-12 right-24 size-44')}
     </DriftGroup>
   );
+}
+
+type DeckSlot = 'front' | 'next' | 'prev' | 'hidden';
+
+// Where each card sits, relative to a centred card that is 52% of the deck's width. x and y are in % of the card.
+const DECK_SLOTS: Record<DeckSlot, { x: string; y: string; rotate: number; scale: number; opacity: number; zIndex: number }> = {
+  front: { x: '0%', y: '15%', rotate: -2, scale: 1, opacity: 1, zIndex: 30 },
+  next: { x: '44%', y: '-9%', rotate: 8, scale: 0.88, opacity: 1, zIndex: 20 },
+  prev: { x: '-44%', y: '-15%', rotate: -9, scale: 0.86, opacity: 1, zIndex: 10 },
+  hidden: { x: '0%', y: '-22%', rotate: 0, scale: 0.72, opacity: 0, zIndex: 0 },
+};
+
+const slotOf = (i: number, active: number, n: number): DeckSlot => {
+  const s = (((i - active) % n) + n) % n;
+  return s === 0 ? 'front' : s === 1 ? 'next' : s === n - 1 ? 'prev' : 'hidden';
+};
+
+const DECK_SPRING: Transition = { type: 'spring', stiffness: 170, damping: 19, mass: 0.9 };
+
+// Each card animates to a named state. "swing-…" is the card leaving the front: it lifts and turns past its new
+// angle on the way back, so the change of card reads clearly, then settles.
+const deckVariants: Variants = {
+  enter: (slot: DeckSlot) => {
+    const { zIndex: _z, ...to } = DECK_SLOTS[slot];
+    return { ...to, opacity: 0, scale: to.scale * 0.9, y: `${parseFloat(to.y) + 12}%` };
+  },
+  ...Object.fromEntries(
+    (Object.keys(DECK_SLOTS) as DeckSlot[]).flatMap((slot) => {
+      const { zIndex: _z, ...to } = DECK_SLOTS[slot];
+      const turn = to.rotate < 0 ? -14 : 14;
+      return [
+        [slot, { ...to, transition: { ...DECK_SPRING, delay: slot === 'front' ? 0.1 : 0 } }],
+        [
+          `swing-${slot}`,
+          {
+            x: ['0%', `${parseFloat(to.x) * 1.35}%`, to.x],
+            y: [DECK_SLOTS.front.y, '-26%', to.y],
+            rotate: [DECK_SLOTS.front.rotate, to.rotate + turn, to.rotate],
+            scale: [1, 0.94, to.scale],
+            opacity: to.opacity,
+            transition: { duration: 0.7, times: [0, 0.42, 1], ease: [0.32, 0.72, 0, 1] },
+          },
+        ],
+      ];
+    }),
+  ),
+};
+
+interface SceneDeckProps {
+  /** Three or more scenes. With more than three, the ones not near the front wait out of sight. */
+  scenes: SceneKey[];
+  /** Index of the scene in front. Changing it rotates the deck: the front card swings back, the next comes forward. */
+  active?: number;
+  className?: string;
+}
+
+/**
+ * A deck of scene cards: one in front, the next one peeking out on the right, the previous one on the left.
+ * Give `active` a fixed value for a still cluster. Under reduced motion the cards stay put and crossfade.
+ */
+export function SceneDeck({ scenes, active = 0, className }: SceneDeckProps) {
+  const reduced = useReducedMotion() ?? false;
+  const n = scenes.length;
+  const a = ((active % n) + n) % n;
+  // The front index before the last change. Kept until `active` changes again, so other re-renders do not cut a swing short.
+  const memo = useRef({ a, prev: a });
+  if (memo.current.a !== a) memo.current = { a, prev: memo.current.a };
+  const prevA = memo.current.prev;
+  const card = 'absolute left-[24%] top-[17.5%] w-[52%] aspect-square';
+
+  if (reduced) {
+    const shown: DeckSlot[] = ['prev', 'next', 'front'];
+    const sceneAt = (slot: DeckSlot) => scenes[(a + (slot === 'front' ? 0 : slot === 'next' ? 1 : n - 1)) % n];
+    return (
+      <div className={cn('relative aspect-[5/4] w-full', className)} aria-hidden="true">
+        {shown.map((slot) => {
+          const s = DECK_SLOTS[slot];
+          return (
+            <div key={slot} className={card} style={{ zIndex: s.zIndex, transform: `translate(${s.x}, ${s.y}) rotate(${s.rotate}deg) scale(${s.scale})` }}>
+              <AnimatePresence initial={false}>
+                <motion.div
+                  key={sceneAt(slot)}
+                  className="absolute inset-0"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.25 }}
+                >
+                  <SceneCard scene={sceneAt(slot)} />
+                </motion.div>
+              </AnimatePresence>
+            </div>
+          );
+        })}
+      </div>
+    );
+  }
+
+  return (
+    <div className={cn('relative aspect-[5/4] w-full', className)} aria-hidden="true">
+      {scenes.map((scene, i) => {
+        const slot = slotOf(i, a, n);
+        const was = slotOf(i, prevA, n);
+        const state = was === 'front' && slot !== 'front' ? `swing-${slot}` : slot;
+        return (
+          <motion.div key={`${scene}-${i}`} className={card} custom={slot} variants={deckVariants} initial="enter" animate={state} style={{ zIndex: DECK_SLOTS[slot].zIndex }}>
+            <SceneCard scene={scene} />
+          </motion.div>
+        );
+      })}
+    </div>
+  );
+}
+
+/**
+ * The phone and tablet stand-in for CornerScenes: one small scene card above a panel's text
+ * (on small screens the picture goes above the text). Hidden from desktop width, where the corner scenes show.
+ */
+export function PanelScene({ scene, className }: { scene: SceneKey; className?: string }) {
+  return <SceneTile scene={scene} className={cn('relative mx-auto mb-8 size-24 -rotate-3 lg:hidden', className)} tilt={-3} />;
 }
