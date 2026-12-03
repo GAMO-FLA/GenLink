@@ -124,11 +124,10 @@ const Organizers = () => {
             </div>
 
             <div className="relative order-first lg:order-none">
-              {/* Four scene cards in front of the brief, each overlapping only a rounded corner so no text is covered. */}
-              <SceneTile scene="health" className="absolute -top-12 left-3 z-20 size-16 -rotate-6 sm:-top-[4.5rem] sm:left-6 sm:size-24 lg:-left-[100px] lg:-top-[100px] lg:size-32" />
-              <SceneTile scene="energy" className="absolute -top-12 right-3 z-20 size-16 rotate-6 sm:-top-[4.5rem] sm:right-6 sm:size-24 lg:-right-[100px] lg:-top-[100px] lg:size-32" />
-              <SceneTile scene="logistics" className="absolute -bottom-12 left-6 z-20 hidden size-16 rotate-6 sm:-bottom-[4.5rem] sm:block sm:size-24 lg:-bottom-[100px] lg:-left-[100px] lg:size-32" />
-              <SceneTile scene="farming" className="absolute -bottom-12 right-6 z-20 hidden size-16 -rotate-6 sm:-bottom-[4.5rem] sm:block sm:size-24 lg:-bottom-[100px] lg:-right-[100px] lg:size-32" />
+              {/* Three scene cards in front of the brief. They may cover its text on purpose; the top-left stays clear. */}
+              <SceneTile scene="energy" className="absolute -top-14 right-2 z-20 size-28 rotate-6 sm:-top-14 sm:right-4 sm:size-40 lg:-right-[90px] lg:-top-[110px] lg:size-56" />
+              <SceneTile scene="logistics" className="absolute -bottom-14 left-2 z-20 hidden size-28 rotate-6 sm:-bottom-10 sm:left-4 sm:block sm:size-40 lg:-bottom-[110px] lg:-left-[110px] lg:size-56" />
+              <SceneTile scene="farming" className="absolute -bottom-14 right-2 z-20 hidden size-28 -rotate-6 sm:-bottom-10 sm:right-4 sm:block sm:size-40 lg:-bottom-[110px] lg:-right-[90px] lg:size-56" />
               <MockCard className="relative rounded-card p-6 sm:p-7">
               <div className="flex items-center justify-between gap-3">
                 <MonoLabel>{t('common.site.organizers.mock.briefLabel', 'Challenge brief')}</MonoLabel>
