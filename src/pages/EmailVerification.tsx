@@ -8,7 +8,7 @@ import { sendEmailVerification } from '@/services/authActions';
 import { signOut } from '@/services/auth';
 import { useAuth } from '@/contexts/AuthContext';
 import { useI18n } from '@/contexts/I18nContext';
-import { AuthLayout, PillButton } from '@/components/site';
+import { AuthLayout, AuthWideArt, PillButton, type AuthPanelProps } from '@/components/site';
 
 /** 56px status circle. Passed as the layout's eyebrow so it sits above the heading, outside the h1. */
 const StatusIcon = ({ children }: { children: ReactNode }) => (
@@ -22,6 +22,12 @@ const StatusIcon = ({ children }: { children: ReactNode }) => (
 
 const EmailVerification = () => {
   const { t } = useI18n();
+  const panel: AuthPanelProps = {
+    gradient: 'sunrise',
+    art: <AuthWideArt scene="team" gradient="ocean" />,
+    eyebrow: t('common.site.auth.verifyEyebrow', 'Almost there'),
+    headline: t('common.site.auth.verifyHeadline', 'One click in your inbox and your account is ready.'),
+  };
   const { user: authUser, loading } = useAuth();
   const [isSending, setIsSending] = useState(false);
   const [isChecking, setIsChecking] = useState(false);
@@ -133,6 +139,7 @@ const EmailVerification = () => {
   if (loading || !auth.currentUser) {
     return (
       <AuthLayout
+        panel={panel}
         eyebrow={
           <StatusIcon>
             <Loader2 className="animate-spin motion-reduce:animate-none" />
@@ -153,6 +160,7 @@ const EmailVerification = () => {
 
   return (
     <AuthLayout
+      panel={panel}
       eyebrow={
         <StatusIcon>
           <Mail />

@@ -4,7 +4,9 @@ import { toast } from 'sonner';
 import { MailCheck } from 'lucide-react';
 import { sendPasswordReset } from '@/services/authActions';
 import { useI18n } from '@/contexts/I18nContext';
-import { AuthLayout, Field, PillButton, SiteInput } from '@/components/site';
+import { AuthLayout, AuthMobileArt, AuthSceneArt, Field, PillButton, SiteInput, type AuthPanelProps, type SceneKey } from '@/components/site';
+
+const SCENES: [SceneKey, SceneKey, SceneKey] = ['water', 'mobileMoney', 'logistics'];
 
 // Focus the field on load only where it will not pop a keyboard over the page.
 const autoFocusEmail = typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px) and (pointer: fine)').matches;
@@ -30,9 +32,18 @@ const ForgotPassword = () => {
     }
   };
 
+  const panel: AuthPanelProps = {
+    gradient: 'ocean',
+    art: <AuthSceneArt scenes={SCENES} />,
+    eyebrow: t('common.site.auth.forgotEyebrow', 'Account help'),
+    headline: t('common.site.auth.forgotHeadline', 'It happens. A new password is one email away.'),
+  };
+
   if (isEmailSent) {
     return (
       <AuthLayout
+        panel={panel}
+        mobileArt={<AuthMobileArt scenes={SCENES} />}
         title={t('common.site.forgot.sentTitle', 'Check your email.')}
         subtitle={t('common.site.forgot.sentSubtitle', 'If an account uses this address, a reset link is on its way.')}
         footer={
@@ -62,6 +73,8 @@ const ForgotPassword = () => {
 
   return (
     <AuthLayout
+      panel={panel}
+      mobileArt={<AuthMobileArt scenes={SCENES} />}
       title={t('common.site.forgot.title', 'Reset your password.')}
       subtitle={t('common.site.forgot.subtitle', 'Enter your account email and we will send you a reset link.')}
       footer={

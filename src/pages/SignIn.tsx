@@ -6,7 +6,7 @@ import { AlertCircle } from 'lucide-react';
 import { signOut } from '@/services/auth';
 import { useI18n } from '@/contexts/I18nContext';
 import { useAuth } from '@/contexts/AuthContext';
-import { AuthLayout, Field, PasswordInput, PillButton, SiteInput, safeInternalPath } from '@/components/site';
+import { AuthLayout, AuthMobileArt, AuthSceneArt, Field, PasswordInput, PillButton, SiteInput, safeInternalPath } from '@/components/site';
 
 // Focus the first field on load only where it will not pop a keyboard over the page.
 const autoFocusEmail = typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px) and (pointer: fine)').matches;
@@ -95,6 +95,13 @@ const SignIn = () => {
     <AuthLayout
       title={t('common.site.signIn.title', 'Welcome back.')}
       subtitle={t('common.site.signIn.subtitle', 'Log in to pick up where you left off.')}
+      mobileArt={<AuthMobileArt scenes={['education', 'energy', 'health']} />}
+      panel={{
+        gradient: 'sunrise',
+        art: <AuthSceneArt scenes={['education', 'energy', 'health']} />,
+        eyebrow: t('common.site.auth.signInEyebrow', 'Welcome back'),
+        headline: t('common.site.auth.signInHeadline', 'Your teams and projects are right where you left them.'),
+      }}
       footer={
         <p>
           {t('common.site.signIn.noAccount', 'No account yet?')}{' '}

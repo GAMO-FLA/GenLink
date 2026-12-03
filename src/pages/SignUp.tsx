@@ -1,18 +1,20 @@
 import React, { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
-import { AlertCircle, Check, Trophy, Users } from 'lucide-react';
+import { AlertCircle, Check, ClipboardList, Medal, Trophy, Users } from 'lucide-react';
 import { signUp, SignUpCredentials } from '@/services/auth';
 import { useI18n } from '@/contexts/I18nContext';
 import { cn } from '@/lib/utils';
 import {
   AuthLayout,
+  AuthSceneArt,
   Field,
   PasswordInput,
   PillButton,
   SiteInput,
   fieldDescribedBy,
   SiteSelect,
+  WideScene,
 } from '@/components/site';
 
 type FieldName = 'email' | 'password' | 'confirmPassword';
@@ -209,13 +211,15 @@ const SignUp = () => {
       value: 'participant',
       title: t('common.site.signup.participantTitle', 'Join challenges'),
       description: t('common.site.signup.participantDescription', 'Enter challenges and submit your work.'),
-      icon: Users,
+      scene: 'builder' as const,
+      gradient: 'ocean' as const,
     },
     {
       value: 'partner',
       title: t('common.site.signup.partnerTitle', 'Run challenges'),
       description: t('common.site.signup.partnerDescription', 'Host challenges for your organization.'),
-      icon: Trophy,
+      scene: 'podium' as const,
+      gradient: 'sunrise' as const,
     },
   ];
 
@@ -228,6 +232,29 @@ const SignUp = () => {
       wide
       title={t('common.site.signup.title', 'Create your account.')}
       subtitle={t('common.site.signup.subtitle', 'Join challenges or run your own.')}
+      panel={
+        isPartner
+          ? {
+              gradient: 'meadow',
+              art: <AuthSceneArt scenes={['farming', 'logistics', 'water']} />,
+              eyebrow: t('common.site.auth.runEyebrow', 'For organizations'),
+              headline: t('common.site.auth.runHeadline', 'Post a challenge. Meet the people who can solve it.'),
+              points: [
+                { icon: ClipboardList, text: t('common.site.auth.runPointBrief', 'Set the brief, the dates and the prizes') },
+                { icon: Medal, text: t('common.site.auth.runPointJudge', 'Review the work and pick the winners') },
+              ],
+            }
+          : {
+              gradient: 'blossom',
+              art: <AuthSceneArt scenes={['education', 'mobileMoney', 'energy']} />,
+              eyebrow: t('common.site.auth.joinEyebrow', 'For builders'),
+              headline: t('common.site.auth.joinHeadline', 'Solve real problems. Build a portfolio that proves it.'),
+              points: [
+                { icon: Users, text: t('common.site.auth.showcaseTeam', 'Form a team or go solo') },
+                { icon: Trophy, text: t('common.site.auth.showcasePrize', 'Submit, get judged, get rewarded') },
+              ],
+            }
+      }
       footer={
         <p>
           {t('common.auth.alreadyHaveAccount', 'Already have an account?')}{' '}
@@ -247,7 +274,7 @@ const SignUp = () => {
             {userTypes.map((type) => {
               const selected = formData.userType === type.value;
               return (
-                <label key={type.value} className="relative flex cursor-pointer flex-col p-4">
+                <label key={type.value} className="relative flex cursor-pointer flex-col p-2 pb-4">
                   <input
                     type="radio"
                     name="userType"
@@ -265,20 +292,20 @@ const SignUp = () => {
                       selected ? 'border-site-ink ring-1 ring-inset ring-site-ink' : 'border-site-hairline hover:border-site-ink/30',
                     )}
                   />
-                  <span className="relative flex items-center justify-between">
-                    <type.icon className="size-5 text-site-ink" aria-hidden="true" />
+                  <WideScene scene={type.scene} gradient={type.gradient} className="aspect-[2/1] w-full rounded-[10px]" />
+                  <span className="relative mt-3.5 flex items-start justify-between gap-2 px-2">
+                    <span className="text-[15px] font-medium leading-5 text-site-ink">{type.title}</span>
                     <span
                       aria-hidden="true"
                       className={cn(
-                        'flex size-5 items-center justify-center rounded-full border transition-colors duration-150',
+                        'flex size-5 shrink-0 items-center justify-center rounded-full border transition-colors duration-150',
                         selected ? 'border-site-ink bg-site-ink text-site-canvas' : 'border-site-ink/30 text-transparent',
                       )}
                     >
                       <Check className="size-3" strokeWidth={3} />
                     </span>
                   </span>
-                  <span className="relative mt-4 text-[15px] font-medium leading-5 text-site-ink">{type.title}</span>
-                  <span className="relative mt-1 text-sm leading-5 text-site-body">{type.description}</span>
+                  <span className="relative mt-1 px-2 text-sm leading-5 text-site-body">{type.description}</span>
                 </label>
               );
             })}

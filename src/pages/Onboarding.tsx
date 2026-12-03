@@ -12,7 +12,21 @@ import { useNavigate } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/contexts/AuthContext';
 import { useI18n } from '@/contexts/I18nContext';
-import { AuthLayout, Field, PillButton, Shimmer, SiteInput, SiteTextarea, fieldDescribedBy } from '@/components/site';
+import {
+  AuthLayout,
+  AuthMobileArt,
+  AuthSceneArt,
+  Avatar,
+  Field,
+  MonoLabel,
+  PillButton,
+  Shimmer,
+  SiteInput,
+  SiteTextarea,
+  fieldDescribedBy,
+  type AuthPanelProps,
+  type SceneKey,
+} from '@/components/site';
 
 // Pill toggle: 40px tall, ink fill when selected, card with hairline otherwise.
 const pillToggleClass =
@@ -39,6 +53,20 @@ const formatMonth = (value: string, locale: string) => {
     return value;
   }
 };
+
+// One brand scene per step (username, basics, about, skills, experience, education, links); each step shows its own
+// scene first, with the next two behind it.
+const STEP_SCENES: SceneKey[] = ['mobileMoney', 'logistics', 'education', 'energy', 'farming', 'water', 'health'];
+const scenesForStep = (step: number): [SceneKey, SceneKey, SceneKey] => [
+  STEP_SCENES[(step + 1) % STEP_SCENES.length],
+  STEP_SCENES[(step + 2) % STEP_SCENES.length],
+  STEP_SCENES[step % STEP_SCENES.length],
+];
+
+/** Empty line in the profile preview, standing in for a value not filled in yet. */
+const PreviewBlank = ({ className }: { className?: string }) => (
+  <span className={cn('block h-2.5 rounded-full bg-site-sunken', className)} />
+);
 
 type StepErrors = Partial<Record<'username' | 'title' | 'location' | 'about' | 'fieldType' | 'skillInput', string>>;
 
@@ -604,11 +632,67 @@ const Onboarding = () => {
   const canAddEducation =
     !!formData.educationForm.degree.trim() && !!formData.educationForm.institution.trim() && !!formData.educationForm.startDate;
 
+  // Right-hand panel: the step's scenes over a preview of the profile as it fills in. Display only.
+  const fullName = [authUser?.firstName, authUser?.lastName].filter(Boolean).join(' ');
+  const stepScenes = scenesForStep(currentStep);
+  const previewSkills = formData.skills.slice(0, 6);
+  const panel: AuthPanelProps = {
+    gradient: 'blossom',
+    art: <AuthSceneArt key={currentStep} scenes={stepScenes} />,
+    eyebrow: t('common.site.onboarding.previewEyebrow', 'Profile preview'),
+    children: (
+      <div className="mt-4">
+        <div className="flex items-center gap-3.5">
+          <Avatar name={fullName || formData.username} size="lg" />
+          <div className="min-w-0 flex-1 space-y-1.5">
+            {fullName ? (
+              <p className="truncate text-lg font-semibold leading-6 tracking-[-0.02em] text-site-ink">{fullName}</p>
+            ) : (
+              <PreviewBlank className="h-3.5 w-40" />
+            )}
+            {formData.username ? (
+              <p className="truncate text-sm text-site-body">@{formData.username}</p>
+            ) : (
+              <PreviewBlank className="w-24" />
+            )}
+          </div>
+        </div>
+        <ul className="mt-5 space-y-2.5 border-t border-site-hairline pt-5 text-sm text-site-ink">
+          <li className="flex items-center gap-2.5">
+            <Briefcase className="size-4 shrink-0 text-site-body" />
+            {formData.title ? <span className="truncate">{formData.title}</span> : <PreviewBlank className="w-36" />}
+          </li>
+          <li className="flex items-center gap-2.5">
+            <MapPin className="size-4 shrink-0 text-site-body" />
+            {formData.location ? <span className="truncate">{formData.location}</span> : <PreviewBlank className="w-28" />}
+          </li>
+        </ul>
+        <MonoLabel as="p" className="mt-5">{t('common.site.onboarding.skillsCount', 'Your skills')}</MonoLabel>
+        <ul className="mt-2.5 flex flex-wrap gap-1.5">
+          {previewSkills.length > 0
+            ? previewSkills.map((skill, i) => (
+                <li key={i} className="max-w-[12rem] truncate rounded-full border border-site-hairline px-3 py-1 text-[13px] text-site-ink">
+                  {skill}
+                </li>
+              ))
+            : ['w-14', 'w-20', 'w-16'].map((w) => (
+                <li key={w} className={cn('h-[26px] rounded-full border border-dashed border-site-hairline', w)} />
+              ))}
+          {formData.skills.length > previewSkills.length && (
+            <li className="rounded-full px-1.5 py-1 text-[13px] tabular-nums text-site-body">+{formData.skills.length - previewSkills.length}</li>
+          )}
+        </ul>
+      </div>
+    ),
+  };
+
   // Show loading state while fetching profile
   if (isLoadingProfile) {
     return (
       <AuthLayout
         wide
+        panel={panel}
+        mobileArt={<AuthMobileArt scenes={stepScenes} />}
         title={t('common.site.onboarding.loadingTitle', 'One moment.')}
         subtitle={t('common.onboarding.loadingProfile', 'Loading your profile...')}
       >
@@ -637,6 +721,8 @@ const Onboarding = () => {
   return (
     <AuthLayout
       wide
+      panel={panel}
+      mobileArt={<AuthMobileArt key={currentStep} scenes={stepScenes} />}
       eyebrow={<span className="tabular-nums">{stepLabel}</span>}
       title={stepCopy[currentStep].title}
       subtitle={stepCopy[currentStep].subtitle}

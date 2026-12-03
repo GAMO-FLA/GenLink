@@ -5,10 +5,16 @@ import { signOut } from '@/services/auth';
 import { useAuth } from '@/contexts/AuthContext';
 import { useI18n } from '@/contexts/I18nContext';
 import { cn } from '@/lib/utils';
-import { AuthLayout, MonoLabel, PillButton } from '@/components/site';
+import { AuthLayout, AuthWideArt, MonoLabel, PillButton, type AuthPanelProps } from '@/components/site';
 
 const PartnerPending = () => {
   const { t } = useI18n();
+  const panel: AuthPanelProps = {
+    gradient: 'blossom',
+    art: <AuthWideArt scene="podium" gradient="sunrise" />,
+    eyebrow: t('common.site.auth.runEyebrow', 'For organizations'),
+    headline: t('common.site.auth.pendingHeadline', 'Once you are approved, you can post your first challenge.'),
+  };
   const { user } = useAuth();
   const email = user?.email;
 
@@ -44,6 +50,7 @@ const PartnerPending = () => {
 
   return (
     <AuthLayout
+      panel={panel}
       // The status circle goes in the eyebrow slot so it sits above the heading, outside the h1.
       eyebrow={
         <span

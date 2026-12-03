@@ -5,7 +5,7 @@ import { toast } from 'sonner';
 import { AlertCircle, Check, KeyRound, Link2Off, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useI18n } from '@/contexts/I18nContext';
-import { AuthLayout, Field, PasswordInput, PillButton, fieldDescribedBy } from '@/components/site';
+import { AuthLayout, AuthSceneArt, Field, PasswordInput, PillButton, fieldDescribedBy, type AuthPanelProps } from '@/components/site';
 import {
   checkActionCodeInfo,
   verifyEmail,
@@ -42,6 +42,12 @@ const Address = ({ children }: { children: ReactNode }) => (
 
 const VerifyAction = () => {
   const { t } = useI18n();
+  const panel: AuthPanelProps = {
+    gradient: 'ocean',
+    art: <AuthSceneArt scenes={['health', 'water', 'energy']} />,
+    eyebrow: t('common.site.auth.actionEyebrow', 'Your account'),
+    headline: t('common.site.auth.actionHeadline', 'Keeping your account safe, and yours.'),
+  };
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
 
@@ -159,6 +165,7 @@ const VerifyAction = () => {
   if (viewState === 'loading') {
     return (
       <AuthLayout
+        panel={panel}
         eyebrow={
           <StatusIcon>
             <Loader2 className="animate-spin motion-reduce:animate-none" />
@@ -203,6 +210,7 @@ const VerifyAction = () => {
 
     return (
       <AuthLayout
+        panel={panel}
         eyebrow={
           <StatusIcon tone="danger">
             <Link2Off />
@@ -262,6 +270,7 @@ const VerifyAction = () => {
 
     return (
       <AuthLayout
+        panel={panel}
         eyebrow={
           <StatusIcon tone="success">
             <Check />
@@ -286,6 +295,7 @@ const VerifyAction = () => {
 
   return (
     <AuthLayout
+      panel={panel}
       eyebrow={
         <StatusIcon>
           <KeyRound />
