@@ -1,29 +1,24 @@
 import { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, Link } from 'react-router-dom';
 import { doc, getDoc, collection, query, where, getDocs } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
-import { Header } from '@/components/Header';
-import { Footer } from '@/components/Footer';
-import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
+import {
+  SitePage, Section, Panel, SiteCard, Heading, MonoLabel, StatusTag, PillButton, EmptyState, Shimmer,
+} from '@/components/site';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useAuth } from '@/contexts/AuthContext';
 import { useI18n } from '@/contexts/I18nContext';
 import { rsvpToEvent, cancelRsvp, getEventAttendees } from '@/services/eventService';
 import { toast } from 'sonner';
-import { 
+import {
   Calendar,
-  Clock,
-  MapPin,
-  Users,
   ArrowLeft,
+  ArrowUpRight,
   Video,
   Building,
   Globe,
-  Tag,
-  ExternalLink,
   Check,
-  UserPlus
+  UserPlus,
 } from 'lucide-react';
 
 interface Event {
@@ -206,196 +201,273 @@ const EventDetails = () => {
     }
   };
 
+  const backLabel = t('common.site.event.back', 'All events');
+
   if (loading) {
     return (
-      <div className="min-h-screen bg-background">
-        <Header />
-        <div className="container mx-auto px-4 pt-24 pb-16">
-          <div className="max-w-5xl mx-auto space-y-6">
-            <Skeleton className="h-96 w-full rounded-xl" />
-            <Skeleton className="h-48 w-full rounded-xl" />
-            <Skeleton className="h-64 w-full rounded-xl" />
-          </div>
+      <SitePage>
+        <div role="status" aria-label={t('common.site.states.loading', 'Loading')}>
+          <Section flush className="pt-4 md:pt-6">
+            <Panel>
+              <Shimmer className="h-24 w-full rounded-none md:h-32" />
+              <div className="px-6 pb-8 md:px-10 md:pb-10">
+                <div className="-mt-10 h-[88px] w-20 rounded-[20px] border border-site-hairline bg-site-card md:-mt-12 md:h-[104px] md:w-24" />
+                <Shimmer className="mt-6 h-10 w-3/4 max-w-xl" />
+                <Shimmer className="mt-4 h-5 w-1/2 max-w-xs" />
+                <div className="mt-8 flex gap-10 border-t border-site-hairline pt-6">
+                  <Shimmer className="h-11 w-28" />
+                  <Shimmer className="h-11 w-16" />
+                  <Shimmer className="hidden h-11 w-24 sm:block" />
+                  <Shimmer className="hidden h-11 w-20 sm:block" />
+                </div>
+              </div>
+            </Panel>
+          </Section>
+          <Section flush className="mt-6 pb-16 md:mt-8 md:pb-24">
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-8">
+              <div className="rounded-card border border-site-hairline bg-site-card p-6 lg:order-last lg:self-start">
+                <Shimmer className="h-6 w-40" />
+                <Shimmer className="mt-3 h-4 w-full" />
+                <Shimmer className="mt-6 h-12 w-full rounded-full" />
+                <Shimmer className="mt-6 h-1.5 w-full" />
+              </div>
+              <div className="space-y-6">
+                <div className="rounded-card border border-site-hairline bg-site-card p-6 md:p-8">
+                  <Shimmer className="h-6 w-40" />
+                  <div className="mt-5 space-y-3">
+                    <Shimmer className="h-4 w-full" />
+                    <Shimmer className="h-4 w-full" />
+                    <Shimmer className="h-4 w-full" />
+                    <Shimmer className="h-4 w-1/2" />
+                  </div>
+                </div>
+                <div className="rounded-card border border-site-hairline bg-site-card p-6 md:p-8">
+                  <Shimmer className="h-6 w-32" />
+                  <Shimmer className="mt-5 aspect-[16/9] w-full rounded-field" />
+                </div>
+              </div>
+            </div>
+          </Section>
         </div>
-        <Footer />
-      </div>
+      </SitePage>
     );
   }
 
   if (error || !event) {
     return (
-      <div className="min-h-screen bg-background">
-        <Header />
-        <div className="container mx-auto px-4 pt-24 pb-16">
-          <div className="max-w-5xl mx-auto text-center py-20">
-            <h1 className="text-4xl font-bold mb-4">{t('common.eventDetails.eventNotFound', 'Event Not Found')}</h1>
-            <p className="text-muted-foreground mb-8">
-              {t('common.eventDetails.eventNotFoundDesc', "The event you're looking for doesn't exist or has been removed.")}
-            </p>
-            <Button onClick={() => navigate('/community/events')}>
-              <ArrowLeft className="h-4 w-4 mr-2" />
-              {t('common.eventDetails.backToEvents', 'Back to Events')}
-            </Button>
-          </div>
-        </div>
-        <Footer />
-      </div>
+      <SitePage>
+        <Section width="narrow" className="pb-16 md:pb-24">
+          <h1 className="sr-only">{t('common.site.event.notFoundTitle', 'Event not found')}</h1>
+          <EmptyState
+            icon={<Calendar />}
+            title={t('common.site.event.notFoundTitle', 'Event not found')}
+            description={t('common.site.event.notFoundBody', 'This event does not exist or has been removed.')}
+            action={
+              <PillButton asChild variant="outline">
+                <Link to="/community/events">
+                  <ArrowLeft aria-hidden="true" />
+                  {backLabel}
+                </Link>
+              </PillButton>
+            }
+          />
+        </Section>
+      </SitePage>
     );
   }
 
   const eventDate = new Date(event.date);
   const isFull = event.attendees >= event.maxAttendees;
   const isPast = eventDate < new Date();
+  const hasDate = !Number.isNaN(eventDate.getTime());
+  const fillPercent = event.maxAttendees ? Math.min(100, Math.round((event.attendees / event.maxAttendees) * 100)) : 0;
+  const organizerName = event.organizerName || event.organizer;
 
   const getEventIcon = () => {
     switch (event.type) {
       case 'Online':
-        return <Video className="h-5 w-5 text-blue-600 dark:text-blue-300" />;
+        return <Video className="size-3" aria-hidden="true" />;
       case 'In-Person':
-        return <Building className="h-5 w-5 text-blue-600 dark:text-blue-300" />;
+        return <Building className="size-3" aria-hidden="true" />;
       case 'Hybrid':
-        return <Globe className="h-5 w-5 text-blue-600 dark:text-blue-300" />;
+        return <Globe className="size-3" aria-hidden="true" />;
       default:
-        return <Calendar className="h-5 w-5 text-blue-600 dark:text-blue-300" />;
+        return <Calendar className="size-3" aria-hidden="true" />;
     }
   };
 
   return (
-    <div className="min-h-screen bg-background">
-      <Header />
-      
-      <div className="container mx-auto px-4 pt-24 pb-16">
-        <div className="max-w-5xl mx-auto space-y-6">
-          {/* Back Button */}
-          <Button variant="ghost" onClick={() => navigate('/community/events')} className="mb-4">
-            <ArrowLeft className="h-4 w-4 mr-2 text-slate-700 dark:text-slate-300" />
-            {t('common.eventDetails.backToEvents', 'Back to Events')}
-          </Button>
-
-          {/* Cover Image */}
-          {event.coverImage ? (
-            <div className="relative h-64 md:h-80 rounded-xl overflow-hidden shadow-lg">
-              <img
-                src={event.coverImage}
-                alt={event.title}
-                className="w-full h-full object-cover"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-background via-background/50 to-transparent" />
-            </div>
-          ) : (
-            <div className="relative h-48 md:h-64 rounded-xl overflow-hidden bg-section-muted border border-border shadow-sm">
-              <div className="absolute inset-0 flex items-center justify-center">
-                <Calendar className="h-24 w-24 md:h-32 md:w-32 text-primary/20 dark:text-primary/40" />
-              </div>
-            </div>
-          )}
-
-          {/* Header Card */}
-          <div className="bg-card border rounded-xl p-6 md:p-8 -mt-20 md:-mt-24 relative z-10 shadow-lg">
-            <div className="flex flex-col md:flex-row gap-4 md:gap-6 justify-between">
-              <div className="flex-1">
-                <div className="flex items-start gap-3 md:gap-4 mb-4">
-
-                  <div className="flex-1 min-w-0">
-                    <h1 className="text-2xl md:text-3xl lg:text-4xl font-bold mb-2 text-foreground">{event.title}</h1>
-                    <div className="flex flex-wrap gap-2">
-                      <span className="px-3 py-1 rounded-full bg-accent/50 border border-border text-xs md:text-sm font-medium text-foreground">
-                        {event.category}
-                      </span>
-                      <span className="flex items-center gap-1 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-blue-600 dark:text-blue-300 text-xs md:text-sm font-medium">
-                        {getEventIcon()}
-                        {event.type}
-                      </span>
-                      {isPast && (
-                        <span className="px-3 py-1 rounded-full bg-muted border border-border text-xs md:text-sm font-medium text-foreground">
-                          {t('common.eventDetails.pastEvent', 'Past Event')}
-                        </span>
-                      )}
-                      {isFull && !isPast && (
-                        <span className="px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-600 dark:text-amber-400 text-xs md:text-sm font-medium">
-                          {t('common.eventDetails.full', 'Full')}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Stats */}
-              <div className="flex md:flex-col gap-4 md:gap-4 md:items-end">
-                <div className="text-center md:text-right">
-                  <div className="text-2xl md:text-3xl font-bold text-primary">
-                    {event.attendees}
-                  </div>
-                  <div className="text-xs md:text-sm text-muted-foreground">{t('common.eventDetails.attendees', 'Attendees')}</div>
-                </div>
-                {event.maxAttendees && (
-                  <div className="text-center md:text-right">
-                    <div className="text-2xl md:text-3xl font-bold text-muted-foreground">
-                      {event.maxAttendees}
-                    </div>
-                    <div className="text-xs md:text-sm text-muted-foreground">{t('common.eventDetails.capacity', 'Capacity')}</div>
-                  </div>
-                )}
-              </div>
-            </div>
+    <SitePage>
+      <Section flush className="pt-4 md:pt-6">
+        <Panel>
+          {/* Colour band: meadow marks event pages. The cover image sits on top of it when there is one. */}
+          <div className={`site-gradient-meadow site-grain relative p-4 md:p-6 ${event.coverImage ? 'h-40 md:h-64' : 'h-24 md:h-32'}`}>
+            {event.coverImage && (
+              <img src={event.coverImage} alt="" className="absolute inset-0 size-full object-cover" />
+            )}
+            <PillButton asChild variant="white" className="relative">
+              <Link to="/community/events">
+                <ArrowLeft aria-hidden="true" />
+                {backLabel}
+              </Link>
+            </PillButton>
           </div>
 
-          {/* Quick Info */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-4">
-            <div className="bg-card border rounded-xl p-5 md:p-6 shadow-sm">
-              <div className="flex items-start gap-3 md:gap-4">
-                <div className="p-2 rounded-lg bg-primary/10 border border-primary/20 flex-shrink-0">
-                  <Calendar className="h-5 w-5 text-blue-600 dark:text-blue-300" />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <p className="text-xs md:text-sm text-muted-foreground mb-1">{t('common.eventDetails.date', 'Date')}</p>
-                  <p className="font-semibold text-sm md:text-base text-foreground leading-snug">
-                    {eventDate.toLocaleDateString('en-US', { 
-                      weekday: 'long',
-                      year: 'numeric', 
-                      month: 'long', 
-                      day: 'numeric' 
-                    })}
-                  </p>
-                </div>
-              </div>
+          <div className="px-6 pb-8 md:px-10 md:pb-10">
+            {/* Date block */}
+            <div className="relative z-10 -mt-10 flex h-[88px] w-20 shrink-0 flex-col items-center justify-center rounded-[20px] border border-site-hairline bg-site-card shadow-site md:-mt-12 md:h-[104px] md:w-24">
+              {hasDate ? (
+                <>
+                  <MonoLabel>{eventDate.toLocaleDateString('en-US', { month: 'short' })}</MonoLabel>
+                  <span className="mt-0.5 text-4xl font-semibold leading-none tracking-tight tabular-nums text-site-ink md:text-5xl">
+                    {eventDate.getDate()}
+                  </span>
+                </>
+              ) : (
+                <Calendar className="size-7 text-site-body" aria-hidden="true" />
+              )}
             </div>
 
-            <div className="bg-card border rounded-xl p-5 md:p-6 shadow-sm">
-              <div className="flex items-start gap-3 md:gap-4">
-                <div className="p-2 rounded-lg bg-primary/10 border border-primary/20 flex-shrink-0">
-                  <Clock className="h-5 w-5 text-blue-600 dark:text-blue-300" />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <p className="text-xs md:text-sm text-muted-foreground mb-1">{t('common.eventDetails.time', 'Time')}</p>
-                  <p className="font-semibold text-sm md:text-base text-foreground">{event.time}</p>
-                </div>
-              </div>
+            <div className="mt-5 flex flex-wrap gap-2 empty:hidden">
+              {event.category && (
+                <StatusTag className="max-w-full !whitespace-normal [overflow-wrap:anywhere]">{event.category}</StatusTag>
+              )}
+              {event.type && (
+                <StatusTag>
+                  {getEventIcon()}
+                  {event.type}
+                </StatusTag>
+              )}
+              {isPast && <StatusTag>{t('common.site.event.past', 'Past event')}</StatusTag>}
+              {isFull && !isPast && <StatusTag tone="warning">{t('common.eventDetails.full', 'Full')}</StatusTag>}
+              {!isFull && !isPast && <StatusTag tone="success">{t('common.eventDetails.open', 'Open')}</StatusTag>}
             </div>
 
-            <div className="bg-card border rounded-xl p-5 md:p-6 shadow-sm">
-              <div className="flex items-start gap-3 md:gap-4">
-                <Users className="h-5 w-5 text-blue-600 dark:text-blue-300" />
-                <div className="min-w-0 flex-1">
-                  <p className="text-xs md:text-sm text-muted-foreground mb-1">{t('common.eventDetails.rsvps', 'RSVPs')}</p>
-                  <p className="font-semibold text-sm md:text-base text-foreground">
-                    {event.attendees} {event.maxAttendees ? `of ${event.maxAttendees}` : ''}
-                  </p>
-                </div>
+            <Heading level={1} className="mt-4 max-w-4xl !text-[clamp(2rem,1.4rem+2.6vw,3.25rem)] [overflow-wrap:anywhere]">
+              {event.title}
+            </Heading>
+            {organizerName && (
+              <p className="mt-3 max-w-[65ch] text-lg leading-7 text-site-body [overflow-wrap:anywhere]">
+                {t('common.site.event.organizedBy', 'Organized by')} <span className="font-medium text-site-ink">{organizerName}</span>
+              </p>
+            )}
+
+            <dl className="mt-8 grid grid-cols-2 gap-x-8 gap-y-6 border-t border-site-hairline pt-6 sm:flex sm:flex-wrap sm:gap-x-12">
+              <div className="col-span-2">
+                <MonoLabel as="dt">{t('common.eventDetails.date', 'Date')}</MonoLabel>
+                <dd className="mt-1.5 text-xl font-semibold tabular-nums text-site-ink">
+                  {hasDate
+                    ? eventDate.toLocaleDateString('en-US', {
+                        weekday: 'long',
+                        year: 'numeric',
+                        month: 'long',
+                        day: 'numeric'
+                      })
+                    : event.date}
+                </dd>
               </div>
-            </div>
+              <div>
+                <MonoLabel as="dt">{t('common.eventDetails.time', 'Time')}</MonoLabel>
+                <dd className="mt-1.5 text-xl font-semibold tabular-nums text-site-ink">{event.time}</dd>
+              </div>
+              <div>
+                <MonoLabel as="dt">{t('common.eventDetails.format', 'Format')}</MonoLabel>
+                <dd className="mt-1.5 text-xl font-semibold text-site-ink">{event.type}</dd>
+              </div>
+              <div className="col-span-2 min-w-0">
+                <MonoLabel as="dt">{t('common.site.event.place', 'Place')}</MonoLabel>
+                <dd className="mt-1.5 text-xl font-semibold text-site-ink [overflow-wrap:anywhere]">{event.location}</dd>
+              </div>
+            </dl>
           </div>
+        </Panel>
+      </Section>
 
-          {/* Location Map Section */}
-          {event.type !== 'Online' && (
-            <div className="bg-card border rounded-xl p-6 shadow-sm">
-              <h2 className="text-lg md:text-xl font-bold mb-4 text-foreground flex items-center gap-2">
-                <MapPin className="h-5 w-5 text-blue-600 dark:text-blue-300" />
-                {t('common.eventDetails.location', 'Location')}
-              </h2>
-              <div className="space-y-4">
-                <div className="w-full h-64 md:h-80 rounded-lg overflow-hidden border border-border bg-muted">
+      <Section flush className="mt-6 pb-16 md:mt-8 md:pb-24">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-8">
+          <aside className="min-w-0 lg:sticky lg:top-24 lg:order-last lg:self-start">
+            <SiteCard className="!p-6">
+              {/* RSVP */}
+              {!isPast ? (
+                <>
+                  <h2 className="site-h4">
+                    {hasRsvpd ? t('common.site.event.going', "You're going") : t('common.site.event.join', 'Join this event')}
+                  </h2>
+                  <p className="mt-2 text-sm leading-6 text-site-body text-pretty">
+                    {user && user.userType !== 'participant'
+                      ? t('common.eventDetails.participantsOnlyRsvp', 'Only GenLink participant accounts can RSVP to events')
+                      : hasRsvpd
+                      ? t('common.site.event.rsvpd', 'Your spot is saved. Cancel any time before the event.')
+                      : event.maxAttendees && event.attendees >= event.maxAttendees
+                      ? t('common.site.event.fullBody', 'Every spot is taken.')
+                      : t('common.site.event.rsvpBody', 'RSVP to save your spot and see who else is going.')}
+                  </p>
+                  <PillButton
+                    onClick={handleRsvp}
+                    disabled={
+                      (event.maxAttendees ? event.attendees >= event.maxAttendees : false) ||
+                      (user && user.userType !== 'participant')
+                    }
+                    loading={rsvpLoading}
+                    variant={hasRsvpd ? 'outline' : 'primary'}
+                    size="lg"
+                    className="mt-5 w-full"
+                  >
+                    {rsvpLoading ? (
+                      hasRsvpd ? t('common.eventDetails.cancelling', 'Cancelling...') : t('common.eventDetails.rsvping', 'RSVPing...')
+                    ) : hasRsvpd ? (
+                      <>
+                        <Check aria-hidden="true" />
+                        {t('common.eventDetails.cancelRsvp', 'Cancel RSVP')}
+                      </>
+                    ) : (
+                      <>
+                        <UserPlus aria-hidden="true" />
+                        {t('common.eventDetails.rsvp', 'RSVP')}
+                      </>
+                    )}
+                  </PillButton>
+                </>
+              ) : (
+                <>
+                  <h2 className="site-h4">{t('common.site.event.endedTitle', 'This event has ended')}</h2>
+                  <p className="mt-2 text-sm leading-6 text-site-body text-pretty">
+                    {t('common.site.event.endedBody', 'RSVPs are closed.')}
+                  </p>
+                </>
+              )}
+
+              <div className="mt-6 border-t border-site-hairline pt-6">
+                <div className="flex items-baseline justify-between gap-4">
+                  <MonoLabel as="h3">{t('common.eventDetails.rsvps', 'RSVPs')}</MonoLabel>
+                  <p className="tabular-nums text-site-body">
+                    <span className="text-xl font-semibold text-site-ink">{event.attendees}</span>
+                    {event.maxAttendees ? ` / ${event.maxAttendees}` : ''}
+                  </p>
+                </div>
+                {event.maxAttendees ? (
+                  <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-site-sunken" aria-hidden="true">
+                    <div className="h-full rounded-full bg-site-ink" style={{ width: `${fillPercent}%` }} />
+                  </div>
+                ) : null}
+              </div>
+            </SiteCard>
+          </aside>
+
+          <div className="min-w-0 space-y-6">
+            {/* Description */}
+            <SiteCard as="section">
+              <h2 className="site-h4">{t('common.site.event.about', 'About this event')}</h2>
+              <p className="mt-4 max-w-[65ch] whitespace-pre-wrap text-base leading-7 text-site-body text-pretty [overflow-wrap:anywhere]">
+                {event.description}
+              </p>
+            </SiteCard>
+
+            {/* Location and map */}
+            {event.type !== 'Online' && (
+              <SiteCard as="section">
+                <h2 className="site-h4">{t('common.eventDetails.location', 'Location')}</h2>
+                <div className="mt-5 aspect-[4/3] w-full overflow-hidden rounded-field border border-site-hairline bg-site-sunken sm:aspect-[16/9]">
                   <iframe
                     width="100%"
                     height="100%"
@@ -407,175 +479,67 @@ const EventDetails = () => {
                     title={event.location}
                   />
                 </div>
-                <div className="space-y-2">
-                  <div className="text-center">
-                    <p className="text-foreground font-medium">{event.location}</p>
+                <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
+                  <div className="min-w-0">
+                    <p className="font-semibold text-site-ink [overflow-wrap:anywhere]">{event.location}</p>
                     {event.locationDetails && (
-                      <p className="text-sm text-muted-foreground">{event.locationDetails}</p>
+                      <p className="mt-0.5 text-sm text-site-body [overflow-wrap:anywhere]">{event.locationDetails}</p>
                     )}
                   </div>
-                  <Button
+                  <PillButton
                     variant="outline"
-                    className="w-full"
                     onClick={() => {
                       const query = encodeURIComponent(`${event.location}${event.locationDetails ? ', ' + event.locationDetails : ''}`);
-                      window.open(`https://www.google.com/maps/search/?api=1&query=${query}`, '_blank');
+                      window.open(`https://www.google.com/maps/search/?api=1&query=${query}`, '_blank', 'noopener,noreferrer');
                     }}
                   >
-                    <ExternalLink className="h-4 w-4 mr-2 text-slate-700 dark:text-slate-300" />
-                    {t('common.eventDetails.openInGoogleMaps', 'Open in Google Maps')}
-                  </Button>
+                    {t('common.site.event.openMaps', 'Open in Maps')}
+                    <ArrowUpRight aria-hidden="true" />
+                  </PillButton>
                 </div>
-              </div>
-            </div>
-          )}
+              </SiteCard>
+            )}
 
-          {/* Description */}
-          <div className="bg-card border rounded-xl p-6 shadow-sm">
-            <h2 className="text-xl md:text-2xl font-bold mb-4 text-foreground">{t('common.eventDetails.aboutThisEvent', 'About This Event')}</h2>
-            <p className="text-sm md:text-base text-muted-foreground whitespace-pre-wrap leading-relaxed">
-              {event.description}
-            </p>
-          </div>
-
-          {/* RSVP Button */}
-          {!isPast && (
-            <div className="bg-card border rounded-xl p-6 shadow-sm">
-              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                <div>
-                  <h2 className="text-lg md:text-xl font-bold mb-1 text-foreground">
-                    {hasRsvpd ? t('common.eventDetails.youreGoing', "You're Going!") : t('common.eventDetails.joinThisEvent', 'Join This Event')}
-                  </h2>
-                  <p className="text-sm text-muted-foreground">
-                    {user && user.userType !== 'participant'
-                      ? t('common.eventDetails.participantsOnlyRsvp', 'Only GenLink participant accounts can RSVP to events')
-                      : hasRsvpd 
-                      ? t('common.eventDetails.youHaveRsvpd', "You have RSVP'd to this event")
-                      : event.maxAttendees && event.attendees >= event.maxAttendees
-                      ? t('common.eventDetails.eventIsFull', 'Event is full')
-                      : t('common.eventDetails.clickToRsvp', 'Click to RSVP and join other attendees')}
-                  </p>
+            {/* Attendees list */}
+            {user && (event.organizerId === user.uid || hasRsvpd) && (
+              <SiteCard as="section">
+                <div className="flex items-baseline justify-between gap-4">
+                  <h2 className="site-h4">{t('common.eventDetails.attendees', 'Attendees')}</h2>
+                  <MonoLabel className="tabular-nums">{event.attendees}</MonoLabel>
                 </div>
-                <Button
-                  onClick={handleRsvp}
-                  disabled={
-                    rsvpLoading || 
-                    (event.maxAttendees ? event.attendees >= event.maxAttendees : false) ||
-                    (user && user.userType !== 'participant')
-                  }
-                  className={hasRsvpd 
-                    ? 'bg-green-600 hover:bg-green-700 text-white' 
-                    : user && user.userType !== 'participant'
-                    ? 'bg-muted text-muted-foreground cursor-not-allowed'
-                    : 'bg-primary hover:bg-primary/90 text-primary-foreground'}
-                  size="lg"
-                >
-                  {rsvpLoading ? (
-                    <>
-                      <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin mr-2" />
-                      {hasRsvpd ? t('common.eventDetails.cancelling', 'Cancelling...') : t('common.eventDetails.rsvping', 'RSVPing...')}
-                    </>
-                  ) : hasRsvpd ? (
-                    <>
-                      <Check className="h-4 w-4 mr-2 text-white" />
-                      {t('common.eventDetails.cancelRsvp', 'Cancel RSVP')}
-                    </>
-                  ) : (
-                    <>
-                      <UserPlus className="h-4 w-4 mr-2 text-white" />
-                      {t('common.eventDetails.rsvp', 'RSVP')}
-                    </>
-                  )}
-                </Button>
-              </div>
-            </div>
-          )}
-
-          {/* Attendees List */}
-          {user && (event.organizerId === user.uid || hasRsvpd) && (
-            <div className="bg-card border rounded-xl p-6 shadow-sm">
-              <h2 className="text-lg md:text-xl font-bold mb-4 text-foreground flex items-center gap-2">
-              <Users className="h-5 w-5 text-blue-600 dark:text-blue-300" />
-                {t('common.eventDetails.attendees', 'Attendees')} ({event.attendees})
-              </h2>
-              {loadingAttendees ? (
-                <div className="text-center py-8">
-                  <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto"></div>
-                </div>
-              ) : attendeesList.length > 0 ? (
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
-                  {attendeesList.map((attendee) => (
-                    <div key={attendee.id} className="flex flex-col items-center gap-2">
-                      <Avatar className="w-12 h-12">
-                        <AvatarImage src={attendee.photo} alt={attendee.name} />
-                        <AvatarFallback className="bg-primary/10 text-primary dark:text-blue-300 dark:bg-blue-900/30">
-                          {attendee.name.charAt(0).toUpperCase()}
-                        </AvatarFallback>
-                      </Avatar>
-                      <p className="text-xs text-center font-medium text-foreground line-clamp-2">
-                        {attendee.name}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <p className="text-sm text-muted-foreground text-center py-4">
-                  {t('common.eventDetails.noAttendeesYet', 'No attendees yet')}
-                </p>
-              )}
-            </div>
-          )}
-
-          {/* Organizer */}
-          {(event.organizer || event.organizerName) && (
-            <div className="bg-card border rounded-xl p-6 shadow-sm">
-              <h2 className="text-lg md:text-xl font-bold mb-3 text-foreground">{t('common.eventDetails.organizedBy', 'Organized By')}</h2>
-              <p className="text-base md:text-lg text-foreground font-medium">{event.organizerName || event.organizer}</p>
-            </div>
-          )}
-
-          {/* Event Details */}
-          <div className="bg-card border rounded-xl p-6 shadow-sm">
-            <h2 className="text-lg md:text-xl font-bold mb-4 text-foreground">{t('common.eventDetails.eventDetails', 'Event Details')}</h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
-              <div className="flex items-center gap-3">
-                <div className="p-2 rounded-lg bg-accent/50 border border-border">
-                  <Tag className="h-5 w-5 text-blue-600 dark:text-blue-300" />
-                </div>
-                <div>
-                  <p className="text-xs md:text-sm text-muted-foreground">{t('common.eventDetails.category', 'Category')}</p>
-                  <p className="font-semibold text-sm md:text-base text-foreground">{event.category}</p>
-                </div>
-              </div>
-              <div className="flex items-center gap-3">
-                <div className="p-2 rounded-lg bg-accent/50 border border-border">
-                  {getEventIcon()}
-                </div>
-                <div>
-                  <p className="text-xs md:text-sm text-muted-foreground">{t('common.eventDetails.format', 'Format')}</p>
-                  <p className="font-semibold text-sm md:text-base text-foreground">{event.type}</p>
-                </div>
-              </div>
-              <div className="flex items-center gap-3">
-                <div className="p-2 rounded-lg bg-accent/50 border border-border">
-                  <Calendar className="h-5 w-5 text-blue-600 dark:text-blue-300" />
-                </div>
-                <div>
-                  <p className="text-xs md:text-sm text-muted-foreground">{t('common.eventDetails.status', 'Status')}</p>
-                  <p className="font-semibold text-sm md:text-base text-foreground">
-                    {isPast ? t('common.eventDetails.completed', 'Completed') : isFull ? t('common.eventDetails.full', 'Full') : t('common.eventDetails.open', 'Open')}
-                  </p>
-                </div>
-              </div>
-            </div>
+                {loadingAttendees ? (
+                  <div className="mt-5 space-y-4" role="status" aria-label={t('common.site.states.loading', 'Loading')}>
+                    {[0, 1, 2].map((i) => (
+                      <div key={i} className="flex items-center gap-4">
+                        <Shimmer className="size-10 rounded-full" />
+                        <Shimmer className="h-4 w-40" />
+                      </div>
+                    ))}
+                  </div>
+                ) : attendeesList.length > 0 ? (
+                  <ul className="mt-5 grid grid-cols-1 gap-x-8 border-t border-site-hairline sm:grid-cols-2">
+                    {attendeesList.map((attendee) => (
+                      <li key={attendee.id} className="flex min-w-0 items-center gap-3 border-b border-site-hairline py-3">
+                        <Avatar className="size-10 shrink-0">
+                          <AvatarImage src={attendee.photo} alt="" className="object-cover" />
+                          <AvatarFallback className="bg-site-sunken text-sm font-semibold text-site-ink">
+                            {attendee.name.charAt(0).toUpperCase()}
+                          </AvatarFallback>
+                        </Avatar>
+                        <span className="min-w-0 truncate font-medium text-site-ink">{attendee.name}</span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="mt-4 text-site-body">{t('common.eventDetails.noAttendeesYet', 'No attendees yet')}</p>
+                )}
+              </SiteCard>
+            )}
           </div>
         </div>
-      </div>
-
-      <Footer />
-    </div>
+      </Section>
+    </SitePage>
   );
 };
 
 export default EventDetails;
-

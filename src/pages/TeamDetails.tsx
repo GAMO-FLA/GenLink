@@ -1,28 +1,25 @@
 import { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, Link } from 'react-router-dom';
 import { doc, getDoc, query, collection, where, getDocs } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { TeamService } from '@/services/teamService';
 import { useAuth } from '@/contexts/AuthContext';
 import { useI18n } from '@/contexts/I18nContext';
-import { Header } from '@/components/Header';
-import { Footer } from '@/components/Footer';
-import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
+import {
+  SitePage, Section, Panel, SiteCard, Heading, MonoLabel, StatusTag, PillButton, EmptyState, Shimmer,
+} from '@/components/site';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { toast } from 'sonner';
 import { formatCurrency } from '@/lib/currency';
-import { 
-  Users, 
+import {
+  Users,
   ArrowLeft,
-  Calendar,
+  ArrowRight,
   CheckCircle2,
   Lock,
-  Trophy,
   Target,
   UserPlus,
   Clock,
-  MapPin
 } from 'lucide-react';
 import { Event } from '@/types/event';
 
@@ -120,7 +117,6 @@ const TeamDetails = () => {
           try {
             const teamMembers = await TeamService.getTeamMembersWithProfiles(id);
             membersList = teamMembers as TeamMemberWithProfile[];
-            console.log('Fetched team members:', membersList);
           } catch (err) {
             console.error('Error fetching team members:', err);
           }
@@ -258,402 +254,383 @@ const TeamDetails = () => {
     }
   };
 
+  const backLabel = t('common.site.team.back', 'All teams');
+
   if (loading) {
     return (
-      <div className="min-h-screen bg-background">
-        <Header />
-        <div className="container mx-auto px-4 pt-24 pb-16">
-          <div className="max-w-5xl mx-auto space-y-6">
-            <Skeleton className="h-64 w-full rounded-xl" />
-            <Skeleton className="h-48 w-full rounded-xl" />
-            <Skeleton className="h-96 w-full rounded-xl" />
-          </div>
+      <SitePage>
+        <div role="status" aria-label={t('common.site.states.loading', 'Loading')}>
+          <Section flush className="pt-4 md:pt-6">
+            <Panel>
+              <Shimmer className="h-24 w-full rounded-none md:h-32" />
+              <div className="px-6 pb-8 md:px-10 md:pb-10">
+                <div className="-mt-10 size-20 rounded-[20px] border-4 border-site-card bg-site-sunken md:-mt-12 md:size-24" />
+                <Shimmer className="mt-6 h-10 w-2/3 max-w-md" />
+                <Shimmer className="mt-4 h-5 w-1/2 max-w-xs" />
+                <div className="mt-8 flex gap-10 border-t border-site-hairline pt-6">
+                  <Shimmer className="h-11 w-16" />
+                  <Shimmer className="h-11 w-20" />
+                  <Shimmer className="hidden h-11 w-28 sm:block" />
+                  <Shimmer className="hidden h-11 w-28 sm:block" />
+                </div>
+              </div>
+            </Panel>
+          </Section>
+          <Section flush className="mt-6 pb-16 md:mt-8 md:pb-24">
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-8">
+              <div className="rounded-card border border-site-hairline bg-site-card p-6 lg:order-last lg:self-start">
+                <Shimmer className="h-3 w-20" />
+                <Shimmer className="mt-4 h-9 w-24" />
+                <Shimmer className="mt-4 h-1.5 w-full" />
+                <Shimmer className="mt-6 h-10 w-full rounded-full" />
+              </div>
+              <div className="space-y-6">
+                <div className="rounded-card border border-site-hairline bg-site-card p-6 md:p-8">
+                  <Shimmer className="h-6 w-40" />
+                  <div className="mt-5 space-y-3">
+                    <Shimmer className="h-4 w-full" />
+                    <Shimmer className="h-4 w-full" />
+                    <Shimmer className="h-4 w-1/2" />
+                  </div>
+                </div>
+                <div className="rounded-card border border-site-hairline bg-site-card p-6 md:p-8">
+                  <Shimmer className="h-6 w-32" />
+                  <div className="mt-5 space-y-4">
+                    {[0, 1, 2].map((i) => (
+                      <div key={i} className="flex items-center gap-4">
+                        <Shimmer className="size-11 rounded-full" />
+                        <Shimmer className="h-4 w-40" />
+                        <Shimmer className="ml-auto h-5 w-16 rounded-full" />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </Section>
         </div>
-        <Footer />
-      </div>
+      </SitePage>
     );
   }
 
   if (error || !team) {
     return (
-      <div className="min-h-screen bg-background">
-        <Header />
-        <div className="container mx-auto px-4 pt-24 pb-16">
-          <div className="max-w-5xl mx-auto text-center py-20">
-            <h1 className="text-4xl font-bold mb-4">{t('common.teamDetails.teamNotFound', 'Team Not Found')}</h1>
-            <p className="text-muted-foreground mb-8">
-              {t('common.teamDetails.teamNotFoundDesc', "The team you're looking for doesn't exist or has been removed.")}
-            </p>
-            <Button onClick={() => navigate('/community/teams')}>
-              <ArrowLeft className="h-4 w-4 mr-2" />
-              {t('common.teamDetails.backToTeams', 'Back to Teams')}
-            </Button>
-          </div>
-        </div>
-        <Footer />
-      </div>
+      <SitePage>
+        <Section width="narrow" className="pb-16 md:pb-24">
+          <h1 className="sr-only">{t('common.site.team.notFoundTitle', 'Team not found')}</h1>
+          <EmptyState
+            icon={<Users />}
+            title={t('common.site.team.notFoundTitle', 'Team not found')}
+            description={t('common.site.team.notFoundBody', 'This team does not exist, has been removed, or is private.')}
+            action={
+              <PillButton asChild variant="outline">
+                <Link to="/community/teams">
+                  <ArrowLeft aria-hidden="true" />
+                  {backLabel}
+                </Link>
+              </PillButton>
+            }
+          />
+        </Section>
+      </SitePage>
     );
   }
 
   const isFull = team.currentMembers >= team.maxMembers;
+  const teamName = team.name || '';
+  const teamInitials =
+    teamName
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((word) => word.charAt(0))
+      .join('')
+      .toUpperCase() || '?';
+  const openSpots = Math.max((team.maxMembers || 0) - team.currentMembers, 0);
+  const fillPercent = team.maxMembers > 0 ? Math.min(100, Math.round((team.currentMembers / team.maxMembers) * 100)) : 0;
+  const formatDay = (date: Date | null) =>
+    date ? date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) : '—';
+  const canRequest = team.visibility === 'public' && !isMember && !hasPendingApplication && team.currentMembers < team.maxMembers;
+  const isPending = hasPendingApplication && !isMember && !!user;
 
   return (
-    <div className="min-h-screen bg-background">
-      <Header />
-      
-      <div className="container mx-auto px-4 pt-24 pb-16">
-        <div className="max-w-5xl mx-auto space-y-6">
-          {/* Back Button */}
-          <Button variant="ghost" onClick={() => navigate('/community/teams')} className="mb-4">
-            <ArrowLeft className="h-4 w-4 mr-2" />
-            {t('common.teamDetails.backToTeams', 'Back to Teams')}
-          </Button>
-
-          {/* Header Card */}
-          <div className="bg-card border border-border rounded-lg p-6 md:p-8">
-            <div className="flex flex-col md:flex-row gap-4 md:gap-6">
-              {/* Team Icon */}
-              <div className="flex-shrink-0">
-                <div className="w-20 h-20 md:w-24 md:h-24 rounded-lg bg-accent/5 border border-border flex items-center justify-center">
-                  <Users className="h-10 w-10 md:h-12 md:w-12 text-foreground" />
-                </div>
-              </div>
-              
-              {/* Team Info */}
-              <div className="flex-1">
-                <div className="flex items-start justify-between gap-4">
-                  <div className="flex-1">
-                    <h1 className="text-2xl md:text-3xl font-bold mb-2">{team.name}</h1>
-                    <div className="flex items-center gap-2 text-sm md:text-base text-muted-foreground mb-4">
-                      <Target className="h-4 w-4 flex-shrink-0 text-primary" />
-                      <span className="line-clamp-1">{team.challengeTitle}</span>
-                    </div>
-                  </div>
-                  
-                  {/* Status Badges */}
-                  <div className="flex flex-col gap-2">
-                    {team.visibility === 'invite-only' && (
-                      <div className="flex items-center gap-1 px-3 py-1 rounded-full bg-muted border border-border text-xs font-medium">
-                        <Lock className="h-3 w-3" />
-                        <span>{t('common.teamDetails.private', 'Private')}</span>
-                      </div>
-                    )}
-                    {team.hasSubmitted && (
-                      <div className="flex items-center gap-1 px-3 py-1 rounded-full bg-green-500/10 border border-green-500/20 text-green-600 dark:text-green-500 text-xs font-medium">
-                        <CheckCircle2 className="h-3 w-3" />
-                        <span>{t('common.teamDetails.submitted', 'Submitted')}</span>
-                      </div>
-                    )}
-                    {isFull && (
-                      <div className="flex items-center gap-1 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-600 dark:text-amber-500 text-xs font-medium">
-                        <Users className="h-3 w-3" />
-                        <span>{t('common.teamDetails.full', 'Full')}</span>
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                {/* Stats */}
-                <div className="flex flex-wrap gap-4 md:gap-6 mt-4">
-                  <div>
-                    <div className="text-xl md:text-2xl font-bold">
-                      {team.currentMembers}/{team.maxMembers}
-                    </div>
-                    <div className="text-xs md:text-sm text-muted-foreground">{t('common.teamDetails.members', 'Members')}</div>
-                  </div>
-                  <div>
-                    <div className="text-xl md:text-2xl font-bold capitalize">
-                      {team.status === 'active' ? t('common.teamDetails.active', 'Active') : team.status}
-                    </div>
-                    <div className="text-xs md:text-sm text-muted-foreground">{t('common.teamDetails.status', 'Status')}</div>
-                  </div>
-                  {team.hasSubmitted && team.submittedAt && (
-                    <div>
-                      <div className="text-xl md:text-2xl font-bold text-green-600 dark:text-green-500">
-                        <Trophy className="h-7 w-7 md:h-8 md:w-8" />
-                      </div>
-                      <div className="text-xs md:text-sm text-muted-foreground">{t('common.teamDetails.submitted', 'Submitted')}</div>
-                    </div>
-                  )}
-                </div>
-
-                {/* Tags */}
-                {team.tags.length > 0 && (
-                  <div className="flex flex-wrap gap-2 mt-4">
-                    {team.tags.map((tag, index) => (
-                      <span
-                        key={index}
-                        className="px-3 py-1 rounded-full bg-accent/10 border border-border text-sm font-medium"
-                      >
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </div>
+    <SitePage>
+      <Section flush className="pt-4 md:pt-6">
+        <Panel>
+          {/* Colour band: sunrise marks team pages. */}
+          <div className="site-gradient-sunrise site-grain h-24 p-4 md:h-32 md:p-6">
+            <PillButton asChild variant="white">
+              <Link to="/community/teams">
+                <ArrowLeft aria-hidden="true" />
+                {backLabel}
+              </Link>
+            </PillButton>
           </div>
 
-          {/* Challenge Info */}
-          {team.challengeData && (
-            <div className="bg-card border border-border rounded-lg p-6">
-                <h2 className="text-lg md:text-xl font-bold mb-4 flex items-center gap-2">
-                <Trophy className="h-5 w-5 text-primary" />
-                {t('common.teamDetails.challengeDetails', 'Challenge Details')}
-              </h2>
-              <div className="space-y-4">
-                <div>
-                  <h3 className="font-semibold mb-1">{team.challengeData.title}</h3>
-                  {team.challengeData.organization && (
-                    <p className="text-sm text-muted-foreground">{t('common.projectShowcase.by', 'by')} {team.challengeData.organization}</p>
-                  )}
-                </div>
-                {team.challengeData.description && (
-                  <p className="text-sm text-muted-foreground line-clamp-3">{team.challengeData.description}</p>
-                )}
-                <div className="grid grid-cols-2 gap-4">
-                  {team.challengeData.total_prize > 0 && (
-                    <div className="p-3 rounded-lg bg-accent/5 border border-border">
-                      <p className="text-xs text-muted-foreground mb-1">{t('common.teamDetails.prizePool', 'Prize Pool')}</p>
-                      <p className="font-semibold">{formatCurrency(team.challengeData.total_prize, team.challengeData.currency)}</p>
-                    </div>
-                  )}
-                  {team.challengeData.deadline && (
-                    <div className="p-3 rounded-lg bg-accent/5 border border-border">
-                      <p className="text-xs text-muted-foreground mb-1">{t('common.teamDetails.deadline', 'Deadline')}</p>
-                      <p className="font-semibold">
-                        {new Date(team.challengeData.deadline).toLocaleDateString()}
-                      </p>
-                    </div>
-                  )}
-                </div>
-                <Button 
-                  variant="outline" 
-                  onClick={() => navigate(`/challenge/${team.challengeId}`)}
-                  className="w-full"
-                >
-                  {t('common.teamDetails.viewChallenge', 'View Challenge')}
-                </Button>
-              </div>
+          <div className="px-6 pb-8 md:px-10 md:pb-10">
+            <div
+              className="relative z-10 -mt-10 flex size-20 shrink-0 items-center justify-center rounded-[20px] border-4 border-site-card bg-site-sunken md:-mt-12 md:size-24"
+              aria-hidden="true"
+            >
+              <span className="text-2xl font-semibold text-site-ink md:text-3xl">{teamInitials}</span>
             </div>
-          )}
 
-          {/* Description */}
-          {team.description && (
-            <div className="bg-card border border-border rounded-lg p-6">
-              <h2 className="text-lg md:text-xl font-bold mb-4">{t('common.teamDetails.aboutThisTeam', 'About This Team')}</h2>
-              <p className="text-sm md:text-base text-muted-foreground whitespace-pre-wrap leading-relaxed">{team.description}</p>
+            <div className="mt-5 flex flex-wrap gap-2 empty:hidden">
+              {team.visibility === 'invite-only' && (
+                <StatusTag>
+                  <Lock className="size-3" aria-hidden="true" />
+                  {t('common.teamDetails.private', 'Private')}
+                </StatusTag>
+              )}
+              {team.hasSubmitted && (
+                <StatusTag tone="success">
+                  <CheckCircle2 className="size-3" aria-hidden="true" />
+                  {t('common.teamDetails.submitted', 'Submitted')}
+                </StatusTag>
+              )}
+              {isFull && <StatusTag tone="warning">{t('common.teamDetails.full', 'Full')}</StatusTag>}
             </div>
-          )}
 
-          {/* Team Events */}
-          <div className="bg-card border border-border rounded-lg p-6">
-            <h2 className="text-lg md:text-xl font-bold mb-4 flex items-center gap-2">
-              <Calendar className="h-5 w-5 text-primary" />
-              {t('common.teamDetails.teamEvents', 'Team Events')} ({teamEvents.length})
-            </h2>
-            {loadingEvents ? (
-              <div className="text-center py-8">
-                <div className="animate-spin h-8 w-8 border-4 border-primary border-t-transparent rounded-full mx-auto"></div>
-              </div>
-            ) : teamEvents.length > 0 ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {teamEvents.map((event) => {
-                  const eventDate = new Date(event.date);
-                  const isPast = eventDate < new Date();
-                  
-                  return (
-                    <div
-                      key={event.id}
-                      onClick={() => navigate(`/e/${event.id}`)}
-                      className="flex flex-col gap-3 p-4 rounded-lg bg-accent/5 hover:bg-accent/10 border border-border hover:border-primary/50 transition-all cursor-pointer group"
-                    >
-                      {event.thumbnail && (
-                        <div className="w-full h-32 rounded-lg overflow-hidden">
-                          <img src={event.thumbnail} alt={event.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
-                        </div>
-                      )}
-                      <div className="flex-1">
-                        <h3 className="font-semibold group-hover:text-primary transition-colors mb-2 line-clamp-2">
-                          {event.title}
-                        </h3>
-                        <p className="text-sm text-muted-foreground line-clamp-2 mb-3">
-                          {event.description}
-                        </p>
-                        <div className="space-y-1.5">
-                          <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                            <Calendar className="h-3.5 w-3.5" />
-                            <span>{eventDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span>
-                          </div>
-                          <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                            <Clock className="h-3.5 w-3.5" />
-                            <span>{event.time}</span>
-                          </div>
-                          <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                            <MapPin className="h-3.5 w-3.5" />
-                            <span className="truncate">{event.location}</span>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="flex items-center justify-between pt-2 border-t border-border">
-                        <span className={`text-xs font-medium px-2 py-1 rounded ${
-                          event.type === 'In-Person' 
-                            ? 'bg-blue-100 dark:bg-blue-900/20 text-blue-800 dark:text-blue-300'
-                            : event.type === 'Online'
-                            ? 'bg-green-100 dark:bg-green-900/20 text-green-800 dark:text-green-300'
-                            : 'bg-purple-100 dark:bg-purple-900/20 text-purple-800 dark:text-purple-300'
-                        }`}>
-                          {event.type}
-                        </span>
-                        {isPast && (
-                          <span className="text-xs text-muted-foreground">{t('common.teamDetails.pastEvent', 'Past Event')}</span>
-                        )}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            ) : (
-              <div className="text-center py-12">
-                <div className="w-16 h-16 mx-auto mb-4 rounded-lg bg-accent/5 flex items-center justify-center">
-                  <Calendar className="h-8 w-8 text-muted-foreground" />
-                </div>
-                <p className="text-muted-foreground text-sm">{t('common.teamDetails.noEvents', 'No events created by this team yet')}</p>
-              </div>
-            )}
-          </div>
-
-          {/* Team Members */}
-          <div className="bg-card border border-border rounded-lg p-6">
-            <h2 className="text-lg md:text-xl font-bold mb-4 flex items-center gap-2">
-              <Users className="h-5 w-5 text-primary" />
-              {t('common.teamDetails.teamMembers', 'Team Members')} ({members.length})
-            </h2>
-            {members.length > 0 ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                {members.map((member) => (
-                  <div
-                    key={member.userId}
-                    onClick={() => navigate(`/u/${member.username || member.userId}`)}
-                    className="flex items-center gap-4 p-4 rounded-lg bg-accent/5 hover:bg-accent/10 border border-border hover:border-primary/50 transition-all cursor-pointer group"
-                  >
-                    <Avatar className="h-12 w-12 ring-2 ring-border">
-                      <AvatarImage src={member.photo} alt={member.name} />
-                      <AvatarFallback className="bg-muted text-foreground">
-                        {member.name.split(' ').map(n => n[0]).join('').toUpperCase()}
-                      </AvatarFallback>
-                    </Avatar>
-                    <div className="flex-1 min-w-0">
-                      <p className="font-semibold group-hover:text-primary transition-colors truncate">
-                        {member.name}
-                      </p>
-                      <p className="text-sm text-muted-foreground capitalize">{member.role}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <div className="text-center py-12">
-                <div className="w-16 h-16 mx-auto mb-4 rounded-lg bg-accent/5 flex items-center justify-center">
-                  <Users className="h-8 w-8 text-muted-foreground" />
-                </div>
-                <p className="text-muted-foreground text-sm">{t('common.teamDetails.noMembers', 'No members to display')}</p>
-              </div>
-            )}
-          </div>
-
-          {/* Activity Info */}
-          <div className="bg-card border border-border rounded-lg p-6">
-            <h2 className="text-lg md:text-xl font-bold mb-4">{t('common.teamDetails.activity', 'Activity')}</h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="flex items-center gap-3 p-4 rounded-lg bg-accent/5 border border-border">
-                <div className="p-2 rounded-lg bg-primary/10">
-                  <Calendar className="h-5 w-5 text-primary" />
-                </div>
-                <div>
-                  <p className="text-xs md:text-sm text-muted-foreground">{t('common.teamDetails.created', 'Created')}</p>
-                  <p className="font-semibold text-sm md:text-base">
-                    {team.createdAt ? team.createdAt.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : '—'}
-                  </p>
-                </div>
-              </div>
-              <div className="flex items-center gap-3 p-4 rounded-lg bg-accent/5 border border-border">
-                <div className="p-2 rounded-lg bg-primary/10">
-                  <Calendar className="h-5 w-5 text-primary" />
-                </div>
-                <div>
-                  <p className="text-xs md:text-sm text-muted-foreground">{t('common.teamDetails.lastActivity', 'Last Activity')}</p>
-                  <p className="font-semibold text-sm md:text-base">
-                    {team.lastActivity ? team.lastActivity.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : '—'}
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Request to Join Section (Public Teams Only) */}
-          {team.visibility === 'public' && !isMember && !hasPendingApplication && team.currentMembers < team.maxMembers && (
-            <div className="bg-card border border-border rounded-lg p-6">
-              <div className="flex items-center gap-3 mb-4">
-                <div className="h-10 w-10 rounded-lg bg-blue-100 dark:bg-blue-900/20 flex items-center justify-center">
-                  <UserPlus className="h-5 w-5 text-blue-600 dark:text-blue-400" />
-                </div>
-                <div>
-                  <h2 className="text-lg md:text-xl font-bold">{t('common.teamDetails.wantToJoin', 'Want to Join?')}</h2>
-                  <p className="text-sm text-muted-foreground">
-                    {user ? t('common.teamDetails.requestToJoin', 'Request to join this team') : t('common.teamDetails.signInToRequest', 'Sign in to request to join this team')}
-                  </p>
-                </div>
-              </div>
-              <p className="text-sm text-muted-foreground mb-4">
-                {user 
-                  ? t('common.teamDetails.requestDesc', 'Send a request to join this team. The team admin will review and approve or deny your request.')
-                  : t('common.teamDetails.signInRequestDesc', 'Sign in to your account to send a request to join this team. The team admin will review your request.')
-                }
+            <Heading level={1} className="mt-4 max-w-4xl !text-[clamp(2rem,1.4rem+2.6vw,3.25rem)] [overflow-wrap:anywhere]">
+              {team.name}
+            </Heading>
+            {team.challengeTitle && (
+              <p className="mt-3 flex max-w-[65ch] items-start gap-2 text-lg leading-7 text-site-body">
+                <Target className="mt-1.5 size-4 shrink-0" aria-hidden="true" />
+                <span className="line-clamp-2 min-w-0 [overflow-wrap:anywhere]">{team.challengeTitle}</span>
               </p>
-              <Button 
-                onClick={handleRequestToJoin}
-                disabled={requesting || team.currentMembers >= team.maxMembers}
-                className="w-full bg-blue-600 hover:bg-blue-700 text-white"
-              >
-                {requesting ? (
-                  <>
-                    <Clock className="h-4 w-4 mr-2 animate-spin" />
-                    {t('common.teamDetails.submittingRequest', 'Submitting Request...')}
-                  </>
-                ) : (
-                  <>
-                    <UserPlus className="h-4 w-4 mr-2" />
-                    {user ? t('common.teamDetails.requestToJoinTeam', 'Request to Join Team') : t('common.teamDetails.signInToJoinTeam', 'Sign In to Join Team')}
-                  </>
-                )}
-              </Button>
-            </div>
-          )}
+            )}
 
-          {/* Pending Application Status */}
-          {hasPendingApplication && !isMember && user && (
-            <div className="bg-card border border-amber-200 dark:border-amber-800 rounded-lg p-6">
-              <div className="flex items-center gap-3">
-                <div className="h-10 w-10 rounded-lg bg-amber-100 dark:bg-amber-900/20 flex items-center justify-center">
-                  <Clock className="h-5 w-5 text-amber-600 dark:text-amber-400" />
-                </div>
-                <div className="flex-1">
-                  <h3 className="font-semibold text-amber-900 dark:text-amber-100 mb-1">{t('common.teamDetails.pendingRequest', 'Pending Request')}</h3>
-                  <p className="text-sm text-amber-700 dark:text-amber-300">
-                    {t('common.teamDetails.pendingRequestDesc', 'Your request to join this team is pending review. The team admin will notify you once they make a decision.')}
-                  </p>
-                </div>
+            <dl className="mt-8 grid grid-cols-2 gap-x-8 gap-y-6 border-t border-site-hairline pt-6 sm:flex sm:flex-wrap sm:gap-x-12">
+              <div>
+                <MonoLabel as="dt">{t('common.teamDetails.members', 'Members')}</MonoLabel>
+                <dd className="mt-1.5 text-xl font-semibold tabular-nums text-site-ink">
+                  {team.currentMembers}/{team.maxMembers}
+                </dd>
               </div>
-            </div>
-          )}
-        </div>
-      </div>
+              <div>
+                <MonoLabel as="dt">{t('common.teamDetails.status', 'Status')}</MonoLabel>
+                <dd className="mt-1.5 text-xl font-semibold capitalize text-site-ink">
+                  {team.status === 'active' ? t('common.teamDetails.active', 'Active') : team.status}
+                </dd>
+              </div>
+              <div>
+                <MonoLabel as="dt">{t('common.teamDetails.created', 'Created')}</MonoLabel>
+                <dd className="mt-1.5 text-xl font-semibold tabular-nums text-site-ink">{formatDay(team.createdAt)}</dd>
+              </div>
+              <div>
+                <MonoLabel as="dt">{t('common.site.team.lastActive', 'Last active')}</MonoLabel>
+                <dd className="mt-1.5 text-xl font-semibold tabular-nums text-site-ink">{formatDay(team.lastActivity)}</dd>
+              </div>
+            </dl>
+          </div>
+        </Panel>
+      </Section>
 
-      <Footer />
-    </div>
+      <Section flush className="mt-6 pb-16 md:mt-8 md:pb-24">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-8">
+          <aside className="min-w-0 lg:sticky lg:top-24 lg:order-last lg:self-start">
+            <SiteCard className="!p-6">
+              <MonoLabel as="h2">{t('common.teamDetails.members', 'Members')}</MonoLabel>
+              <p className="mt-3 flex items-baseline gap-2">
+                <span className="text-4xl font-semibold tracking-tight tabular-nums text-site-ink">{team.currentMembers}</span>
+                <span className="text-lg tabular-nums text-site-body">/ {team.maxMembers}</span>
+              </p>
+              <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-site-sunken" aria-hidden="true">
+                <div className="h-full rounded-full bg-site-ink" style={{ width: `${fillPercent}%` }} />
+              </div>
+              <p className="mt-3 text-sm text-site-body tabular-nums">
+                {isFull
+                  ? t('common.site.team.noSpots', 'No open spots')
+                  : openSpots === 1
+                  ? t('common.site.team.oneSpot', '1 open spot')
+                  : t('common.site.team.openSpots', '{{count}} open spots').replace('{{count}}', String(openSpots))}
+              </p>
+
+              {/* Request to join (public teams only) */}
+              {canRequest && (
+                <div className="mt-6 border-t border-site-hairline pt-6">
+                  <h3 className="site-h4">{t('common.site.team.joinTitle', 'Want to join?')}</h3>
+                  <p className="mt-2 text-sm leading-6 text-site-body text-pretty">
+                    {user
+                      ? t('common.site.team.joinBody', 'Send a request. The team admin reviews it and approves or declines.')
+                      : t('common.site.team.joinBodySignedOut', 'Sign in to send a request. The team admin reviews it and approves or declines.')}
+                  </p>
+                  <PillButton
+                    onClick={handleRequestToJoin}
+                    disabled={team.currentMembers >= team.maxMembers}
+                    loading={requesting}
+                    className="mt-5 w-full"
+                  >
+                    {!requesting && <UserPlus aria-hidden="true" />}
+                    {user ? t('common.site.team.request', 'Request to join') : t('common.site.team.signIn', 'Sign in to join')}
+                  </PillButton>
+                </div>
+              )}
+
+              {/* Pending application status */}
+              {isPending && (
+                <div className="mt-6 flex gap-3 rounded-field bg-site-warning/10 p-4" role="status">
+                  <Clock className="mt-0.5 size-4 shrink-0 text-site-warning" aria-hidden="true" />
+                  <div className="min-w-0">
+                    <h3 className="font-semibold text-site-ink">{t('common.site.team.pendingTitle', 'Request pending')}</h3>
+                    <p className="mt-1 text-sm leading-6 text-site-body text-pretty">
+                      {t('common.site.team.pendingBody', 'The team admin is reviewing your request. You will be notified of the decision.')}
+                    </p>
+                  </div>
+                </div>
+              )}
+            </SiteCard>
+          </aside>
+
+          <div className="min-w-0 space-y-6">
+            {(team.description || team.tags.length > 0) && (
+              <SiteCard as="section">
+                <h2 className="site-h4">{t('common.site.team.about', 'About this team')}</h2>
+                {team.description && (
+                  <p className="mt-4 max-w-[65ch] whitespace-pre-wrap text-base leading-7 text-site-body text-pretty [overflow-wrap:anywhere]">
+                    {team.description}
+                  </p>
+                )}
+                {team.tags.length > 0 && (
+                  <ul className="mt-5 flex flex-wrap gap-2">
+                    {team.tags.map((tag, index) => (
+                      <li key={index} className="max-w-full">
+                        <StatusTag className="max-w-full !whitespace-normal [overflow-wrap:anywhere]">{tag}</StatusTag>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </SiteCard>
+            )}
+
+            {/* Team members */}
+            <SiteCard as="section">
+              <div className="flex items-baseline justify-between gap-4">
+                <h2 className="site-h4">{t('common.site.team.membersTitle', 'Team members')}</h2>
+                <MonoLabel className="tabular-nums">{members.length}</MonoLabel>
+              </div>
+              {members.length > 0 ? (
+                <ul className="mt-5 divide-y divide-site-hairline border-t border-site-hairline">
+                  {members.map((member) => (
+                    <li key={member.userId}>
+                      <Link
+                        to={`/u/${member.username || member.userId}`}
+                        className="group flex min-h-16 items-center gap-4 py-3"
+                      >
+                        <Avatar className="size-11 shrink-0">
+                          <AvatarImage src={member.photo} alt="" className="object-cover" />
+                          <AvatarFallback className="bg-site-sunken text-sm font-semibold text-site-ink">
+                            {member.name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2)}
+                          </AvatarFallback>
+                        </Avatar>
+                        <span className="min-w-0 flex-1 truncate font-semibold text-site-ink underline-offset-4 group-hover:underline">
+                          {member.name}
+                        </span>
+                        {member.role && <StatusTag className="shrink-0">{member.role}</StatusTag>}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="mt-4 text-site-body">{t('common.site.team.noMembers', 'No members to show.')}</p>
+              )}
+            </SiteCard>
+
+            {/* Challenge */}
+            {team.challengeData && (
+              <SiteCard as="section">
+                <MonoLabel as="h2">{t('common.site.team.challenge', 'Challenge')}</MonoLabel>
+                <h3 className="site-h4 mt-3 [overflow-wrap:anywhere]">{team.challengeData.title}</h3>
+                {team.challengeData.organization && (
+                  <p className="mt-1.5 text-site-body [overflow-wrap:anywhere]">
+                    {t('common.projectShowcase.by', 'by')} {team.challengeData.organization}
+                  </p>
+                )}
+                {team.challengeData.description && (
+                  <p className="mt-4 line-clamp-3 max-w-[65ch] leading-7 text-site-body text-pretty [overflow-wrap:anywhere]">
+                    {team.challengeData.description}
+                  </p>
+                )}
+                <div className="mt-6 flex flex-wrap items-end justify-between gap-x-10 gap-y-5 border-t border-site-hairline pt-6">
+                  <dl className="flex flex-wrap gap-x-10 gap-y-5">
+                    {team.challengeData.total_prize > 0 && (
+                      <div>
+                        <MonoLabel as="dt">{t('common.site.team.prize', 'Prize pool')}</MonoLabel>
+                        <dd className="mt-1.5 text-lg font-semibold tabular-nums text-site-ink">
+                          {formatCurrency(team.challengeData.total_prize, team.challengeData.currency)}
+                        </dd>
+                      </div>
+                    )}
+                    {team.challengeData.deadline && (
+                      <div>
+                        <MonoLabel as="dt">{t('common.teamDetails.deadline', 'Deadline')}</MonoLabel>
+                        <dd className="mt-1.5 text-lg font-semibold tabular-nums text-site-ink">
+                          {new Date(team.challengeData.deadline).toLocaleDateString()}
+                        </dd>
+                      </div>
+                    )}
+                  </dl>
+                  <PillButton variant="outline" onClick={() => navigate(`/challenge/${team.challengeId}`)}>
+                    {t('common.site.team.viewChallenge', 'View challenge')}
+                    <ArrowRight aria-hidden="true" />
+                  </PillButton>
+                </div>
+              </SiteCard>
+            )}
+
+            {/* Team events */}
+            <SiteCard as="section">
+              <div className="flex items-baseline justify-between gap-4">
+                <h2 className="site-h4">{t('common.site.team.events', 'Team events')}</h2>
+                <MonoLabel className="tabular-nums">{teamEvents.length}</MonoLabel>
+              </div>
+              {loadingEvents ? (
+                <div className="mt-5 space-y-4" role="status" aria-label={t('common.site.states.loading', 'Loading')}>
+                  <Shimmer className="h-12 w-full" />
+                  <Shimmer className="h-12 w-full" />
+                </div>
+              ) : teamEvents.length > 0 ? (
+                <ul className="mt-5 divide-y divide-site-hairline border-t border-site-hairline">
+                  {teamEvents.map((event) => {
+                    const eventDate = new Date(event.date);
+                    const isPast = eventDate < new Date();
+
+                    return (
+                      <li key={event.id}>
+                        <Link
+                          to={`/e/${event.id}`}
+                          className="group grid gap-x-8 gap-y-1.5 py-4 sm:grid-cols-[8.5rem_minmax(0,1fr)_auto] sm:items-center"
+                        >
+                          <MonoLabel className="tabular-nums">
+                            {eventDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                          </MonoLabel>
+                          <span className="min-w-0">
+                            <span className="line-clamp-2 font-semibold text-site-ink underline-offset-4 [overflow-wrap:anywhere] group-hover:underline">
+                              {event.title}
+                            </span>
+                            <span className="mt-0.5 block truncate text-sm text-site-body tabular-nums">
+                              {[event.time, event.location].filter(Boolean).join(' · ')}
+                            </span>
+                          </span>
+                          <span className="mt-1 flex flex-wrap gap-2 sm:mt-0 sm:justify-end">
+                            {event.type && <StatusTag>{event.type}</StatusTag>}
+                            {isPast && <StatusTag>{t('common.site.team.pastEvent', 'Past')}</StatusTag>}
+                          </span>
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              ) : (
+                <p className="mt-4 text-site-body">{t('common.site.team.noEvents', 'No events from this team yet.')}</p>
+              )}
+            </SiteCard>
+          </div>
+        </div>
+      </Section>
+    </SitePage>
   );
 };
 
 export default TeamDetails;
-
