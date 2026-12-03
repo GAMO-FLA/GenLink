@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Heading, Lede, PillTabs, Section, SitePage } from '@/components/site';
+import { Heading, Lede, PillTabs, SceneCluster, Section, SitePage } from '@/components/site';
 import { PeopleTab } from '@/components/community/PeopleTab';
 import { TeamsTab } from '@/components/community/TeamsTab';
 import { EventsTab } from '@/components/community/EventsTab';
@@ -48,11 +48,14 @@ const Community = () => {
   return (
     <SitePage>
       <Section className="pb-16 pt-12 md:pb-24 md:pt-20">
-        <header className="max-w-3xl">
-          <Heading level={1}>{t('common.site.community.title', 'Community')}</Heading>
-          <Lede className="mt-5">
-            {t('common.site.community.lede', 'Find people to build with, teams with an open seat and events worth showing up for.')}
-          </Lede>
+        <header className="grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,320px)] lg:gap-16">
+          <div className="max-w-3xl">
+            <Heading level={1}>{t('common.site.community.title', 'Community')}</Heading>
+            <Lede className="mt-5">
+              {t('common.site.community.lede', 'Find people to build with, teams with an open seat and events worth showing up for.')}
+            </Lede>
+          </div>
+          <SceneCluster scenes={['education', 'mobileMoney', 'farming']} className="order-first mx-auto max-w-[280px] lg:order-none lg:max-w-none" />
         </header>
 
         <PillTabs

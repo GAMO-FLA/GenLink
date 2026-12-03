@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { Heading, MonoLabel, PillButton, PillTabs, Section } from '@/components/site';
 import { useI18n } from '@/contexts/I18nContext';
-import { BuilderScene, PodiumScene, TeamScene } from './SectorArt';
+import { BuilderScene, PodiumScene, TeamScene } from '@/components/site/SectorArt';
 
 interface Story {
   value: string;

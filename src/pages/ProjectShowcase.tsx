@@ -26,6 +26,7 @@ import {
   SitePage,
   StatusTag,
   safeExternalUrl,
+  CoverScene,
   coverFor,
 } from '@/components/site';
 
@@ -345,7 +346,8 @@ const ProjectShowcase = () => {
       <Section className="pb-16 pt-4 md:pb-24 md:pt-6">
         <BackLink to="/projects">{t('common.site.project.back', 'All projects')}</BackLink>
         <Panel gradient="plain">
-          <div className={cn('site-grain flex h-24 items-end overflow-hidden px-6 md:h-32 md:px-10', cover.className)} aria-hidden="true">
+          <div className={cn('site-grain relative flex h-24 items-end overflow-hidden px-6 md:h-32 md:px-10', cover.className)} aria-hidden="true">
+            <CoverScene seed={String(project.id)} hints={[...(Array.isArray(project.categories) ? project.categories : []), title]} />
             <span className={cn('select-none text-[104px] font-semibold leading-[0.72] tracking-[-0.06em] opacity-25 md:text-[144px]', cover.ink)}>
               {Array.from(title)[0]?.toUpperCase()}
             </span>

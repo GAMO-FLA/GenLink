@@ -4,7 +4,7 @@ import { Check, Globe, Link2, Lock } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useI18n } from '@/contexts/I18nContext';
 import {
-  SitePage, Section, Heading, Lede, MonoLabel, PillButton, SiteCard, Panel, StatusTag,
+  SitePage, SceneTile, Section, Heading, Lede, MonoLabel, PillButton, SiteCard, Panel, StatusTag,
   HairlineList, SiteFAQ, type PanelGradient,
 } from '@/components/site';
 
@@ -123,7 +123,13 @@ const Organizers = () => {
               </div>
             </div>
 
-            <MockCard className="order-first rounded-card p-6 sm:p-7 lg:order-none">
+            <div className="relative order-first lg:order-none">
+              {/* Four scene cards in front of the brief, each overlapping only a rounded corner so no text is covered. */}
+              <SceneTile scene="health" className="absolute -top-12 left-3 z-20 size-16 -rotate-6 sm:-top-[4.5rem] sm:left-6 sm:size-24 lg:-left-[100px] lg:-top-[100px] lg:size-32" />
+              <SceneTile scene="energy" className="absolute -top-12 right-3 z-20 size-16 rotate-6 sm:-top-[4.5rem] sm:right-6 sm:size-24 lg:-right-[100px] lg:-top-[100px] lg:size-32" />
+              <SceneTile scene="logistics" className="absolute -bottom-12 left-6 z-20 hidden size-16 rotate-6 sm:-bottom-[4.5rem] sm:block sm:size-24 lg:-bottom-[100px] lg:-left-[100px] lg:size-32" />
+              <SceneTile scene="farming" className="absolute -bottom-12 right-6 z-20 hidden size-16 -rotate-6 sm:-bottom-[4.5rem] sm:block sm:size-24 lg:-bottom-[100px] lg:-right-[100px] lg:size-32" />
+              <MockCard className="relative rounded-card p-6 sm:p-7">
               <div className="flex items-center justify-between gap-3">
                 <MonoLabel>{t('common.site.organizers.mock.briefLabel', 'Challenge brief')}</MonoLabel>
                 <StatusTag tone="success">{t('common.site.organizers.mock.statusOpen', 'Open')}</StatusTag>
@@ -145,6 +151,7 @@ const Organizers = () => {
                 <StatusTag>{example}</StatusTag>
               </div>
             </MockCard>
+            </div>
           </div>
         </Panel>
       </div>

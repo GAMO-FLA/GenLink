@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
-import { Heading, MonoLabel, Panel, PillButton, Section, SitePage } from '@/components/site';
+import { CornerScenes, Heading, MonoLabel, Panel, PillButton, Section, SitePage } from '@/components/site';
 import { useAuth } from '@/contexts/AuthContext';
 import { useI18n } from '@/contexts/I18nContext';
 import { SHOW_LIVE_DATA } from '@/config/features';
@@ -26,16 +26,17 @@ function ComingSoon() {
     <SitePage className="flex items-center">
       <Section flush className="w-full py-24">
         <Panel gradient="blossom" className="px-6 py-20 text-center md:py-28">
-          <MonoLabel as="p" className="text-[#131619]/70">
+          <CornerScenes scenes={['water', 'logistics', 'education', 'farming']} />
+          <MonoLabel as="p" className="relative text-[#131619]/70">
             {t('common.site.comingSoon.eyebrow', 'Not open yet')}
           </MonoLabel>
-          <Heading level={1} className="mt-5 text-[#131619]">
+          <Heading level={1} className="relative mt-5 text-[#131619]">
             {t('common.comingSoon.title', 'Coming soon')}
           </Heading>
-          <p className="site-lede mx-auto mt-5 max-w-md text-[#131619]/75">
+          <p className="site-lede relative mx-auto mt-5 max-w-md text-[#131619]/75">
             {t('common.comingSoon.subtitle', 'This part of GenLink is not open yet. Check back soon.')}
           </p>
-          <PillButton asChild variant="white" className="mt-8">
+          <PillButton asChild variant="white" className="relative mt-8">
             <Link to="/">
               {t('common.comingSoon.home', 'Back to home')}
               <ArrowRight aria-hidden="true" />

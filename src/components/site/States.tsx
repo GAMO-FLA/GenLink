@@ -3,9 +3,13 @@ import { RotateCw, TriangleAlert } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useI18n } from '@/contexts/I18nContext';
 import { PillButton } from './PillButton';
+import { SceneTile, sceneFor, type SceneKey } from './SceneArt';
 
 interface EmptyStateProps {
+  /** Kept for callers that pass one; the brand scene is shown instead. */
   icon?: React.ReactNode;
+  /** Which brand scene to show. Defaults to one picked from the title, so a given message always gets the same picture. */
+  scene?: SceneKey;
   title: React.ReactNode;
   description?: React.ReactNode;
   /** One action, e.g. a PillButton that clears filters. */
@@ -14,14 +18,10 @@ interface EmptyStateProps {
 }
 
 /** One sentence and one action, inside a dashed card that keeps the page's shape. */
-export function EmptyState({ icon, title, description, action, className }: EmptyStateProps) {
+export function EmptyState({ scene, title, description, action, className }: EmptyStateProps) {
   return (
-    <div className={cn('flex flex-col items-center rounded-card border border-dashed border-site-hairline px-6 py-16 text-center', className)}>
-      {icon && (
-        <div className="mb-5 flex size-12 items-center justify-center rounded-full bg-site-sunken text-site-body [&_svg]:size-5" aria-hidden="true">
-          {icon}
-        </div>
-      )}
+    <div className={cn('flex flex-col items-center rounded-card border border-dashed border-site-hairline px-6 py-12 text-center', className)}>
+      <SceneTile scene={scene ?? sceneFor(typeof title === 'string' ? title : 'empty')} className="mb-6 size-28 -rotate-3" />
       <p className="site-h4">{title}</p>
       {description && <p className="mt-2 max-w-md text-site-body text-pretty">{description}</p>}
       {action && <div className="mt-6">{action}</div>}

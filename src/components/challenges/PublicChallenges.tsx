@@ -24,6 +24,7 @@ import {
   SiteSelect,
   SkeletonGrid,
   StatusTag,
+  CoverScene,
   coverFor,
 } from '@/components/site';
 
@@ -54,7 +55,8 @@ function ChallengeCard({ challenge }) {
             onError={() => setImageFailed(true)}
           />
         ) : (
-          <div className={cn('site-grain flex size-full items-end overflow-hidden p-5', cover.className)} aria-hidden="true">
+          <div className={cn('site-grain relative flex size-full items-end overflow-hidden p-5', cover.className)} aria-hidden="true">
+            <CoverScene seed={String(challenge.id)} hints={[...(challenge.categories ?? []), String(challenge.title ?? "")]} />
             <span className={cn('select-none text-[104px] font-semibold leading-[0.72] tracking-[-0.06em] opacity-25', cover.ink)}>
               {Array.from(String(challenge.title).trim())[0]?.toUpperCase()}
             </span>

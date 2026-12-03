@@ -14,3 +14,4 @@ export * from './controls';
 export * from './SitePage';
 export * from './AuthLayout';
 export * from './links';
+export * from './SceneArt';

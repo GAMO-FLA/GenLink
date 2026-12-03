@@ -4,6 +4,7 @@ import { cn } from '@/lib/utils';
 import { useI18n } from '@/contexts/I18nContext';
 import { MonoLabel, StatusTag, useSiteScope } from './primitives';
 import { SiteLanguageMenu, SiteLogo, SiteThemeToggle } from './controls';
+import { BuilderScene } from './SectorArt';
 
 interface AuthLayoutProps {
   /** Large heading. End it with a full stop, e.g. "Welcome back." */
@@ -26,6 +27,9 @@ export function AuthShowcase() {
   return (
     <div className="w-full max-w-[432px] overflow-hidden rounded-card bg-site-card shadow-site-lg">
       <div className="site-gradient-ocean site-grain p-4 pb-0">
+        <div className="relative -mx-4 -mt-4 mb-4 h-[170px]">
+          <BuilderScene />
+        </div>
         <div className="rounded-t-[18px] bg-site-card p-5">
           <div className="flex items-center justify-between gap-3">
             <StatusTag tone="success">{t('common.site.auth.showcaseOpen', 'Open')}</StatusTag>

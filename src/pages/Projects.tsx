@@ -28,6 +28,7 @@ import {
   SitePage,
   SkeletonGrid,
   StatusTag,
+  CoverScene,
   coverFor,
 } from '@/components/site';
 
@@ -57,7 +58,8 @@ function ProjectCard({ project }: { project: Project }) {
   return (
     <SiteCard as="article" padded={false} interactive className="group relative flex h-full flex-col overflow-hidden">
       <div className="relative aspect-[16/9] shrink-0 overflow-hidden bg-site-sunken">
-        <div className={cn('site-grain flex size-full items-end overflow-hidden p-5', cover.className)} aria-hidden="true">
+        <div className={cn('site-grain relative flex size-full items-end overflow-hidden p-5', cover.className)} aria-hidden="true">
+          <CoverScene seed={String(project.id)} hints={[...(project.categories ?? []), title]} />
           <span className={cn('select-none text-[104px] font-semibold leading-[0.72] tracking-[-0.06em] opacity-25', cover.ink)}>
             {Array.from(title)[0]?.toUpperCase()}
           </span>

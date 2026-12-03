@@ -143,3 +143,11 @@ Art direction, so new scenes match the set:
 - Deep, varied skin tones (`SKIN`), natural hair, headwraps, hats and work clothes that fit the job; bright collage palette for clothing and props.
 - Fixed art colours that do not follow the theme; the tile's gradient shows behind the scene. Decorative: `aria-hidden`.
 - Show the work itself (hoe in the field, laptop, stethoscope and clipboard, solar panel, jerrycan at the tap, phone with a paid tick), not a generic person.
+
+### Where the illustrations go
+The scenes are the brand's picture language, so use them wherever a page needs a picture. Do not draw new abstract lines, nodes or blobs. The kit (`src/components/site/SceneArt.tsx`, scenes in `SectorArt.tsx`):
+- `SceneTile`: one scene in a rounded gradient tile, any size, tilted with a class.
+- `CoverScene`: scene card on the right of a 16:9 stand-in cover for an item without an image. It picks the scene from the item's categories and title (`sceneFor`), else from its id, so an item always gets the same picture.
+- `SceneCluster`: two or three overlapping tiles beside a page header (picture first on phones).
+- `CornerScenes`: four tiles bleeding in from the lower corners of a centred call-to-action panel (hidden on phones).
+- `EmptyState` shows a scene by default; `AuthShowcase` shows the builder scene; the audience panel on the home page uses the wide scenes (`BuilderScene`, `PodiumScene`, `TeamScene`).
