@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils';
 import { useI18n } from '@/contexts/I18nContext';
 import { MonoLabel, useSiteScope } from './primitives';
 import { SiteLanguageMenu, SiteLogo, SiteThemeToggle } from './controls';
-import { SceneCluster, SceneDeck, SceneTile, type SceneKey } from './SceneArt';
+import { SceneDeck, type SceneKey } from './SceneArt';
 import { StepTransition } from './Steps';
 import { BuilderScene, PodiumScene, TeamScene } from './SectorArt';
 
@@ -118,11 +118,6 @@ export function AuthWideArt({ scene, gradient }: { scene: keyof typeof WIDE_SCEN
   );
 }
 
-/** Panel art: a cluster of three scene tiles, sized for the auth panel. */
-export function AuthSceneArt({ scenes }: { scenes: [SceneKey, SceneKey, SceneKey] }) {
-  return <SceneCluster scenes={scenes} className="w-full max-w-[460px]" />;
-}
-
 /**
  * Panel art: a deck of scene cards. Change `active` (e.g. to the step index) and the front card swings back while the
  * next one comes forward; leave it at 0 for a still deck.
@@ -136,17 +131,51 @@ export function AuthMobileDeck({ scenes, active = 0 }: { scenes: SceneKey[]; act
   return <SceneDeck scenes={scenes} active={active} className="mx-auto w-[136px] sm:w-[168px]" />;
 }
 
-/**
- * Small fan of three scene tiles shown above the heading on phones and tablets, where the panel is hidden.
- * Same scenes as the panel's AuthSceneArt; the last one is in front in both.
- */
-export function AuthMobileArt({ scenes }: { scenes: [SceneKey, SceneKey, SceneKey] }) {
+/** The panel's wide scene, small, for above the heading on phones and tablets where the panel is hidden. */
+export function AuthMobileWideArt({ scene, gradient }: { scene: keyof typeof WIDE_SCENES; gradient: AuthPanelGradient }) {
   return (
-    <div className="relative mx-auto h-[92px] w-[208px]" aria-hidden="true">
-      <SceneTile scene={scenes[0]} tilt={-6} hover={false} className="absolute left-0 top-3 w-[72px] -rotate-6" />
-      <SceneTile scene={scenes[1]} tilt={6} hover={false} order={1} className="absolute right-0 top-3 w-[72px] rotate-6" />
-      <SceneTile scene={scenes[2]} hover={false} order={2} className="absolute left-1/2 top-0 z-10 w-[84px] -translate-x-1/2" />
-    </div>
+    <WideScene
+      scene={scene}
+      gradient={gradient}
+      className="mx-auto aspect-[2/1] w-[184px] -rotate-2 rounded-[18px] shadow-[0_14px_30px_-14px_rgba(26,20,96,0.5)] sm:w-[220px]"
+    />
+  );
+}
+
+export type AuthStatusTone = 'neutral' | 'success' | 'danger';
+
+export interface AuthStatus {
+  /** A lucide icon element, e.g. <Mail />. */
+  icon: React.ReactNode;
+  tone?: AuthStatusTone;
+}
+
+const STATUS_TONE: Record<AuthStatusTone, string> = {
+  neutral: 'bg-site-sunken text-site-ink',
+  success: 'bg-site-success/10 text-site-success',
+  danger: 'bg-site-danger/10 text-site-danger',
+};
+const BADGE_TONE: Record<AuthStatusTone, string> = {
+  neutral: 'text-site-ink',
+  success: 'text-site-success',
+  danger: 'text-site-danger',
+};
+
+/** Round status icon: large above the heading, or a small badge pinned to the phone art. Decorative. */
+function AuthStatusIcon({ icon, tone = 'neutral', badge = false, className }: AuthStatus & { badge?: boolean; className?: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(
+        'flex items-center justify-center rounded-full',
+        badge
+          ? cn('size-10 bg-site-card shadow-site-lg ring-4 ring-site-canvas [&_svg]:size-[18px]', BADGE_TONE[tone])
+          : cn('size-14 [&_svg]:size-6', STATUS_TONE[tone]),
+        className,
+      )}
+    >
+      {icon}
+    </span>
   );
 }
 
@@ -156,6 +185,11 @@ interface AuthLayoutProps {
   subtitle?: React.ReactNode;
   /** Mono label above the title, e.g. "Step 2 of 7". */
   eyebrow?: React.ReactNode;
+  /**
+   * Status of a one-screen page (link sent, link expired…): a round icon above the heading. On phones, when there is
+   * mobile art, it is pinned to the art as a badge instead, so the picture and the icon do not stack up.
+   */
+  status?: AuthStatus;
   /** Shown above the heading and kept still while the heading changes, e.g. a StepProgress. */
   progress?: React.ReactNode;
   /** For stepped forms: when this changes, the heading slides over like the step below it. */
@@ -195,6 +229,7 @@ export function AuthLayout({
   title,
   subtitle,
   eyebrow,
+  status,
   progress,
   stepKey,
   stepDirection = 1,
@@ -211,7 +246,7 @@ export function AuthLayout({
   const heading = (
     <>
       <h1 className="site-h1 !text-[1.875rem] !leading-[1.1] sm:!text-[2.375rem] lg:!text-[clamp(2.25rem,1.6rem+2.4vw,2.875rem)] lg:!leading-none">{title}</h1>
-      {subtitle && <p className="mx-auto mt-2.5 max-w-[36ch] text-[15px] leading-6 text-site-body text-pretty sm:mt-4 sm:text-base">{subtitle}</p>}
+      {subtitle && <p className="mx-auto mt-2.5 max-w-[36ch] text-[15px] leading-6 text-site-body text-balance sm:mt-4 sm:text-base">{subtitle}</p>}
     </>
   );
   return (
@@ -244,7 +279,13 @@ export function AuthLayout({
           )}
         >
           <div className="text-center">
-            {mobileArt && <div className="mb-4 sm:mb-6 lg:hidden">{mobileArt}</div>}
+            {mobileArt && (
+              <div className="relative mx-auto mb-4 w-fit sm:mb-6 lg:hidden">
+                {mobileArt}
+                {status && <AuthStatusIcon {...status} badge className="absolute -bottom-2 right-0" />}
+              </div>
+            )}
+            {status && <AuthStatusIcon {...status} className={cn('mx-auto mb-5', mobileArt && 'hidden lg:flex')} />}
             {progress && <div className="mx-auto mb-5 max-w-[320px] sm:mb-7">{progress}</div>}
             {eyebrow && <MonoLabel as="p" className="mb-3 sm:mb-4">{eyebrow}</MonoLabel>}
             {stepKey === undefined ? (

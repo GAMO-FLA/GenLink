@@ -162,6 +162,9 @@ export function StepNav({ onBack, nextLabel, nextArrow = true, loading = false, 
         'flex items-center gap-3',
         sticky &&
           'sticky bottom-0 z-10 -mx-4 bg-site-canvas px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 sm:static sm:mx-0 sm:bg-transparent sm:p-0',
+        // A soft fade above the pinned buttons, so fields scrolling under them do not end in a hard edge.
+        sticky &&
+          "before:pointer-events-none before:absolute before:inset-x-0 before:-top-5 before:h-5 before:bg-gradient-to-t before:from-site-canvas before:to-site-canvas/0 before:content-[''] sm:before:hidden",
         className,
       )}
     >

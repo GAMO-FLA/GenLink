@@ -5,7 +5,18 @@ import { toast } from 'sonner';
 import { AlertCircle, Check, KeyRound, Link2Off, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useI18n } from '@/contexts/I18nContext';
-import { AuthLayout, AuthSceneArt, Field, PasswordInput, PillButton, fieldDescribedBy, type AuthPanelProps } from '@/components/site';
+import {
+  AuthDeckArt,
+  AuthLayout,
+  AuthMobileDeck,
+  Field,
+  PasswordInput,
+  PillButton,
+  fieldDescribedBy,
+  tapAreaClass,
+  type AuthPanelProps,
+  type SceneKey,
+} from '@/components/site';
 import {
   checkActionCodeInfo,
   verifyEmail,
@@ -15,26 +26,12 @@ import {
 
 type ActionMode = 'resetPassword' | 'verifyEmail' | 'recoverEmail' | null;
 type ViewState = 'loading' | 'error' | 'success' | 'resetPassword';
-type Tone = 'neutral' | 'success' | 'danger';
 type FormError = { field: 'newPassword' | 'confirmPassword'; message: string } | null;
 
 const UNKNOWN_ACTION = 'Unknown action type.';
 
-const toneClass: Record<Tone, string> = {
-  neutral: 'bg-site-sunken text-site-ink',
-  success: 'bg-site-success/10 text-site-success',
-  danger: 'bg-site-danger/10 text-site-danger',
-};
-
-/** 56px status circle. Passed as the layout's eyebrow so it sits above the heading, outside the h1. */
-const StatusIcon = ({ tone = 'neutral', children }: { tone?: Tone; children: ReactNode }) => (
-  <span
-    aria-hidden="true"
-    className={cn('mx-auto mb-2 flex size-14 items-center justify-center rounded-full [&_svg]:size-6', toneClass[tone])}
-  >
-    {children}
-  </span>
-);
+// A still deck like sign-in's. A link that worked brings the next card forward.
+const SCENES: SceneKey[] = ['energy', 'health', 'water'];
 
 const Address = ({ children }: { children: ReactNode }) => (
   <span className="break-all font-medium text-site-ink">{children}</span>
@@ -42,12 +39,6 @@ const Address = ({ children }: { children: ReactNode }) => (
 
 const VerifyAction = () => {
   const { t } = useI18n();
-  const panel: AuthPanelProps = {
-    gradient: 'ocean',
-    art: <AuthSceneArt scenes={['health', 'water', 'energy']} />,
-    eyebrow: t('common.site.auth.actionEyebrow', 'Your account'),
-    headline: t('common.site.auth.actionHeadline', 'Keeping your account safe, and yours.'),
-  };
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
 
@@ -62,6 +53,15 @@ const VerifyAction = () => {
   const [formError, setFormError] = useState<FormError>(null);
   const newPasswordRef = useRef<HTMLInputElement>(null);
   const confirmPasswordRef = useRef<HTMLInputElement>(null);
+
+  const active = viewState === 'success' ? 1 : 0;
+  const panel: AuthPanelProps = {
+    gradient: 'ocean',
+    art: <AuthDeckArt scenes={SCENES} active={active} />,
+    eyebrow: t('common.site.auth.actionEyebrow', 'Your account'),
+    headline: t('common.site.auth.actionHeadline', 'Keeping your account safe, and yours.'),
+  };
+  const mobileArt = <AuthMobileDeck scenes={SCENES} active={active} />;
 
   const oobCode = searchParams.get('oobCode');
   const actionMode = searchParams.get('mode') as ActionMode;
@@ -166,11 +166,8 @@ const VerifyAction = () => {
     return (
       <AuthLayout
         panel={panel}
-        eyebrow={
-          <StatusIcon>
-            <Loader2 className="animate-spin motion-reduce:animate-none" />
-          </StatusIcon>
-        }
+        mobileArt={mobileArt}
+        status={{ icon: <Loader2 className="animate-spin motion-reduce:animate-none" /> }}
         title={t('common.site.action.loadingTitle', 'Checking your link.')}
       >
         <p role="status" className="text-center text-site-body">
@@ -211,11 +208,8 @@ const VerifyAction = () => {
     return (
       <AuthLayout
         panel={panel}
-        eyebrow={
-          <StatusIcon tone="danger">
-            <Link2Off />
-          </StatusIcon>
-        }
+        mobileArt={mobileArt}
+        status={{ icon: <Link2Off />, tone: 'danger' }}
         title={title}
         subtitle={
           <span role="alert">
@@ -271,11 +265,8 @@ const VerifyAction = () => {
     return (
       <AuthLayout
         panel={panel}
-        eyebrow={
-          <StatusIcon tone="success">
-            <Check />
-          </StatusIcon>
-        }
+        mobileArt={mobileArt}
+        status={{ icon: <Check />, tone: 'success' }}
         title={title}
         subtitle={<span role="status">{subtitle}</span>}
       >
@@ -296,11 +287,8 @@ const VerifyAction = () => {
   return (
     <AuthLayout
       panel={panel}
-      eyebrow={
-        <StatusIcon>
-          <KeyRound />
-        </StatusIcon>
-      }
+      mobileArt={mobileArt}
+      status={{ icon: <KeyRound /> }}
       title={t('common.site.action.resetTitle', 'Choose a new password.')}
       subtitle={
         email ? (
@@ -312,7 +300,7 @@ const VerifyAction = () => {
         )
       }
       footer={
-        <Link to="/signin" className="site-link">
+        <Link to="/signin" className={cn('site-link', tapAreaClass)}>
           {t('common.site.action.backToSignIn', 'Back to log in')}
         </Link>
       }

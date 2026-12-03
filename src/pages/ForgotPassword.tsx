@@ -4,9 +4,21 @@ import { toast } from 'sonner';
 import { MailCheck } from 'lucide-react';
 import { sendPasswordReset } from '@/services/authActions';
 import { useI18n } from '@/contexts/I18nContext';
-import { AuthLayout, AuthMobileArt, AuthSceneArt, Field, PillButton, SiteInput, type AuthPanelProps, type SceneKey } from '@/components/site';
+import { cn } from '@/lib/utils';
+import {
+  AuthDeckArt,
+  AuthLayout,
+  AuthMobileDeck,
+  Field,
+  PillButton,
+  SiteInput,
+  tapAreaClass,
+  type AuthPanelProps,
+  type SceneKey,
+} from '@/components/site';
 
-const SCENES: [SceneKey, SceneKey, SceneKey] = ['water', 'mobileMoney', 'logistics'];
+// A still deck like sign-in's, with the water scene in front. Sending the link brings the next card forward.
+const SCENES: SceneKey[] = ['water', 'mobileMoney', 'logistics'];
 
 // Focus the field on load only where it will not pop a keyboard over the page.
 const autoFocusEmail = typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px) and (pointer: fine)').matches;
@@ -32,24 +44,26 @@ const ForgotPassword = () => {
     }
   };
 
+  const active = isEmailSent ? 1 : 0;
   const panel: AuthPanelProps = {
     gradient: 'ocean',
-    art: <AuthSceneArt scenes={SCENES} />,
+    art: <AuthDeckArt scenes={SCENES} active={active} />,
     eyebrow: t('common.site.auth.forgotEyebrow', 'Account help'),
     headline: t('common.site.auth.forgotHeadline', 'It happens. A new password is one email away.'),
   };
+  const mobileArt = <AuthMobileDeck scenes={SCENES} active={active} />;
 
   if (isEmailSent) {
     return (
       <AuthLayout
         panel={panel}
-        mobileArt={<AuthMobileArt scenes={SCENES} />}
+        mobileArt={mobileArt}
         title={t('common.site.forgot.sentTitle', 'Check your email.')}
         subtitle={t('common.site.forgot.sentSubtitle', 'If an account uses this address, a reset link is on its way.')}
         footer={
           <p>
             {t('common.site.forgot.wrongAddress', 'Wrong address?')}{' '}
-            <button type="button" onClick={() => setIsEmailSent(false)} className="site-link inline-flex min-h-10 items-center">
+            <button type="button" onClick={() => setIsEmailSent(false)} className={cn('site-link', tapAreaClass)}>
               {t('common.site.forgot.tryAnother', 'Try another')}
             </button>
           </p>
@@ -74,13 +88,13 @@ const ForgotPassword = () => {
   return (
     <AuthLayout
       panel={panel}
-      mobileArt={<AuthMobileArt scenes={SCENES} />}
+      mobileArt={mobileArt}
       title={t('common.site.forgot.title', 'Reset your password.')}
       subtitle={t('common.site.forgot.subtitle', 'Enter your account email and we will send you a reset link.')}
       footer={
         <p>
           {t('common.site.forgot.remember', 'Remembered it?')}{' '}
-          <Link to="/signin" className="site-link">
+          <Link to="/signin" className={cn('site-link', tapAreaClass)}>
             {t('common.site.signIn.submit', 'Log in')}
           </Link>
         </p>
@@ -96,6 +110,7 @@ const ForgotPassword = () => {
             autoComplete="email"
             autoCapitalize="none"
             spellCheck={false}
+            enterKeyHint="send"
             autoFocus={autoFocusEmail}
             required
             value={email}

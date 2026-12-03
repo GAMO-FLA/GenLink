@@ -1,5 +1,4 @@
 import { useState, useEffect } from 'react';
-import type { ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Loader2, Mail } from 'lucide-react';
 import { toast } from 'sonner';
@@ -8,17 +7,7 @@ import { sendEmailVerification } from '@/services/authActions';
 import { signOut } from '@/services/auth';
 import { useAuth } from '@/contexts/AuthContext';
 import { useI18n } from '@/contexts/I18nContext';
-import { AuthLayout, AuthWideArt, PillButton, type AuthPanelProps } from '@/components/site';
-
-/** 56px status circle. Passed as the layout's eyebrow so it sits above the heading, outside the h1. */
-const StatusIcon = ({ children }: { children: ReactNode }) => (
-  <span
-    aria-hidden="true"
-    className="mx-auto mb-2 flex size-14 items-center justify-center rounded-full bg-site-sunken text-site-ink [&_svg]:size-6"
-  >
-    {children}
-  </span>
-);
+import { AuthLayout, AuthMobileWideArt, AuthWideArt, PillButton, inlineTapClass, type AuthPanelProps } from '@/components/site';
 
 const EmailVerification = () => {
   const { t } = useI18n();
@@ -28,6 +17,7 @@ const EmailVerification = () => {
     eyebrow: t('common.site.auth.verifyEyebrow', 'Almost there'),
     headline: t('common.site.auth.verifyHeadline', 'One click in your inbox and your account is ready.'),
   };
+  const mobileArt = <AuthMobileWideArt scene="team" gradient="ocean" />;
   const { user: authUser, loading } = useAuth();
   const [isSending, setIsSending] = useState(false);
   const [isChecking, setIsChecking] = useState(false);
@@ -140,11 +130,8 @@ const EmailVerification = () => {
     return (
       <AuthLayout
         panel={panel}
-        eyebrow={
-          <StatusIcon>
-            <Loader2 className="animate-spin motion-reduce:animate-none" />
-          </StatusIcon>
-        }
+        mobileArt={mobileArt}
+        status={{ icon: <Loader2 className="animate-spin motion-reduce:animate-none" /> }}
         title={t('common.site.verify.loadingTitle', 'One moment.')}
       >
         <p role="status" className="text-center text-site-body">
@@ -161,11 +148,8 @@ const EmailVerification = () => {
   return (
     <AuthLayout
       panel={panel}
-      eyebrow={
-        <StatusIcon>
-          <Mail />
-        </StatusIcon>
-      }
+      mobileArt={mobileArt}
+      status={{ icon: <Mail /> }}
       title={t('common.site.verify.inboxTitle', 'Check your inbox.')}
       subtitle={
         <>
@@ -182,7 +166,7 @@ const EmailVerification = () => {
       footer={
         <p>
           {t('common.site.verify.wrongAddress', 'Wrong address?')}{' '}
-          <button type="button" onClick={handleSignOut} className="site-link -my-2 py-2">
+          <button type="button" onClick={handleSignOut} className={`site-link ${inlineTapClass}`}>
             {t('common.site.verify.signOut', 'Sign out')}
           </button>
         </p>
@@ -203,8 +187,8 @@ const EmailVerification = () => {
           aria-busy={isSending || undefined}
           className={
             resendDisabled
-              ? '-my-2 cursor-not-allowed py-2 font-medium tabular-nums text-site-body'
-              : 'site-link -my-2 py-2 font-medium'
+              ? `${inlineTapClass} cursor-not-allowed font-medium tabular-nums text-site-body`
+              : `site-link ${inlineTapClass} font-medium`
           }
         >
           {isSending ? (

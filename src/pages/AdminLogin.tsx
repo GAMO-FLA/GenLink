@@ -2,9 +2,13 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AdminSignIn } from '@/services/auth';
 import { toast } from 'sonner';
-import { AlertCircle, ShieldCheck } from 'lucide-react';
+import { AlertCircle } from 'lucide-react';
 import { useI18n } from '@/contexts/I18nContext';
-import { AuthLayout, Field, MonoLabel, PasswordInput, PillButton, SiteInput } from '@/components/site';
+import { cn } from '@/lib/utils';
+import { AuthDeckArt, AuthLayout, AuthMobileDeck, Field, PasswordInput, PillButton, SiteInput, tapAreaClass, type SceneKey } from '@/components/site';
+
+// A still deck like sign-in's, with its own scene in front.
+const SCENES: SceneKey[] = ['logistics', 'mobileMoney', 'farming'];
 
 // Focus the first field on load only where it will not pop a keyboard over the page.
 const autoFocusEmail = typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px) and (pointer: fine)').matches;
@@ -46,22 +50,20 @@ const AdminLogin = () => {
     <AuthLayout
       title={t('common.site.adminLogin.title', 'Admin log in.')}
       subtitle={t('common.site.adminLogin.subtitle', 'For platform administrators only.')}
+      mobileArt={<AuthMobileDeck scenes={SCENES} />}
+      panel={{
+        gradient: 'dusk',
+        art: <AuthDeckArt scenes={SCENES} />,
+        eyebrow: t('common.site.adminLogin.showcaseEyebrow', 'Restricted area'),
+        headline: t('common.site.adminLogin.showcaseHeadline', 'Only admin accounts get past this page.'),
+      }}
       footer={
         <p>
           {t('common.site.adminLogin.notAdmin', 'Not an administrator?')}{' '}
-          <Link to="/signin" className="site-link">
+          <Link to="/signin" className={cn('site-link', tapAreaClass)}>
             {t('common.site.adminLogin.back', 'Back to log in')}
           </Link>
         </p>
-      }
-      showcase={
-        <div className="w-full max-w-[432px] rounded-card bg-site-card p-8 shadow-site-lg">
-          <span className="flex size-12 items-center justify-center rounded-full bg-site-sunken text-site-ink">
-            <ShieldCheck className="size-5" aria-hidden="true" />
-          </span>
-          <MonoLabel as="p" className="mt-8">{t('common.site.adminLogin.showcaseEyebrow', 'Restricted area')}</MonoLabel>
-          <p className="site-h4 mt-3">{t('common.site.adminLogin.showcaseHeadline', 'Only admin accounts get past this page.')}</p>
-        </div>
       }
     >
       <form onSubmit={handleSubmit}>

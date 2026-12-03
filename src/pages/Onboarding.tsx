@@ -1,9 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
-import {
-  User, MapPin, Briefcase, Code, Linkedin, Github, Twitter,
-  ArrowRight, ArrowLeft, Check, CheckCircle2, X, GraduationCap, Building2, AtSign, Loader2, AlertCircle
-} from 'lucide-react';
+import { MapPin, Briefcase, Linkedin, Github, Twitter, Check, CheckCircle2, Plus, X, AtSign, Loader2, AlertCircle } from 'lucide-react';
 import { toast } from 'sonner';
 import { db, auth, functions } from '@/lib/firebase';
 import { doc, updateDoc, getDoc } from 'firebase/firestore';
@@ -13,9 +9,9 @@ import { cn } from '@/lib/utils';
 import { useAuth } from '@/contexts/AuthContext';
 import { useI18n } from '@/contexts/I18nContext';
 import {
+  AuthDeckArt,
   AuthLayout,
-  AuthMobileArt,
-  AuthSceneArt,
+  AuthMobileDeck,
   Avatar,
   Field,
   MonoLabel,
@@ -23,14 +19,19 @@ import {
   Shimmer,
   SiteInput,
   SiteTextarea,
+  StepNav,
+  StepProgress,
+  StepTransition,
   fieldDescribedBy,
+  useStepLabel,
+  useStepParam,
   type AuthPanelProps,
   type SceneKey,
 } from '@/components/site';
 
-// Pill toggle: 40px tall, ink fill when selected, card with hairline otherwise.
+// Pill toggle: 44px tall on phones (40px from the small breakpoint), ink fill when selected, card with hairline otherwise.
 const pillToggleClass =
-  'inline-flex h-10 max-w-full items-center rounded-full border px-4 text-sm font-medium transition-colors duration-150';
+  'inline-flex h-11 max-w-full items-center rounded-full border px-4 text-sm font-medium transition-colors duration-150 sm:h-10';
 const pillToggleOn = 'border-site-ink bg-site-ink text-site-canvas';
 const pillToggleOff = 'border-site-hairline bg-site-card text-site-ink hover:border-site-ink/30';
 
@@ -41,7 +42,12 @@ const checkBoxClass =
   'peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-site-ink';
 
 const iconButtonClass =
-  'inline-flex size-10 shrink-0 items-center justify-center rounded-full transition-colors duration-150';
+  'inline-flex size-11 shrink-0 items-center justify-center rounded-full transition-colors duration-150 sm:size-10';
+
+// The add form of the two list steps (experience, education), grouped in a card under the entries already added.
+const addCardClass = 'space-y-5 rounded-card border border-site-hairline bg-site-sunken/50 p-4 sm:p-5';
+// Start and end dates: stacked on phones, where a month field is too narrow for a full month name side by side.
+const dateGridClass = 'grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-4';
 
 /** "2023-02" (the stored value of a month input) shown as "Feb 2023". Display only; the stored value is unchanged. */
 const formatMonth = (value: string, locale: string) => {
@@ -54,14 +60,11 @@ const formatMonth = (value: string, locale: string) => {
   }
 };
 
-// One brand scene per step (username, basics, about, skills, experience, education, links); each step shows its own
-// scene first, with the next two behind it.
+// The steps, in order. The current one is kept in the URL (?step=…) so the browser's back button goes to the step before.
+const STEP_IDS = ['username', 'basics', 'about', 'skills', 'experience', 'education', 'links'] as const;
+
+// One brand scene per step: the deck brings the next one to the front at each step, like sign-up's.
 const STEP_SCENES: SceneKey[] = ['mobileMoney', 'logistics', 'education', 'energy', 'farming', 'water', 'health'];
-const scenesForStep = (step: number): [SceneKey, SceneKey, SceneKey] => [
-  STEP_SCENES[(step + 1) % STEP_SCENES.length],
-  STEP_SCENES[(step + 2) % STEP_SCENES.length],
-  STEP_SCENES[step % STEP_SCENES.length],
-];
 
 /** Empty line in the profile preview, standing in for a value not filled in yet. */
 const PreviewBlank = ({ className }: { className?: string }) => (
@@ -73,7 +76,9 @@ type StepErrors = Partial<Record<'username' | 'title' | 'location' | 'about' | '
 const Onboarding = () => {
   const { t, language } = useI18n();
   const { user: authUser, refreshUser } = useAuth();
-  const [currentStep, setCurrentStep] = useState(0);
+  const { step, index: currentStep, direction, goTo, goBack } = useStepParam(STEP_IDS, 'username');
+  const stepCount = STEP_IDS.length;
+  const isLastStep = currentStep === stepCount - 1;
   const [isLoading, setIsLoading] = useState(false);
   const [isLoadingProfile, setIsLoadingProfile] = useState(true);
   const navigate = useNavigate();
@@ -87,8 +92,6 @@ const Onboarding = () => {
   const [stepErrors, setStepErrors] = useState<StepErrors>({});
   const [saveError, setSaveError] = useState('');
   const savingRef = useRef(false);
-  const stepChangedRef = useRef(false);
-  const formRef = useRef<HTMLFormElement>(null);
   // The language menu is on this page; a new `t` must not reload the profile over what was typed.
   const tRef = useRef(t);
   tRef.current = t;
@@ -154,18 +157,6 @@ const Onboarding = () => {
     },
   });
 
-  const steps = [
-    { id: 0, titleKey: 'common.onboarding.username', subtitleKey: 'common.onboarding.chooseUsername', icon: AtSign },
-    { id: 1, titleKey: 'common.onboarding.basicInfo', subtitleKey: 'common.onboarding.tellUsAboutYou', icon: User },
-    { id: 2, titleKey: 'common.onboarding.aboutYou', subtitleKey: 'common.onboarding.whatDoYouDo', icon: Briefcase },
-    { id: 3, titleKey: 'common.onboarding.yourSkills', subtitleKey: 'common.onboarding.whatAreYouGoodAt', icon: Code },
-    { id: 4, titleKey: 'common.onboarding.experience', subtitleKey: 'common.onboarding.workHistoryOptional', icon: Building2 },
-    { id: 5, titleKey: 'common.onboarding.education', subtitleKey: 'common.onboarding.academicBackgroundOptional', icon: GraduationCap },
-    { id: 6, titleKey: 'common.onboarding.connect', subtitleKey: 'common.onboarding.linkProfiles', icon: Linkedin },
-  ];
-
-  const progress = ((currentStep + 1) / steps.length) * 100;
-
   // Load existing profile data on mount
   useEffect(() => {
     const loadProfileData = async () => {
@@ -217,13 +208,41 @@ const Onboarding = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // After a step change, start the next Tab at the top of the new step and bring it into view.
+  // After a step change, bring the top of the new step back into view (a long step on a phone leaves the page
+  // scrolled down). The step's first field takes focus as it opens.
+  const firstRenderRef = useRef(true);
   useEffect(() => {
-    if (!stepChangedRef.current) return;
-    const form = formRef.current;
-    form?.focus({ preventScroll: true });
-    if (form && form.getBoundingClientRect().top < 0) window.scrollTo({ top: 0 });
+    if (firstRenderRef.current) {
+      firstRenderRef.current = false;
+      return;
+    }
+    const main = document.getElementById('main');
+    if (main && main.getBoundingClientRect().top < 0) window.scrollTo({ top: 0 });
   }, [currentStep]);
+
+  // Opened on a later step (a reload, a shared link, the forward button) with an earlier required step not done:
+  // go back to the first such step. Checked once the saved profile has loaded.
+  const stepIncomplete = (index: number) => {
+    switch (index) {
+      case 0:
+        return formData.username.length < 3 || usernameStatus === 'taken' || usernameStatus === 'invalid';
+      case 1:
+        return !formData.title || !formData.location;
+      case 2:
+        return !formData.about || formData.about.length < 20 || !formData.fieldType;
+      case 3:
+        return formData.skills.length < 3;
+      default:
+        return false;
+    }
+  };
+  useEffect(() => {
+    if (isLoadingProfile) return;
+    const missing = STEP_IDS.slice(0, currentStep).findIndex((_, i) => stepIncomplete(i));
+    if (missing >= 0) goTo(STEP_IDS[missing], { replace: true });
+    // Only when the step changes or the profile arrives; the answers themselves are checked on Continue.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step, isLoadingProfile]);
 
   // Username validation with debouncing
   useEffect(() => {
@@ -297,6 +316,16 @@ const Onboarding = () => {
       fetchSuggestions();
     }
   }, [currentStep, usernameSuggestions.length]);
+
+  const canAddExperience =
+    !!formData.experienceForm.role.trim() && !!formData.experienceForm.company.trim() && !!formData.experienceForm.startDate;
+  const canAddEducation =
+    !!formData.educationForm.degree.trim() && !!formData.educationForm.institution.trim() && !!formData.educationForm.startDate;
+  // On the two optional list steps, Continue reads "Skip" while nothing has been added or typed.
+  const experienceEmpty =
+    formData.experience.length === 0 && !Object.values(formData.experienceForm).some((v) => typeof v === 'string' && v.trim());
+  const educationEmpty =
+    formData.education.length === 0 && !Object.values(formData.educationForm).some((v) => typeof v === 'string' && v.trim());
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
@@ -460,17 +489,18 @@ const Onboarding = () => {
 
   const handleNext = () => {
     if (validateStep(currentStep)) {
-      stepChangedRef.current = true;
+      // A role or school filled in but not added yet is kept rather than lost.
+      if (step === 'experience' && canAddExperience) handleAddExperience();
+      if (step === 'education' && canAddEducation) handleAddEducation();
       setStepErrors({});
-      setCurrentStep(prev => Math.min(prev + 1, steps.length - 1));
+      goTo(STEP_IDS[Math.min(currentStep + 1, stepCount - 1)]);
     }
   };
 
   const handleBack = () => {
-    stepChangedRef.current = true;
     setStepErrors({});
     setSaveError('');
-    setCurrentStep(prev => Math.max(prev - 1, 0));
+    goBack();
   };
 
   const handleComplete = async () => {
@@ -521,9 +551,8 @@ const Onboarding = () => {
       if (error?.message?.includes('already-exists')) {
         const message = t('common.onboarding.usernameNoLongerAvailable', 'Username is no longer available. Please choose another one.');
         toast.error(message);
-        stepChangedRef.current = true;
         setStepErrors({ username: message });
-        setCurrentStep(0);
+        goTo('username', { replace: true });
       } else {
         const message = t('common.onboarding.onboardingFailed', 'Failed to complete onboarding. Please try again.');
         toast.error(message);
@@ -539,7 +568,7 @@ const Onboarding = () => {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (isLoading) return;
-    if (currentStep < steps.length - 1) handleNext();
+    if (!isLastStep) handleNext();
     else handleComplete();
   };
 
@@ -623,22 +652,16 @@ const Onboarding = () => {
     },
   ];
 
-  const reduceMotion = useReducedMotion();
   const usernameInvalid = usernameStatus === 'taken' || usernameStatus === 'invalid';
   const usernameMessage = usernameError || stepErrors.username;
-  const stepLabel = `${t('common.onboarding.stepOf')} ${currentStep + 1} ${t('common.onboarding.of')} ${steps.length}`;
-  const canAddExperience =
-    !!formData.experienceForm.role.trim() && !!formData.experienceForm.company.trim() && !!formData.experienceForm.startDate;
-  const canAddEducation =
-    !!formData.educationForm.degree.trim() && !!formData.educationForm.institution.trim() && !!formData.educationForm.startDate;
+  const stepLabel = useStepLabel()(currentStep, stepCount);
 
   // Right-hand panel: the step's scenes over a preview of the profile as it fills in. Display only.
   const fullName = [authUser?.firstName, authUser?.lastName].filter(Boolean).join(' ');
-  const stepScenes = scenesForStep(currentStep);
   const previewSkills = formData.skills.slice(0, 6);
   const panel: AuthPanelProps = {
     gradient: 'blossom',
-    art: <AuthSceneArt key={currentStep} scenes={stepScenes} />,
+    art: <AuthDeckArt scenes={STEP_SCENES} active={currentStep} />,
     eyebrow: t('common.site.onboarding.previewEyebrow', 'Profile preview'),
     children: (
       <div className="mt-4">
@@ -686,20 +709,29 @@ const Onboarding = () => {
     ),
   };
 
+  // Shared by the loading screen and the steps, so nothing moves when the profile arrives.
+  const layout = {
+    wide: true,
+    panel,
+    mobileArt: <AuthMobileDeck scenes={STEP_SCENES} active={currentStep} />,
+    progress: (
+      <StepProgress current={currentStep} total={stepCount} label={t('common.site.onboarding.progressLabel', 'Profile setup progress')} />
+    ),
+    stepKey: step,
+    stepDirection: direction,
+  };
+
   // Show loading state while fetching profile
   if (isLoadingProfile) {
     return (
       <AuthLayout
-        wide
-        panel={panel}
-        mobileArt={<AuthMobileArt scenes={stepScenes} />}
+        {...layout}
         title={t('common.site.onboarding.loadingTitle', 'One moment.')}
         subtitle={t('common.onboarding.loadingProfile', 'Loading your profile...')}
       >
         <div role="status" aria-busy="true">
           <span className="sr-only">{t('common.onboarding.loadingProfile', 'Loading your profile...')}</span>
-          <Shimmer className="h-1 w-full rounded-full" />
-          <div className="mt-8 space-y-5 lg:min-h-[22.5rem]">
+          <div className="space-y-5">
             <div className="space-y-2">
               <Shimmer className="h-4 w-28" />
               <Shimmer className="h-11 w-full rounded-field" />
@@ -709,57 +741,30 @@ const Onboarding = () => {
               <Shimmer className="h-11 w-full rounded-field" />
             </div>
           </div>
-          <div className="mt-8 flex items-center justify-between gap-3 border-t border-site-hairline pt-6">
-            <Shimmer className="h-12 w-28 rounded-full" />
-            <Shimmer className="h-12 w-36 rounded-full" />
+          <div className="mt-6 flex items-center gap-3 sm:mt-8">
+            <Shimmer className="h-12 flex-1 rounded-full" />
           </div>
         </div>
       </AuthLayout>
     );
   }
 
+  // Continue reads "Skip" on an optional list step left empty, and "Finish setup" on the last step.
+  const nextLabel = isLastStep
+    ? t('common.site.onboarding.finish', 'Finish setup')
+    : (step === 'experience' && experienceEmpty) || (step === 'education' && educationEmpty)
+      ? t('common.site.onboarding.skip', 'Skip')
+      : t('common.site.onboarding.continue', 'Continue');
+
   return (
-    <AuthLayout
-      wide
-      panel={panel}
-      mobileArt={<AuthMobileArt key={currentStep} scenes={stepScenes} />}
-      eyebrow={<span className="tabular-nums">{stepLabel}</span>}
-      title={stepCopy[currentStep].title}
-      subtitle={stepCopy[currentStep].subtitle}
-    >
-      {/* Focus lands here after a step change; it is a waypoint, not a control, so it shows no ring. */}
-      <form ref={formRef} noValidate onSubmit={handleSubmit} tabIndex={-1} style={{ outline: 'none' }}>
+    <AuthLayout {...layout} title={stepCopy[currentStep].title} subtitle={stepCopy[currentStep].subtitle}>
+      <form noValidate onSubmit={handleSubmit}>
       {/* Announces the new step to screen readers when it changes. */}
       <p className="sr-only" aria-live="polite" aria-atomic="true">
         {stepLabel}: {stepCopy[currentStep].title}
       </p>
 
-      {/* Progress bar */}
-      <div
-        role="progressbar"
-        aria-label={t('common.site.onboarding.progressLabel', 'Profile setup progress')}
-        aria-valuenow={currentStep + 1}
-        aria-valuemin={0}
-        aria-valuemax={steps.length}
-        aria-valuetext={stepLabel}
-        className="h-1 w-full overflow-hidden rounded-full bg-site-hairline"
-      >
-        <div
-          className="h-full w-full origin-left rounded-full bg-site-ink transition-transform duration-200 ease-out motion-reduce:transition-none"
-          style={{ transform: `scaleX(${progress / 100})` }}
-        />
-      </div>
-
-      {/* On desktop a short step keeps the same height, so the heading and the buttons do not jump between steps. */}
-      <div className="mt-8 lg:min-h-[22.5rem]">
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.div
-            key={currentStep}
-            initial={reduceMotion ? false : { opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={reduceMotion ? { opacity: 1 } : { opacity: 0, y: -8 }}
-            transition={{ duration: reduceMotion ? 0 : 0.12, ease: 'easeOut' }}
-          >
+        <StepTransition stepKey={step} direction={direction} autoFocus>
             {/* Step 0: Username */}
             {currentStep === 0 && (
               <div className="space-y-5">
@@ -914,11 +919,12 @@ const Onboarding = () => {
                   <legend className="text-sm font-medium text-site-ink">
                     {t('common.site.onboarding.fieldLabel', 'Your field')}
                   </legend>
-                  <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  {/* Phones: chips that wrap, like the skills. From the small breakpoint: two columns of radio cards. */}
+                  <div className="mt-2.5 flex flex-wrap gap-2 sm:grid sm:grid-cols-2">
                     {fieldTypes.map(field => {
                       const selected = formData.fieldType === field.value;
                       return (
-                        <label key={field.value} className="relative block cursor-pointer">
+                        <label key={field.value} className="relative block min-w-0 max-w-full cursor-pointer">
                           <input
                             type="radio"
                             name="fieldType"
@@ -929,20 +935,25 @@ const Onboarding = () => {
                           />
                           <span
                             className={cn(
-                              'flex min-h-11 items-center gap-3 rounded-field border bg-site-card px-3.5 py-2 text-[15px] text-site-ink transition-colors duration-150',
+                              'flex min-h-11 items-center gap-2 rounded-full border px-4 py-2 text-[15px] leading-5 transition-colors duration-150',
+                              'sm:gap-3 sm:rounded-field sm:px-3.5',
                               'peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-site-ink',
-                              selected ? 'border-site-ink ring-1 ring-site-ink' : 'border-site-hairline hover:border-site-ink/30',
+                              selected
+                                ? 'border-site-ink bg-site-ink text-site-canvas sm:bg-site-card sm:text-site-ink sm:ring-1 sm:ring-site-ink'
+                                : 'border-site-hairline bg-site-card text-site-ink hover:border-site-ink/30',
                             )}
                           >
+                            {/* Radio dot on cards; on chips a check shows on the selected one. */}
                             <span
                               className={cn(
-                                'flex size-4 shrink-0 items-center justify-center rounded-full border',
+                                'hidden size-4 shrink-0 items-center justify-center rounded-full border sm:flex',
                                 selected ? 'border-site-ink' : 'border-site-ink/30',
                               )}
                               aria-hidden="true"
                             >
                               {selected && <span className="size-2 rounded-full bg-site-ink" />}
                             </span>
+                            {selected && <Check className="-ml-1 size-4 shrink-0 sm:hidden" strokeWidth={2.5} aria-hidden="true" />}
                             <span className="min-w-0 break-words">{field.label}</span>
                           </span>
                         </label>
@@ -995,10 +1006,15 @@ const Onboarding = () => {
                     />
                     <PillButton
                       variant="outline"
-                      onClick={handleAddSkill}
+                      onClick={() => {
+                        handleAddSkill();
+                        // Back to the field for the next skill, so a phone keeps its keyboard open.
+                        focusField('#skillInput');
+                      }}
                       disabled={!formData.skillInput.trim() || formData.skills.length >= 10}
-                      className="h-11 shrink-0"
+                      className="h-11 shrink-0 pl-4 pr-5"
                     >
+                      <Plus aria-hidden="true" />
                       {t('common.onboarding.add', 'Add')}
                     </PillButton>
                   </div>
@@ -1008,13 +1024,13 @@ const Onboarding = () => {
                   <div>
                     <p className="text-sm font-medium text-site-ink">
                       {t('common.site.onboarding.skillsCount', 'Your skills')}{' '}
-                      <span className="tabular-nums text-site-body">({formData.skills.length})</span>
+                      <span className="tabular-nums text-site-body">{formData.skills.length}/10</span>
                     </p>
-                    <ul className="mt-3 flex flex-wrap gap-2">
+                    <ul className="mt-2.5 flex flex-wrap gap-2">
                       {formData.skills.map((skill, index) => (
                         <li
                           key={index}
-                          className="inline-flex h-10 max-w-full items-center rounded-full bg-site-ink pl-4 text-sm font-medium text-site-canvas"
+                          className="inline-flex h-11 max-w-full items-center rounded-full bg-site-ink pl-4 text-sm font-medium text-site-canvas sm:h-10"
                         >
                           <span className="truncate">{skill}</span>
                           <button
@@ -1036,107 +1052,12 @@ const Onboarding = () => {
             {/* Step 4: Experience */}
             {currentStep === 4 && (
               <div className="space-y-5" onKeyDown={addOnEnter(canAddExperience, handleAddExperience)}>
-                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-4">
-                  <Field id="experienceForm.role" label={t('common.site.onboarding.roleLabel', 'Role')}>
-                    <SiteInput
-                      id="experienceForm.role"
-                      name="experienceForm.role"
-                      value={formData.experienceForm.role}
-                      onChange={handleInputChange}
-                      placeholder={t('common.onboarding.rolePlaceholder', 'e.g., Software Engineer')}
-                    />
-                  </Field>
-
-                  <Field id="experienceForm.company" label={t('common.onboarding.company', 'Company')}>
-                    <SiteInput
-                      id="experienceForm.company"
-                      name="experienceForm.company"
-                      value={formData.experienceForm.company}
-                      onChange={handleInputChange}
-                      placeholder={t('common.onboarding.companyPlaceholder', 'e.g., Tech Corp')}
-                    />
-                  </Field>
-                </div>
-
-                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-4">
-                  <Field id="experienceForm.startDate" label={t('common.site.onboarding.startDate', 'Start date')}>
-                    <SiteInput
-                      id="experienceForm.startDate"
-                      name="experienceForm.startDate"
-                      type="month"
-                      value={formData.experienceForm.startDate}
-                      onChange={handleInputChange}
-                    />
-                  </Field>
-
-                  <Field
-                    id="experienceForm.endDate"
-                    label={
-                      <>
-                        {t('common.site.onboarding.endDate', 'End date')}
-                        {formData.experienceForm.current && ` (${t('common.site.onboarding.endDateCurrent', 'current')})`}
-                      </>
-                    }
-                  >
-                    <SiteInput
-                      id="experienceForm.endDate"
-                      name="experienceForm.endDate"
-                      type="month"
-                      value={formData.experienceForm.endDate}
-                      onChange={handleInputChange}
-                      disabled={formData.experienceForm.current}
-                    />
-                  </Field>
-                </div>
-
-                <label htmlFor="experienceForm.current" className="relative flex min-h-10 cursor-pointer items-center gap-3 text-[15px] text-site-ink">
-                  <input
-                    type="checkbox"
-                    id="experienceForm.current"
-                    checked={formData.experienceForm.current}
-                    onChange={(e) => setFormData(prev => ({
-                      ...prev,
-                      experienceForm: {
-                        ...prev.experienceForm,
-                        current: e.target.checked,
-                        endDate: e.target.checked ? '' : prev.experienceForm.endDate
-                      }
-                    }))}
-                    className="peer sr-only"
-                  />
-                  <span aria-hidden="true" className={checkBoxClass}>
-                    <Check strokeWidth={3} />
-                  </span>
-                  {t('common.onboarding.currentlyWorkHere', 'I currently work here')}
-                </label>
-
-                <Field id="experienceForm.description" label={t('common.site.onboarding.descriptionLabel', 'Description (optional)')}>
-                  <SiteTextarea
-                    id="experienceForm.description"
-                    name="experienceForm.description"
-                    value={formData.experienceForm.description}
-                    onChange={handleInputChange}
-                    placeholder={t('common.onboarding.descriptionPlaceholder', 'Brief description of your role and achievements...')}
-                    className="min-h-[88px]"
-                    maxLength={200}
-                  />
-                </Field>
-
-                <PillButton
-                  variant="outline"
-                  onClick={handleAddExperience}
-                  disabled={!canAddExperience}
-                  className="h-11 w-full"
-                >
-                  {t('common.site.onboarding.addExperience', 'Add experience')}
-                </PillButton>
-
                 {formData.experience.length > 0 && (
-                  <div className="pt-1">
+                  <div>
                     <p className="text-sm font-medium text-site-ink">
                       {t('common.site.onboarding.addedExperience', 'Added experience')}
                     </p>
-                    <ul className="mt-3 space-y-2">
+                    <ul className="mt-2.5 space-y-2">
                       {formData.experience.map((exp, index) => (
                         <li
                           key={index}
@@ -1165,111 +1086,115 @@ const Onboarding = () => {
                     </ul>
                   </div>
                 )}
+                <div className={addCardClass}>
+                  <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-4">
+                    <Field id="experienceForm.role" label={t('common.site.onboarding.roleLabel', 'Role')}>
+                      <SiteInput
+                        id="experienceForm.role"
+                        name="experienceForm.role"
+                        value={formData.experienceForm.role}
+                        onChange={handleInputChange}
+                        placeholder={t('common.onboarding.rolePlaceholder', 'e.g., Software Engineer')}
+                      />
+                    </Field>
+
+                    <Field id="experienceForm.company" label={t('common.onboarding.company', 'Company')}>
+                      <SiteInput
+                        id="experienceForm.company"
+                        name="experienceForm.company"
+                        value={formData.experienceForm.company}
+                        onChange={handleInputChange}
+                        placeholder={t('common.onboarding.companyPlaceholder', 'e.g., Tech Corp')}
+                      />
+                    </Field>
+                  </div>
+
+                  <div className={dateGridClass}>
+                    <Field id="experienceForm.startDate" label={t('common.site.onboarding.startDate', 'Start date')}>
+                      <SiteInput
+                        id="experienceForm.startDate"
+                        name="experienceForm.startDate"
+                        type="month"
+                        value={formData.experienceForm.startDate}
+                        onChange={handleInputChange}
+                      />
+                    </Field>
+
+                    <Field
+                      id="experienceForm.endDate"
+                      label={
+                        <>
+                          {t('common.site.onboarding.endDate', 'End date')}
+                          {formData.experienceForm.current && ` (${t('common.site.onboarding.endDateCurrent', 'current')})`}
+                        </>
+                      }
+                    >
+                      <SiteInput
+                        id="experienceForm.endDate"
+                        name="experienceForm.endDate"
+                        type="month"
+                        value={formData.experienceForm.endDate}
+                        onChange={handleInputChange}
+                        disabled={formData.experienceForm.current}
+                      />
+                    </Field>
+                  </div>
+
+                  <label htmlFor="experienceForm.current" className="relative flex min-h-11 cursor-pointer items-center gap-3 w-fit text-[15px] text-site-ink">
+                    <input
+                      type="checkbox"
+                      id="experienceForm.current"
+                      checked={formData.experienceForm.current}
+                      onChange={(e) => setFormData(prev => ({
+                        ...prev,
+                        experienceForm: {
+                          ...prev.experienceForm,
+                          current: e.target.checked,
+                          endDate: e.target.checked ? '' : prev.experienceForm.endDate
+                        }
+                      }))}
+                      className="peer sr-only"
+                    />
+                    <span aria-hidden="true" className={checkBoxClass}>
+                      <Check strokeWidth={3} />
+                    </span>
+                    {t('common.onboarding.currentlyWorkHere', 'I currently work here')}
+                  </label>
+
+                  <Field id="experienceForm.description" label={t('common.site.onboarding.descriptionLabel', 'Description (optional)')}>
+                    <SiteTextarea
+                      id="experienceForm.description"
+                      name="experienceForm.description"
+                      value={formData.experienceForm.description}
+                      onChange={handleInputChange}
+                      placeholder={t('common.onboarding.descriptionPlaceholder', 'Brief description of your role and achievements...')}
+                      className="min-h-[88px]"
+                      maxLength={200}
+                    />
+                  </Field>
+
+                  <PillButton
+                    variant="outline"
+                    onClick={handleAddExperience}
+                    disabled={!canAddExperience}
+                    className="h-11 w-full"
+                  >
+                    <Plus aria-hidden="true" />
+                    {t('common.site.onboarding.addExperience', 'Add experience')}
+                  </PillButton>
+                </div>
               </div>
             )}
 
             {/* Step 5: Education */}
             {currentStep === 5 && (
               <div className="space-y-5" onKeyDown={addOnEnter(canAddEducation, handleAddEducation)}>
-                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-4">
-                  <Field id="educationForm.degree" label={t('common.onboarding.degree', 'Degree')}>
-                    <SiteInput
-                      id="educationForm.degree"
-                      name="educationForm.degree"
-                      value={formData.educationForm.degree}
-                      onChange={handleInputChange}
-                      placeholder={t('common.onboarding.degreePlaceholder', 'e.g., Bachelor of Science')}
-                    />
-                  </Field>
-
-                  <Field id="educationForm.field" label={t('common.site.onboarding.fieldOfStudyOptional', 'Field of study (optional)')}>
-                    <SiteInput
-                      id="educationForm.field"
-                      name="educationForm.field"
-                      value={formData.educationForm.field}
-                      onChange={handleInputChange}
-                      placeholder={t('common.onboarding.fieldPlaceholder', 'e.g., Computer Science')}
-                    />
-                  </Field>
-                </div>
-
-                <Field id="educationForm.institution" label={t('common.onboarding.institution', 'Institution')}>
-                  <SiteInput
-                    id="educationForm.institution"
-                    name="educationForm.institution"
-                    value={formData.educationForm.institution}
-                    onChange={handleInputChange}
-                    placeholder={t('common.onboarding.institutionPlaceholder', 'e.g., University of Rwanda')}
-                  />
-                </Field>
-
-                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-4">
-                  <Field id="educationForm.startDate" label={t('common.site.onboarding.startDate', 'Start date')}>
-                    <SiteInput
-                      id="educationForm.startDate"
-                      name="educationForm.startDate"
-                      type="month"
-                      value={formData.educationForm.startDate}
-                      onChange={handleInputChange}
-                    />
-                  </Field>
-
-                  <Field
-                    id="educationForm.endDate"
-                    label={
-                      <>
-                        {t('common.site.onboarding.endDate', 'End date')}
-                        {formData.educationForm.current && ` (${t('common.site.onboarding.endDateCurrent', 'current')})`}
-                      </>
-                    }
-                  >
-                    <SiteInput
-                      id="educationForm.endDate"
-                      name="educationForm.endDate"
-                      type="month"
-                      value={formData.educationForm.endDate}
-                      onChange={handleInputChange}
-                      disabled={formData.educationForm.current}
-                    />
-                  </Field>
-                </div>
-
-                <label htmlFor="educationForm.current" className="relative flex min-h-10 cursor-pointer items-center gap-3 text-[15px] text-site-ink">
-                  <input
-                    type="checkbox"
-                    id="educationForm.current"
-                    checked={formData.educationForm.current}
-                    onChange={(e) => setFormData(prev => ({
-                      ...prev,
-                      educationForm: {
-                        ...prev.educationForm,
-                        current: e.target.checked,
-                        endDate: e.target.checked ? '' : prev.educationForm.endDate
-                      }
-                    }))}
-                    className="peer sr-only"
-                  />
-                  <span aria-hidden="true" className={checkBoxClass}>
-                    <Check strokeWidth={3} />
-                  </span>
-                  {t('common.onboarding.currentlyStudyHere', 'I currently study here')}
-                </label>
-
-                <PillButton
-                  variant="outline"
-                  onClick={handleAddEducation}
-                  disabled={!canAddEducation}
-                  className="h-11 w-full"
-                >
-                  {t('common.site.onboarding.addEducation', 'Add education')}
-                </PillButton>
-
                 {formData.education.length > 0 && (
-                  <div className="pt-1">
+                  <div>
                     <p className="text-sm font-medium text-site-ink">
                       {t('common.site.onboarding.addedEducation', 'Added education')}
                     </p>
-                    <ul className="mt-3 space-y-2">
+                    <ul className="mt-2.5 space-y-2">
                       {formData.education.map((edu, index) => (
                         <li
                           key={index}
@@ -1296,6 +1221,101 @@ const Onboarding = () => {
                     </ul>
                   </div>
                 )}
+                <div className={addCardClass}>
+                  <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-4">
+                    <Field id="educationForm.degree" label={t('common.onboarding.degree', 'Degree')}>
+                      <SiteInput
+                        id="educationForm.degree"
+                        name="educationForm.degree"
+                        value={formData.educationForm.degree}
+                        onChange={handleInputChange}
+                        placeholder={t('common.onboarding.degreePlaceholder', 'e.g., Bachelor of Science')}
+                      />
+                    </Field>
+
+                    <Field id="educationForm.field" label={t('common.site.onboarding.fieldOfStudyOptional', 'Field of study (optional)')}>
+                      <SiteInput
+                        id="educationForm.field"
+                        name="educationForm.field"
+                        value={formData.educationForm.field}
+                        onChange={handleInputChange}
+                        placeholder={t('common.onboarding.fieldPlaceholder', 'e.g., Computer Science')}
+                      />
+                    </Field>
+                  </div>
+
+                  <Field id="educationForm.institution" label={t('common.onboarding.institution', 'Institution')}>
+                    <SiteInput
+                      id="educationForm.institution"
+                      name="educationForm.institution"
+                      value={formData.educationForm.institution}
+                      onChange={handleInputChange}
+                      placeholder={t('common.onboarding.institutionPlaceholder', 'e.g., University of Rwanda')}
+                    />
+                  </Field>
+
+                  <div className={dateGridClass}>
+                    <Field id="educationForm.startDate" label={t('common.site.onboarding.startDate', 'Start date')}>
+                      <SiteInput
+                        id="educationForm.startDate"
+                        name="educationForm.startDate"
+                        type="month"
+                        value={formData.educationForm.startDate}
+                        onChange={handleInputChange}
+                      />
+                    </Field>
+
+                    <Field
+                      id="educationForm.endDate"
+                      label={
+                        <>
+                          {t('common.site.onboarding.endDate', 'End date')}
+                          {formData.educationForm.current && ` (${t('common.site.onboarding.endDateCurrent', 'current')})`}
+                        </>
+                      }
+                    >
+                      <SiteInput
+                        id="educationForm.endDate"
+                        name="educationForm.endDate"
+                        type="month"
+                        value={formData.educationForm.endDate}
+                        onChange={handleInputChange}
+                        disabled={formData.educationForm.current}
+                      />
+                    </Field>
+                  </div>
+
+                  <label htmlFor="educationForm.current" className="relative flex min-h-11 cursor-pointer items-center gap-3 w-fit text-[15px] text-site-ink">
+                    <input
+                      type="checkbox"
+                      id="educationForm.current"
+                      checked={formData.educationForm.current}
+                      onChange={(e) => setFormData(prev => ({
+                        ...prev,
+                        educationForm: {
+                          ...prev.educationForm,
+                          current: e.target.checked,
+                          endDate: e.target.checked ? '' : prev.educationForm.endDate
+                        }
+                      }))}
+                      className="peer sr-only"
+                    />
+                    <span aria-hidden="true" className={checkBoxClass}>
+                      <Check strokeWidth={3} />
+                    </span>
+                    {t('common.onboarding.currentlyStudyHere', 'I currently study here')}
+                  </label>
+
+                  <PillButton
+                    variant="outline"
+                    onClick={handleAddEducation}
+                    disabled={!canAddEducation}
+                    className="h-11 w-full"
+                  >
+                    <Plus aria-hidden="true" />
+                    {t('common.site.onboarding.addEducation', 'Add education')}
+                  </PillButton>
+                </div>
               </div>
             )}
 
@@ -1345,41 +1365,24 @@ const Onboarding = () => {
                 </Field>
               </div>
             )}
-          </motion.div>
-        </AnimatePresence>
-      </div>
+        </StepTransition>
 
-      <p
-        role="alert"
-        className={cn('mt-8 flex items-start gap-1.5 text-sm text-site-danger', !saveError && 'sr-only')}
-      >
-        {saveError && <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />}
-        <span>{saveError}</span>
-      </p>
-
-      {/* Navigation buttons */}
-      <div className={cn('flex items-center justify-between gap-3 border-t border-site-hairline pt-6', saveError ? 'mt-4' : 'mt-8')}>
-        <PillButton
-          variant="outline"
-          size="lg"
-          onClick={handleBack}
-          disabled={currentStep === 0 || isLoading}
-        >
-          <ArrowLeft aria-hidden="true" />
-          {t('common.onboarding.back', 'Back')}
-        </PillButton>
-
-        {currentStep < steps.length - 1 ? (
-          <PillButton type="submit" size="lg" disabled={isLoading}>
-            {t('common.site.onboarding.continue', 'Continue')}
-            <ArrowRight aria-hidden="true" />
-          </PillButton>
-        ) : (
-          <PillButton type="submit" size="lg" loading={isLoading}>
-            {t('common.site.onboarding.finish', 'Finish setup')}
-          </PillButton>
+      <div role="alert">
+        {saveError && (
+          <p className="mt-5 flex items-start gap-2 rounded-field bg-site-danger/10 px-3.5 py-3 text-sm text-site-danger">
+            <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+            <span className="min-w-0 break-words">{saveError}</span>
+          </p>
         )}
       </div>
+
+      <StepNav
+        className="mt-6 sm:mt-8"
+        onBack={currentStep > 0 ? handleBack : undefined}
+        loading={isLoading}
+        nextArrow={!isLastStep}
+        nextLabel={nextLabel}
+      />
       </form>
     </AuthLayout>
   );

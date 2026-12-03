@@ -5,7 +5,7 @@ import { signOut } from '@/services/auth';
 import { useAuth } from '@/contexts/AuthContext';
 import { useI18n } from '@/contexts/I18nContext';
 import { cn } from '@/lib/utils';
-import { AuthLayout, AuthWideArt, MonoLabel, PillButton, type AuthPanelProps } from '@/components/site';
+import { AuthLayout, AuthMobileWideArt, AuthWideArt, MonoLabel, PillButton, inlineTapClass, type AuthPanelProps } from '@/components/site';
 
 const PartnerPending = () => {
   const { t } = useI18n();
@@ -51,19 +51,12 @@ const PartnerPending = () => {
   return (
     <AuthLayout
       panel={panel}
-      // The status circle goes in the eyebrow slot so it sits above the heading, outside the h1.
-      eyebrow={
-        <span
-          aria-hidden="true"
-          className="mx-auto mb-2 flex size-14 items-center justify-center rounded-full bg-site-sunken text-site-ink [&_svg]:size-6"
-        >
-          <Clock />
-        </span>
-      }
+      mobileArt={<AuthMobileWideArt scene="podium" gradient="sunrise" />}
+      status={{ icon: <Clock /> }}
       title={t('common.site.pending.title', 'Application received.')}
       subtitle={
         <>
-          {t('common.site.pending.body', 'Our team is reviewing your partner application. We will email')}{' '}
+          {t('common.site.pending.body', "Our team is reviewing your organization's application. We will email")}{' '}
           {email ? (
             <span className="font-medium text-site-ink [overflow-wrap:anywhere]">{email}</span>
           ) : (
@@ -73,13 +66,13 @@ const PartnerPending = () => {
         </>
       }
       footer={
-        <p>
+        <p className="text-balance">
           {t('common.site.pending.question', 'Have a question?')}{' '}
-          <a href="mailto:info@genlink.africa" className="site-link -my-2 inline-block py-2 [overflow-wrap:anywhere]">
+          <a href="mailto:info@genlink.africa" className={cn('site-link [overflow-wrap:anywhere]', inlineTapClass)}>
             info@genlink.africa
           </a>{' '}
           {t('common.site.pending.or', 'or')}{' '}
-          <a href="https://genlink.africa/contact" className="site-link -my-2 inline-block py-2">
+          <a href="https://genlink.africa/contact" className={cn('site-link', inlineTapClass)}>
             {t('common.site.pending.contact', 'contact support')}
           </a>
         </p>

@@ -482,6 +482,7 @@ export const sitePageTranslations: Record<SupportedLanguage, Record<string, unkn
         skillsCount: 'Your skills',
         skillsSubtitle: 'Add at least three, up to ten.',
         skillsTitle: 'Your skills.',
+        skip: 'Skip',
         startDate: 'Start date',
         suggestions: 'Suggestions',
         titleLabel: 'Title or role',
@@ -572,7 +573,7 @@ export const sitePageTranslations: Record<SupportedLanguage, Record<string, unkn
         },
       },
       pending: {
-        body: 'Our team is reviewing your partner application. We will email',
+        body: "Our team is reviewing your organization's application. We will email",
         bodyEnd: 'with the decision.',
         contact: 'contact support',
         home: 'Back to home',
@@ -1203,6 +1204,7 @@ export const sitePageTranslations: Record<SupportedLanguage, Record<string, unkn
         skillsCount: 'Vos compétences',
         skillsSubtitle: 'Ajoutez-en au moins trois, dix au maximum.',
         skillsTitle: 'Vos compétences.',
+        skip: 'Passer',
         startDate: 'Date de début',
         suggestions: 'Suggestions',
         titleLabel: 'Titre ou poste',
@@ -1293,7 +1295,7 @@ export const sitePageTranslations: Record<SupportedLanguage, Record<string, unkn
         },
       },
       pending: {
-        body: 'Notre équipe examine votre demande de partenariat. La décision sera envoyée à',
+        body: 'Notre équipe examine la demande de votre organisation. La décision sera envoyée à',
         bodyEnd: "dès qu'elle sera prise.",
         contact: 'contactez le support',
         home: "Retour à l'accueil",
