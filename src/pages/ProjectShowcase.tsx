@@ -1,20 +1,65 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { Header } from '@/components/Header';
-import { Footer } from '@/components/Footer';
-import { ArrowLeft, Calendar, Users, Play, FileText, ExternalLink, Globe, Clock, Share2 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
+import { ArrowLeft, Play, FileText, Share2 } from 'lucide-react';
 import { doc, getDoc, collection, getDocs, query } from 'firebase/firestore';
 import { Link } from 'react-router-dom';
 import { db } from '@/lib/firebase';
-import { copyToClipboard } from '@/lib/utils';
+import { cn, copyToClipboard } from '@/lib/utils';
 import { toast } from 'sonner';
-import { TeamService } from '@/services/teamService';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { format } from 'date-fns';
 import { useI18n } from '@/contexts/I18nContext';
+import {
+  EmptyState,
+  Heading,
+  Lede,
+  MonoLabel,
+  Panel,
+  PillButton,
+  Section,
+  Shimmer,
+  SiteCard,
+  SitePage,
+  StatusTag,
+  safeExternalUrl,
+} from '@/components/site';
+
+// Projects carry no image, so the header band is one of the site gradients, always the same for a given id.
+const COVER_GRADIENTS = [
+  { className: 'site-gradient-sunrise', ink: 'text-[#131619]' },
+  { className: 'site-gradient-meadow', ink: 'text-[#131619]' },
+  { className: 'site-gradient-ocean', ink: 'text-[#fff]' },
+  { className: 'site-gradient-blossom', ink: 'text-[#131619]' },
+  { className: 'site-gradient-dusk', ink: 'text-[#fff]' },
+] as const;
+
+function coverFor(id: string) {
+  let hash = 0;
+  for (let i = 0; i < id.length; i += 1) hash = (hash * 31 + id.charCodeAt(i)) >>> 0;
+  return COVER_GRADIENTS[hash % COVER_GRADIENTS.length];
+}
+
+// Long-form markdown from the project: 16/28, 65 characters wide, site colours in both themes.
+const PROSE =
+  'prose mt-6 max-w-[65ch] break-words text-base leading-7 text-site-body ' +
+  'prose-headings:font-semibold prose-headings:tracking-tight prose-headings:text-site-ink prose-h2:mt-8 prose-h2:text-2xl prose-h3:text-xl ' +
+  'prose-p:text-site-body prose-li:text-site-body prose-strong:text-site-ink prose-a:text-site-ink ' +
+  'prose-blockquote:border-site-hairline prose-blockquote:text-site-body prose-hr:border-site-hairline ' +
+  'prose-code:break-words prose-code:text-site-ink prose-pre:overflow-x-auto prose-pre:rounded-field ' +
+  'prose-th:text-site-ink prose-td:text-site-body prose-thead:border-site-hairline prose-tr:border-site-hairline';
+
+/** Stand-in for a missing avatar: the first letter of the name on the sunken surface. */
+function Initial({ name, className }: { name?: string; className?: string }) {
+  return (
+    <span
+      className={cn('flex shrink-0 items-center justify-center rounded-full bg-site-sunken font-medium text-site-body', className)}
+      aria-hidden="true"
+    >
+      {Array.from(String(name ?? '').trim())[0]?.toUpperCase() ?? ''}
+    </span>
+  );
+}
 
 const ProjectShowcase = () => {
   const { t } = useI18n();
@@ -76,11 +121,6 @@ const ProjectShowcase = () => {
             const teamSnap = await getDoc(teamRef);
             if (teamSnap.exists()) {
               const teamData = teamSnap.data();
-              console.log('Team data fetched:', { 
-                id: teamSnap.id, 
-                visibility: teamData.visibility, 
-                name: teamData.name 
-              });
               setTeam({ id: teamSnap.id, ...teamData } as any);
               creatorData = {
                 name: teamData.name || 'Team Project',
@@ -216,302 +256,326 @@ const ProjectShowcase = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-background">
-        <Header />
-        <div className="container mx-auto px-4 py-32">
-          <div className="max-w-4xl mx-auto space-y-8">
-            <div className="h-12 bg-card border border-border rounded-lg animate-pulse" />
-            <div className="h-64 bg-card border border-border rounded-lg animate-pulse" />
-            <div className="h-96 bg-card border border-border rounded-lg animate-pulse" />
+      <SitePage>
+        <Section className="pb-16 pt-6 md:pb-24 md:pt-10">
+          <div role="status" aria-label={t('common.site.states.loading', 'Loading')}>
+            <div className="overflow-hidden rounded-panel border border-site-hairline bg-site-card">
+              <Shimmer className="h-28 w-full rounded-none md:h-40" />
+              <div className="p-6 md:p-10">
+                <Shimmer className="h-4 w-32" />
+                <div className="mt-8 flex gap-2">
+                  <Shimmer className="h-6 w-24 rounded-full" />
+                  <Shimmer className="h-6 w-20 rounded-full" />
+                </div>
+                <Shimmer className="mt-5 h-10 w-4/5 max-w-xl md:h-12" />
+                <Shimmer className="mt-5 h-4 w-full max-w-2xl" />
+                <Shimmer className="mt-2.5 h-4 w-2/3 max-w-lg" />
+                <div className="mt-8 flex flex-wrap gap-x-12 gap-y-4 border-t border-site-hairline pt-6">
+                  <Shimmer className="h-10 w-32" />
+                  <Shimmer className="h-10 w-40" />
+                  <Shimmer className="h-10 w-28" />
+                </div>
+              </div>
+            </div>
+            <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+              <div className="min-w-0 space-y-6">
+                <div className="rounded-card border border-site-hairline bg-site-card p-6 md:p-8">
+                  <Shimmer className="h-6 w-40" />
+                  <div className="mt-6 space-y-3">
+                    <Shimmer className="h-4 w-full" />
+                    <Shimmer className="h-4 w-full" />
+                    <Shimmer className="h-4 w-11/12" />
+                    <Shimmer className="h-4 w-3/4" />
+                    <Shimmer className="h-4 w-full" />
+                    <Shimmer className="h-4 w-1/2" />
+                  </div>
+                </div>
+              </div>
+              <div className="rounded-card border border-site-hairline bg-site-card p-6">
+                <Shimmer className="h-10 w-full rounded-full" />
+                <div className="mt-6 space-y-5 border-t border-site-hairline pt-6">
+                  <Shimmer className="h-9 w-28" />
+                  <Shimmer className="h-9 w-36" />
+                  <Shimmer className="h-9 w-32" />
+                </div>
+              </div>
+            </div>
           </div>
-        </div>
-        <Footer />
-      </div>
+        </Section>
+      </SitePage>
     );
   }
 
+  // Missing and private projects are redirected to /projects by the effect above; this shows until that lands.
   if (!project) {
-    return null;
+    return (
+      <SitePage>
+        <Section className="pb-16 pt-12 md:pb-24 md:pt-20">
+          <EmptyState
+            icon={<FileText />}
+            title={t('common.projectShowcase.projectNotFound', 'Project not found')}
+            description={t('common.site.project.missingBody', 'This project does not exist or is not public.')}
+            action={
+              <PillButton asChild variant="outline">
+                <Link to="/projects">{t('common.site.project.back', 'All projects')}</Link>
+              </PillButton>
+            }
+          />
+        </Section>
+      </SitePage>
+    );
   }
 
+  const cover = coverFor(String(project.id));
+  const categories: string[] = Array.isArray(project.categories) ? project.categories : [];
+  const title = String(project.title ?? '').trim() || t('common.site.projects.untitled', 'Untitled project');
+  // Built from project data, so it is scheme-checked before it is used as a link.
+  const videoUrl = project.youtubeVideoId
+    ? safeExternalUrl(`https://www.youtube.com/watch?v=${encodeURIComponent(String(project.youtubeVideoId))}`)
+    : undefined;
+  const creatorLabel = creator?.type === 'team' ? t('common.projectShowcase.team', 'Team') : t('common.projectShowcase.creator', 'Creator');
+
+  const shareButton = (
+    <PillButton
+      variant="primary"
+      className="w-full"
+      onClick={() => {
+        const url = `${window.location.origin}/p/${id}`;
+        copyToClipboard(url);
+        toast.success(t('common.projectShowcase.linkCopied', 'Project link copied to clipboard!'));
+      }}
+    >
+      <Share2 aria-hidden="true" />
+      {t('common.site.project.copyLink', 'Copy link')}
+    </PillButton>
+  );
+
   return (
-    <div className="min-h-screen bg-background">
-      <Header />
-      
-      {/* Exhibition Hero Section */}
-      <section className="pt-32 pb-24 relative overflow-hidden bg-section-muted">
-        <div className="absolute inset-0">
-          <div className="absolute top-1/4 right-1/4 w-96 h-96 bg-accent/10 rounded-full blur-3xl" />
-          <div className="absolute bottom-1/4 left-1/4 w-96 h-96 bg-primary/10 rounded-full blur-3xl" />
-        </div>
-
-        <div className="container mx-auto px-4 relative z-10">
-          <div className="max-w-5xl mx-auto">
-            {/* Navigation */}
-            <div className="flex items-center justify-between mb-8">
-              <Button
-                variant="ghost"
-                onClick={() => navigate('/projects')}
-                className="-ml-4"
-              >
-                <ArrowLeft className="w-4 h-4 mr-2" />
-                {t('common.projectShowcase.backToProjects', 'Back to Projects')}
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                  const url = `${window.location.origin}/p/${id}`;
-                  copyToClipboard(url);
-                  toast.success(t('common.projectShowcase.linkCopied', 'Project link copied to clipboard!'));
-                }}
-                className="flex items-center gap-2"
-              >
-                <Share2 className="w-4 h-4" />
-                {t('common.actions.copyLink', 'Copy Link')}
-              </Button>
-            </div>
-
-            {/* Project Header */}
-            <div className="space-y-6">
-              <div className="flex items-start justify-between gap-4">
-                <div className="flex-1">
-                  <div className="flex items-center gap-3 mb-4">
-                    {project.categories && project.categories.length > 0 && (
-                      <Badge className="bg-accent/10 text-accent dark:text-accent-400 border-accent/20">
-                        {project.categories[0]}
-                      </Badge>
-                    )}
-                    <span className="text-sm text-muted-foreground">
-                      {project.submittedAt && format(project.submittedAt, 'MMMM d, yyyy')}
-                    </span>
-                  </div>
-                  
-                  <h1 className="text-5xl md:text-6xl font-bold mb-4">
-                    <span className="gradient-text">{project.title}</span>
-                  </h1>
-                  
-                  {project.description && (
-                    <p className="text-xl text-muted-foreground leading-relaxed max-w-3xl">
-                      {project.description}
-                    </p>
-                  )}
-                </div>
-              </div>
-
-              {/* Creator Info */}
-              {creator && (
-                <div className="flex items-center gap-4 pt-4 border-t border-border">
-                  {creator.type === 'individual' && creator.photo && (
-                    <img
-                      src={creator.photo}
-                      alt={creator.name}
-                      className="w-12 h-12 rounded-full object-cover"
-                    />
-                  )}
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span className="font-semibold text-foreground">{creator.name}</span>
-                      {creator.type === 'team' && (
-                        <Users className="w-4 h-4 text-muted-foreground" />
-                      )}
-                    </div>
-                    {creator.title && (
-                      <p className="text-sm text-muted-foreground">{creator.title}</p>
-                    )}
-                  </div>
-                </div>
-              )}
-
-              {/* Challenge Info */}
-              {challenge && (
-                <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <FileText className="w-4 h-4" />
-                  <span>
-                    {t('common.projectShowcase.submittedFor', 'Submitted for')} <span className="font-medium text-foreground">{challenge.title}</span>
-                  </span>
-                </div>
-              )}
-            </div>
+    <SitePage>
+      <Section className="pb-16 pt-6 md:pb-24 md:pt-10">
+        <Panel gradient="plain">
+          <div className={cn('site-grain flex h-28 items-end overflow-hidden px-6 md:h-40 md:px-10', cover.className)} aria-hidden="true">
+            <span className={cn('select-none text-[120px] font-semibold leading-[0.72] tracking-[-0.06em] opacity-25 md:text-[180px]', cover.ink)}>
+              {Array.from(title)[0]?.toUpperCase()}
+            </span>
           </div>
-        </div>
-      </section>
 
-      {/* Project Content */}
-      <section className="py-16 bg-background">
-        <div className="container mx-auto px-4">
-          <div className="max-w-5xl mx-auto space-y-12">
-            
-            {/* Video Demo */}
-            {project.youtubeVideoId && (
-              <div className="relative w-full aspect-video rounded-2xl overflow-hidden border border-border bg-black">
-                <iframe
-                  src={`https://www.youtube.com/embed/${project.youtubeVideoId}`}
-                  title={project.title}
-                  className="w-full h-full"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-                />
-              </div>
+          <div className="p-6 md:p-10">
+            <Link
+              to="/projects"
+              className="-ml-3 inline-flex h-10 items-center gap-2 rounded-full px-3 text-sm font-medium text-site-body transition-colors duration-150 hover:bg-site-ink/[0.06] hover:text-site-ink"
+            >
+              <ArrowLeft className="size-4" aria-hidden="true" />
+              {t('common.site.project.back', 'All projects')}
+            </Link>
+
+            <div className="mt-6 flex flex-wrap items-center gap-2">
+              {project.status === 'submitted' ? (
+                <StatusTag tone="success">{t('common.projectShowcase.submitted', 'Submitted')}</StatusTag>
+              ) : (
+                <StatusTag>{t('common.projectShowcase.draft', 'Draft')}</StatusTag>
+              )}
+              {categories.length > 0 && <StatusTag className="block max-w-full truncate">{categories[0]}</StatusTag>}
+            </div>
+
+            <Heading level={1} className="mt-5 max-w-[22ch] break-words !text-[clamp(2rem,1.4rem+2.6vw,3.25rem)]">
+              {title}
+            </Heading>
+
+            {project.description && (
+              <Lede className="mt-5 max-w-[65ch] break-words text-pretty">{project.description}</Lede>
             )}
 
-            {/* Project Details */}
-            <div className="grid md:grid-cols-4 gap-8">
-              {/* Main Content */}
-              <div className="md:col-span-3 space-y-8">
-                {/* README Content */}
-                {project.readme && (
-                  <div className="prose prose-lg dark:prose-invert max-w-none">
-                    <div className="bg-card border border-border rounded-xl p-8">
-                      <ReactMarkdown remarkPlugins={[remarkGfm]}>
-                        {project.readme}
-                      </ReactMarkdown>
-                    </div>
-                  </div>
-                )}
-
-                {!project.readme && (
-                  <div className="bg-card border border-border rounded-xl p-12 text-center">
-                    <FileText className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-                    <p className="text-muted-foreground">{t('common.projectShowcase.noDetails', 'No additional project details available.')}</p>
-                  </div>
-                )}
-              </div>
-
-              {/* Sidebar */}
-              <div className="md:col-span-1 space-y-6">
-                <div className="bg-card border border-border rounded-xl p-6 space-y-4">
-                  <h3 className="font-semibold text-lg mb-4">{t('common.projectShowcase.projectDetails', 'Project Details')}</h3>
-                  
-                  <div className="space-y-4">
-                    <div>
-                      <p className="text-xs text-muted-foreground mb-1">{t('common.projectShowcase.status', 'Status')}</p>
-                      {project.status === 'submitted' ? (
-                        <Badge className="bg-green-500/10 text-green-500 border-green-500/20">
-                          {t('common.projectShowcase.submitted', 'Submitted')}
-                        </Badge>
-                      ) : (
-                        <Badge variant="secondary">
-                          {t('common.projectShowcase.draft', 'Draft')}
-                        </Badge>
+            {(creator || challenge || project.submittedAt) && (
+              <dl className="mt-8 flex flex-wrap gap-x-12 gap-y-5 border-t border-site-hairline pt-6">
+                {creator && (
+                  <div className="min-w-0 max-w-full">
+                    <MonoLabel as="dt" className="block text-[11px]">{creatorLabel}</MonoLabel>
+                    <dd className="mt-1.5 flex min-w-0 items-center gap-2 text-[15px] font-medium text-site-ink">
+                      {creator.type === 'individual' && creator.photo && (
+                        <img src={creator.photo} alt="" className="size-6 shrink-0 rounded-full bg-site-sunken object-cover" />
                       )}
-                    </div>
-                    
-                    {project.submittedAt && (
-                      <div>
-                        <p className="text-xs text-muted-foreground mb-1">{t('common.projectShowcase.submittedLabel', 'Submitted')}</p>
-                        <p className="text-sm font-medium">
-                          {format(project.submittedAt, 'MMMM d, yyyy')}
-                        </p>
-                      </div>
-                    )}
+                      <span className="truncate">{creator.name}</span>
+                    </dd>
+                  </div>
+                )}
+                {challenge && (
+                  <div className="min-w-0 max-w-full">
+                    <MonoLabel as="dt" className="block text-[11px]">{t('common.projectShowcase.challenge', 'Challenge')}</MonoLabel>
+                    <dd className="mt-1.5 truncate text-[15px] font-medium text-site-ink">{challenge.title}</dd>
+                  </div>
+                )}
+                {project.submittedAt && (
+                  <div className="min-w-0 max-w-full">
+                    <MonoLabel as="dt" className="block text-[11px]">{t('common.projectShowcase.submittedLabel', 'Submitted')}</MonoLabel>
+                    <dd className="mt-1.5 text-[15px] font-medium tabular-nums text-site-ink">{format(project.submittedAt, 'MMMM d, yyyy')}</dd>
+                  </div>
+                )}
+              </dl>
+            )}
+          </div>
+        </Panel>
 
-                    {project.createdAt && (
-                      <div>
-                        <p className="text-xs text-muted-foreground mb-1">{t('common.projectShowcase.created', 'Created')}</p>
-                        <p className="text-sm font-medium">
-                          {format(project.createdAt, 'MMMM d, yyyy')}
-                        </p>
-                      </div>
-                    )}
+        <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+          {/* Main column */}
+          <div className="min-w-0 space-y-6">
+            {project.youtubeVideoId && (
+              <SiteCard as="section" aria-labelledby="project-demo">
+                <h2 id="project-demo" className="site-h4">{t('common.site.project.demo', 'Demo')}</h2>
+                <div className="mt-6 aspect-video w-full overflow-hidden rounded-field bg-site-sunken">
+                  <iframe
+                    src={`https://www.youtube.com/embed/${project.youtubeVideoId}`}
+                    title={project.title}
+                    className="size-full"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                  />
+                </div>
+              </SiteCard>
+            )}
 
-                    {project.categories && project.categories.length > 0 && (
-                      <div>
-                        <p className="text-xs text-muted-foreground mb-2">{t('common.projectShowcase.categories', 'Categories')}</p>
-                        <div className="flex flex-wrap gap-2">
-                          {project.categories.map((category: string) => (
-                            <Badge
-                              key={category}
-                              variant="outline"
-                              className="text-xs"
-                            >
-                              {category}
-                            </Badge>
-                          ))}
+            <SiteCard as="section" aria-labelledby="project-about">
+              <h2 id="project-about" className="site-h4">{t('common.site.project.about', 'About this project')}</h2>
+              {project.readme ? (
+                <div className={PROSE}>
+                  <ReactMarkdown
+                    remarkPlugins={[remarkGfm]}
+                    components={{
+                      h1: ({ node: _node, ...props }) => <h2 {...props} />,
+                      img: ({ node: _node, alt, ...props }) => (
+                        <img {...props} alt={alt || title} loading="lazy" className="h-auto max-w-full rounded-field bg-site-sunken" />
+                      ),
+                      table: ({ node: _node, ...props }) => (
+                        <div className="overflow-x-auto">
+                          <table {...props} />
                         </div>
-                      </div>
-                    )}
+                      ),
+                    }}
+                  >
+                    {project.readme}
+                  </ReactMarkdown>
+                </div>
+              ) : (
+                <p className="mt-4 max-w-[65ch] text-base leading-7 text-site-body">
+                  {t('common.projectShowcase.noDetails', 'No additional project details available.')}
+                </p>
+              )}
+            </SiteCard>
+
+            {creator && (
+              <SiteCard as="section" aria-labelledby="project-creator">
+                <h2 id="project-creator" className="site-h4">{creatorLabel}</h2>
+                <div className="mt-6 flex min-w-0 items-center gap-3">
+                  {creator.type === 'individual' && creator.photo ? (
+                    <img src={creator.photo} alt="" className="size-11 shrink-0 rounded-full bg-site-sunken object-cover" />
+                  ) : (
+                    <Initial name={creator.name} className="size-11 text-base" />
+                  )}
+                  <div className="min-w-0">
+                    <p className="truncate font-medium text-site-ink">{creator.name}</p>
+                    {creator.title && <p className="truncate text-sm text-site-body">{creator.title}</p>}
                   </div>
                 </div>
 
-                {/* Challenge Card */}
-                {challenge && (
-                  <div className="bg-card border border-border rounded-xl p-6 space-y-4">
-                    <h3 className="font-semibold text-lg mb-2">{t('common.projectShowcase.challenge', 'Challenge')}</h3>
-                    <p className="text-sm font-medium">{challenge.title}</p>
-                    {challenge.companyInfo?.name && (
-                      <p className="text-xs text-muted-foreground">
-                        {t('common.projectShowcase.by', 'by')} {challenge.companyInfo.name}
+                {creator.type === 'team' && teamMembersWithProfiles.length > 0 && (
+                  <div className="mt-6 border-t border-site-hairline pt-5">
+                    <MonoLabel as="h3" className="text-[11px]">{t('common.projectShowcase.teamMembers', 'Team Members')}</MonoLabel>
+                    <ul className="mt-3 grid gap-x-6 gap-y-1 sm:grid-cols-2">
+                      {teamMembersWithProfiles.slice(0, 5).map((member) => (
+                        <li key={member.id} className="min-w-0">
+                          <Link
+                            to={member.username ? `/u/${member.username}` : `/u/${member.userId}`}
+                            className="-mx-2 flex min-h-11 min-w-0 items-center gap-3 rounded-field px-2 text-[15px] font-medium text-site-ink transition-colors duration-150 hover:bg-site-ink/[0.06]"
+                          >
+                            {member.photo ? (
+                              <img src={member.photo} alt="" loading="lazy" className="size-7 shrink-0 rounded-full bg-site-sunken object-cover" />
+                            ) : (
+                              <Initial name={member.name} className="size-7 text-xs" />
+                            )}
+                            <span className="truncate">{member.name}</span>
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                    {teamMembersWithProfiles.length > 5 && (
+                      <p className="mt-3 text-sm tabular-nums text-site-body">
+                        +{teamMembersWithProfiles.length - 5} {t('common.projectShowcase.more', 'more')}
                       </p>
                     )}
                   </div>
                 )}
-
-                {/* Creator Card */}
-                {creator && (
-                  <div className="bg-card border border-border rounded-xl p-6 space-y-4">
-                    <h3 className="font-semibold text-lg mb-2">
-                      {creator.type === 'team' ? t('common.projectShowcase.team', 'Team') : t('common.projectShowcase.creator', 'Creator')}
-                    </h3>
-                    <div className="flex items-center gap-3">
-                      {creator.type === 'individual' && creator.photo && (
-                        <img
-                          src={creator.photo}
-                          alt={creator.name}
-                          className="w-10 h-10 rounded-full object-cover"
-                        />
-                      )}
-                      <div>
-                        <p className="text-sm font-medium">{creator.name}</p>
-                        {creator.title && (
-                          <p className="text-xs text-muted-foreground">{creator.title}</p>
-                        )}
-                      </div>
-                    </div>
-                    
-                    {/* Team Members */}
-                    {creator.type === 'team' && teamMembersWithProfiles.length > 0 && (
-                      <div className="pt-4 border-t border-border">
-                        <p className="text-xs text-muted-foreground mb-2">{t('common.projectShowcase.teamMembers', 'Team Members')}</p>
-                        <div className="space-y-2">
-                          {teamMembersWithProfiles.slice(0, 5).map((member) => (
-                            <Link
-                              key={member.id}
-                              to={member.username ? `/u/${member.username}` : `/u/${member.userId}`}
-                              className="flex items-center gap-2 hover:opacity-80 transition-opacity group"
-                            >
-                              {member.photo && (
-                                <img
-                                  src={member.photo}
-                                  alt={member.name}
-                                  className="w-6 h-6 rounded-full object-cover"
-                                />
-                              )}
-                              <span className="text-xs text-foreground group-hover:text-accent transition-colors">
-                                {member.name}
-                              </span>
-                            </Link>
-                          ))}
-                          {teamMembersWithProfiles.length > 5 && (
-                            <span className="text-xs text-muted-foreground">
-                              +{teamMembersWithProfiles.length - 5} {t('common.projectShowcase.more', 'more')}
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                )}
-              </div>
-            </div>
+              </SiteCard>
+            )}
           </div>
-        </div>
-      </section>
 
-      <Footer />
-    </div>
+          {/* Side card */}
+          <SiteCard as="aside" padded={false} className="p-6 lg:sticky lg:top-24" aria-label={t('common.projectShowcase.projectDetails', 'Project Details')}>
+            <div className="space-y-3">
+              {shareButton}
+              {videoUrl && (
+                <PillButton asChild variant="outline" className="w-full">
+                  <a href={videoUrl} target="_blank" rel="noopener noreferrer">
+                    <Play aria-hidden="true" />
+                    {t('common.site.project.watchVideo', 'Watch video')}
+                  </a>
+                </PillButton>
+              )}
+            </div>
+
+            <dl className="mt-6 space-y-5 border-t border-site-hairline pt-6">
+              <div>
+                <MonoLabel as="dt" className="block text-[11px]">{t('common.projectShowcase.status', 'Status')}</MonoLabel>
+                <dd className="mt-1.5 text-[15px] font-medium text-site-ink">
+                  {project.status === 'submitted' ? t('common.projectShowcase.submitted', 'Submitted') : t('common.projectShowcase.draft', 'Draft')}
+                </dd>
+              </div>
+
+              {project.submittedAt && (
+                <div>
+                  <MonoLabel as="dt" className="block text-[11px]">{t('common.projectShowcase.submittedLabel', 'Submitted')}</MonoLabel>
+                  <dd className="mt-1.5 text-[15px] font-medium tabular-nums text-site-ink">{format(project.submittedAt, 'MMMM d, yyyy')}</dd>
+                </div>
+              )}
+
+              {project.createdAt && (
+                <div>
+                  <MonoLabel as="dt" className="block text-[11px]">{t('common.projectShowcase.created', 'Created')}</MonoLabel>
+                  <dd className="mt-1.5 text-[15px] font-medium tabular-nums text-site-ink">{format(project.createdAt, 'MMMM d, yyyy')}</dd>
+                </div>
+              )}
+
+              {challenge && (
+                <div className="min-w-0">
+                  <MonoLabel as="dt" className="block text-[11px]">{t('common.projectShowcase.challenge', 'Challenge')}</MonoLabel>
+                  <dd className="mt-1.5 min-w-0">
+                    <p className="line-clamp-2 break-words text-[15px] font-medium text-site-ink">{challenge.title}</p>
+                    {challenge.companyInfo?.name && (
+                      <p className="mt-0.5 truncate text-sm text-site-body">
+                        {t('common.projectShowcase.by', 'by')} {challenge.companyInfo.name}
+                      </p>
+                    )}
+                  </dd>
+                </div>
+              )}
+
+              {categories.length > 0 && (
+                <div className="min-w-0">
+                  <MonoLabel as="dt" className="block text-[11px]">{t('common.projectShowcase.categories', 'Categories')}</MonoLabel>
+                  <dd className="mt-2 flex min-w-0 flex-wrap gap-1.5">
+                    {categories.map((category) => (
+                      <StatusTag key={category} className="block max-w-full truncate">
+                        {category}
+                      </StatusTag>
+                    ))}
+                  </dd>
+                </div>
+              )}
+            </dl>
+          </SiteCard>
+        </div>
+      </Section>
+    </SitePage>
   );
 };
 
 export default ProjectShowcase;
-
