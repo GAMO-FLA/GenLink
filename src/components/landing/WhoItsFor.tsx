@@ -43,7 +43,7 @@ export function WhoItsFor() {
         t('common.site.home.whoParticipantsPoint3', 'Prizes credited to your wallet'),
       ],
       art: 'linear-gradient(140deg, #7fe3d3 0%, #c9e6f6 50%, #8b6bff 100%)',
-      wash: 'radial-gradient(120% 90% at 0% 0%, #dff6f1 0%, #f1ecff 55%, #ebe5ff 100%)',
+      wash: 'radial-gradient(120% 90% at 0% 0%, #dff6f1 0%, #e6f6dc 55%, #d9f1cc 100%)',
       figure: <BuilderScene />,
     },
     {

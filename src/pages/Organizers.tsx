@@ -13,9 +13,9 @@ const SIGNUP_PARTNER = '/signup?type=partner';
 /** Hero wash: the blossom panel re-tinted yellow and green so this page does not repeat the home hero. */
 const HERO_WASH = {
   background:
-    'radial-gradient(110% 80% at 0% 0%, #d9f5ee 0%, transparent 60%), ' +
-    'radial-gradient(90% 80% at 100% 0%, #e4dcff 0%, transparent 65%), ' +
-    'linear-gradient(180deg, #e3f1fb 0%, #e6eef6 50%, #cfead9 82%, #b9e6e4 100%)',
+    'radial-gradient(110% 80% at 0% 0%, #cdeebb 0%, transparent 60%), ' +
+    'radial-gradient(90% 80% at 100% 0%, #d3f0c4 0%, transparent 65%), ' +
+    'linear-gradient(180deg, #d4f1c5 0%, #dcefe3 50%, #cfead9 82%, #b9e6e4 100%)',
 };
 
 /** White product card that sits inside a gradient panel. */
@@ -123,11 +123,11 @@ const Organizers = () => {
               </div>
             </div>
 
-            <DriftGroup className="relative order-first lg:order-none">
+            <DriftGroup className="relative order-first pb-20 sm:pb-0 lg:order-none">
               {/* Three scene cards in front of the brief. They may cover its text on purpose; the top-left stays clear. */}
-              <SceneTile scene="energy" className="absolute -top-14 right-2 z-20 size-28 rotate-6 sm:-top-14 sm:right-4 sm:size-40 lg:-right-[100px] lg:-top-[118px] lg:size-48" tilt={6} order={0} depth={10} />
-              <SceneTile scene="logistics" className="absolute -bottom-14 left-2 z-20 hidden size-28 rotate-6 sm:-bottom-10 sm:left-4 sm:block sm:size-40 lg:-bottom-[110px] lg:-left-[110px] lg:size-56" tilt={6} order={1} depth={14} />
-              <SceneTile scene="farming" className="absolute -bottom-14 right-2 z-20 hidden size-28 -rotate-6 sm:-bottom-10 sm:right-4 sm:block sm:size-40 lg:-bottom-[110px] lg:-right-[90px] lg:size-56" tilt={-6} order={2} depth={14} />
+              <SceneTile scene="energy" className="absolute -top-14 right-2 z-20 size-24 rotate-6 sm:-top-14 sm:right-4 sm:size-40 lg:-right-[100px] lg:-top-[118px] lg:size-48" tilt={6} order={0} depth={10} />
+              <SceneTile scene="logistics" className="absolute bottom-0 left-2 z-20 size-24 rotate-6 sm:-bottom-10 sm:left-4 sm:size-40 lg:-bottom-[110px] lg:-left-[110px] lg:size-56" tilt={6} order={1} depth={14} />
+              <SceneTile scene="farming" className="absolute bottom-0 right-2 z-20 size-24 -rotate-6 sm:-bottom-10 sm:right-4 sm:size-40 lg:-bottom-[110px] lg:-right-[90px] lg:size-56" tilt={-6} order={2} depth={14} />
               <MockCard className="relative rounded-card p-6 sm:p-7">
               <div className="flex items-center justify-between gap-3">
                 <MonoLabel>{t('common.site.organizers.mock.briefLabel', 'Challenge brief')}</MonoLabel>

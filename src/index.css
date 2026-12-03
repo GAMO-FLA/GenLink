@@ -418,9 +418,9 @@
 
   .site-gradient-blossom {
     background:
-      radial-gradient(120% 80% at 0% 0%, #e4dcff 0%, transparent 60%),
-      radial-gradient(90% 70% at 100% 10%, #e3d7f7 0%, transparent 65%),
-      linear-gradient(180deg, #e8e0fb 0%, #d9e6ee 55%, #bfe6ea 78%, #d6f3ec 100%);
+      radial-gradient(120% 80% at 0% 0%, #cdeebb 0%, transparent 60%),
+      radial-gradient(90% 70% at 100% 10%, #d3f0c4 0%, transparent 65%),
+      linear-gradient(180deg, #d4f1c5 0%, #dcefe3 55%, #c4e9e4 78%, #dcf3ec 100%);
   }
 
   /* Giant footer wordmark: one word in three colour fields, sunk below the page edge. */
