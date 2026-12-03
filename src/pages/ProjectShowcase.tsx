@@ -239,9 +239,8 @@ const ProjectShowcase = () => {
       <Header />
       
       {/* Exhibition Hero Section */}
-      <section className="pt-32 pb-24 relative overflow-hidden">
+      <section className="pt-32 pb-24 relative overflow-hidden bg-section-muted">
         <div className="absolute inset-0">
-          <div className="absolute inset-0 bg-gradient-to-tr from-primary/5 via-accent/5 to-transparent" />
           <div className="absolute top-1/4 right-1/4 w-96 h-96 bg-accent/10 rounded-full blur-3xl" />
           <div className="absolute bottom-1/4 left-1/4 w-96 h-96 bg-primary/10 rounded-full blur-3xl" />
         </div>
@@ -279,7 +278,7 @@ const ProjectShowcase = () => {
                 <div className="flex-1">
                   <div className="flex items-center gap-3 mb-4">
                     {project.categories && project.categories.length > 0 && (
-                      <Badge className="bg-accent/10 text-accent border-accent/20">
+                      <Badge className="bg-accent/10 text-accent dark:text-accent-400 border-accent/20">
                         {project.categories[0]}
                       </Badge>
                     )}
@@ -339,7 +338,7 @@ const ProjectShowcase = () => {
       </section>
 
       {/* Project Content */}
-      <section className="py-16">
+      <section className="py-16 bg-background">
         <div className="container mx-auto px-4">
           <div className="max-w-5xl mx-auto space-y-12">
             

@@ -51,7 +51,7 @@ export const PersonListItem = ({
           )}
         </div>
 
-        <div className="flex items-center gap-1 text-xs font-semibold text-accent">
+        <div className="flex items-center gap-1 text-xs font-semibold text-accent dark:text-accent-400">
           <Award className="h-3.5 w-3.5" />
           <span>{score} XP</span>
         </div>

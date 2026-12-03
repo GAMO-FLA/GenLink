@@ -14,10 +14,9 @@ const Challenges = () => {
       <Header />
       
       {/* Enhanced Minimal Header */}
-      <section className="pt-24 pb-12 relative overflow-hidden">
+      <section className="pt-24 pb-12 relative overflow-hidden bg-section-muted">
         {/* Subtle Background */}
         <div className="absolute inset-0">
-          <div className="absolute inset-0 bg-gradient-to-r from-accent/5 via-transparent to-primary/5" />
           <div
             initial={{ opacity: 0, scale: 0.8 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -48,7 +47,7 @@ const Challenges = () => {
       <PublicChallenges />
 
       {/* Call to Action */}
-      <section className="py-20 relative">
+      <section className="py-20 relative bg-background">
         <div className="container mx-auto px-4">
           <div
             initial={{ opacity: 0, y: 20 }}
@@ -65,7 +64,7 @@ const Challenges = () => {
             </p>
             <Button 
               size="lg" 
-              className="bg-primary hover:bg-primary/90 text-primary-foreground font-medium px-8 py-4 text-lg rounded-lg shadow-modern hover:shadow-lg transition-all duration-200"
+              className="bg-primary dark:bg-foreground hover:bg-primary/90 text-primary-foreground font-medium px-8 py-4 text-lg rounded-lg shadow-modern hover:shadow-lg transition-all duration-200"
               onClick={() => window.location.href = '/signup'}
             >
               {t('common.actions.getStarted', 'Get Started')}

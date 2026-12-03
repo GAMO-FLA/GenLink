@@ -179,7 +179,7 @@ const UserProfile = () => {
           {/* Header Card */}
           <div className="bg-card border rounded-xl overflow-hidden shadow-sm">
             {/* Cover */}
-            <div className="h-32 bg-gradient-to-r from-primary/10 via-primary/5 to-accent/10" />
+            <div className="h-32 bg-section-muted" />
             
             {/* Profile Info */}
             <div className="px-6 md:px-8 pb-6 md:pb-8">

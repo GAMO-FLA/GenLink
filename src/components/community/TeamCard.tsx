@@ -80,7 +80,7 @@ export const TeamCard = ({
           {/* Challenge Title */}
           {challengeTitle && (
             <div className="flex items-center text-muted-foreground text-xs mb-2">
-              <TrendingUp className="w-3 h-3 mr-1 text-primary" />
+              <TrendingUp className="w-3 h-3 mr-1 text-primary dark:text-foreground" />
               <span className="line-clamp-1">{challengeTitle}</span>
             </div>
           )}
@@ -96,7 +96,7 @@ export const TeamCard = ({
           <div className="mb-3">
             <div className="flex justify-between items-center text-sm mb-1">
               <span className="text-muted-foreground">Members</span>
-              <span className={`font-semibold ${isNearlyFull ? 'text-orange-500' : 'text-accent'}`}>
+              <span className={`font-semibold ${isNearlyFull ? 'text-orange-500' : 'text-accent dark:text-accent-400'}`}>
                 {currentMembers}/{maxMembers}
               </span>
             </div>

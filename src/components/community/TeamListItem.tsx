@@ -35,7 +35,7 @@ export const TeamListItem = ({
           </h3>
           {challengeTitle && (
             <div className="flex items-center text-muted-foreground text-sm mb-1">
-              <TrendingUp className="w-3 h-3 mr-1 text-primary flex-shrink-0" />
+              <TrendingUp className="w-3 h-3 mr-1 text-primary dark:text-foreground flex-shrink-0" />
               <span className="truncate">{challengeTitle}</span>
             </div>
           )}

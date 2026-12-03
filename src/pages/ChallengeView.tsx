@@ -407,7 +407,7 @@ const handleJoinAsTeam = async (teamId: string) => {
 
   if (isLoading) {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-100 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
+    <div className="min-h-screen bg-background">
       <Header />
       <ChallengeSkeleton />
     </div>
@@ -416,11 +416,11 @@ const handleJoinAsTeam = async (teamId: string) => {
 
   if (accessDenied) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-100 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
+      <div className="min-h-screen bg-background">
         <Header />
         <div className="container mx-auto px-4 py-24 text-center max-w-lg">
-          <div className="mx-auto w-16 h-16 bg-slate-100 dark:bg-slate-800 rounded-full flex items-center justify-center mb-6">
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>
+          <div className="mx-auto w-16 h-16 bg-muted rounded-full flex items-center justify-center mb-6">
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8 text-muted-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>
           </div>
           <h2 className="text-2xl font-bold text-slate-900 dark:text-white">
             {t('common.challengeView.privateChallenge', 'Private Challenge')}
@@ -454,11 +454,11 @@ const handleJoinAsTeam = async (teamId: string) => {
 
   if (!challenge) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-100 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
+      <div className="min-h-screen bg-background">
         <Header />
         <div className="container mx-auto px-4 py-24 text-center max-w-lg">
-          <div className="mx-auto w-16 h-16 bg-slate-100 dark:bg-slate-800 rounded-full flex items-center justify-center mb-6">
-            <Trophy className="h-8 w-8 text-slate-400" />
+          <div className="mx-auto w-16 h-16 bg-muted rounded-full flex items-center justify-center mb-6">
+            <Trophy className="h-8 w-8 text-muted-foreground" />
           </div>
           <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">{t('common.challengeView.challengeNotFound', 'Challenge not found')}</h2>
           <p className="mt-3 text-sm sm:text-base text-slate-600 dark:text-slate-400">{t('common.challengeView.challengeNotFoundDesc', "The challenge you're looking for doesn't exist or has been removed.")}</p>
@@ -475,7 +475,7 @@ const handleJoinAsTeam = async (teamId: string) => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-100 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
+    <div className="min-h-screen bg-background">
       <Header />
       <div className="pt-16">
         <div
@@ -607,11 +607,11 @@ const handleJoinAsTeam = async (teamId: string) => {
           
           {/* Main Content */}
           <div className="container mx-auto px-4 mt-10">
-            <div className="bg-white dark:bg-slate-900 rounded-t-xl border border-slate-200 dark:border-slate-800 shadow-lg">
+            <div className="bg-card rounded-t-xl border border-border shadow-sm">
               {/* Organizer and Action Row */}
               <div className="p-4 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-200 dark:border-slate-700 gap-4">
                 <div className="flex items-center">
-                  <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-slate-100 dark:bg-slate-800 flex-shrink-0 mr-3 sm:mr-4 overflow-hidden">
+                  <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-muted flex-shrink-0 mr-3 sm:mr-4 overflow-hidden">
                     {challenge.organizerLogo ? (
                       <img 
                         src={challenge.organizerLogo} 
@@ -619,7 +619,7 @@ const handleJoinAsTeam = async (teamId: string) => {
                         className="w-full h-full object-contain"
                       />
                     ) : (
-                      <div className="w-full h-full flex items-center justify-center bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 font-bold text-sm sm:text-base">
+                      <div className="w-full h-full flex items-center justify-center bg-muted text-muted-foreground font-bold text-sm sm:text-base">
                         {challenge.organizer.charAt(0)}
                       </div>
                     )}
@@ -634,7 +634,7 @@ const handleJoinAsTeam = async (teamId: string) => {
                   <Button 
                     variant="outline" 
                     size="sm" 
-                    className="gap-1.5 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white flex-1 sm:flex-none"
+                    className="gap-1.5 border-border hover:bg-muted text-foreground hover:text-slate-900 dark:hover:text-white flex-1 sm:flex-none"
                     onClick={() => {
                       const url = `${window.location.origin}/challenge/${id}`;
                       copyToClipboard(url);
@@ -680,7 +680,7 @@ const handleJoinAsTeam = async (teamId: string) => {
                           disabled={isJoining}
                           variant="outline"
                           size="sm"
-                          className="gap-1.5 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 flex-1 sm:flex-none"
+                          className="gap-1.5 border-border text-foreground hover:bg-muted flex-1 sm:flex-none"
                         >
                           <UserPlus className="h-4 w-4" />
                           <span className="hidden sm:inline">{t('common.challengeView.joinAsTeam', 'Join as Team')}</span>
@@ -768,7 +768,7 @@ const handleJoinAsTeam = async (teamId: string) => {
                     </div>
                     
                     <div className="space-y-6">
-                      <div className="bg-slate-50 dark:bg-slate-800 rounded-lg p-6 border border-slate-200 dark:border-slate-700">
+                      <div className="bg-muted/20 rounded-lg p-6 border border-border">
                         <h4 className="text-lg font-semibold mb-4 text-slate-900 dark:text-white">{t('common.challengeView.challengeDetails', 'Challenge Details')}</h4>
                         <div className="space-y-4">
                           <div>
@@ -817,7 +817,7 @@ const handleJoinAsTeam = async (teamId: string) => {
                             <p className="text-sm text-slate-500 dark:text-slate-400">{t('common.challengeView.categories', 'Categories')}</p>
                             <div className="flex flex-wrap gap-1 mt-1">
                               {challenge.categories.map(category => (
-                                <span key={category} className="px-2 py-1 rounded-md bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-medium">
+                                <span key={category} className="px-2 py-1 rounded-md bg-muted text-foreground text-xs font-medium">
                                   {category}
                                 </span>
                               ))}
@@ -862,7 +862,7 @@ const handleJoinAsTeam = async (teamId: string) => {
                             {challenge.judges.map((judge, index) => (
                               <div key={index} className="flex items-start space-x-3 p-4 bg-muted/20 rounded-lg border border-border">
                                 <Avatar className="h-10 w-10">
-                                  <AvatarFallback className="bg-accent/10 text-accent">{judge.name ? judge.name.charAt(0) : '?'}</AvatarFallback>
+                                  <AvatarFallback className="bg-accent/10 text-accent dark:text-accent-400">{judge.name ? judge.name.charAt(0) : '?'}</AvatarFallback>
                                 </Avatar>
                                 <div>
                                   <h4 className="font-medium text-foreground">{judge.name || t('common.challengeView.unknownJudge', 'Unknown Judge')}</h4>
@@ -899,7 +899,7 @@ const handleJoinAsTeam = async (teamId: string) => {
                       {challenge.timeline && challenge.timeline.length > 0 ? (
                         <div className="relative">
                           {/* Timeline connector line */}
-                          <div className="absolute h-full w-px bg-gray-200 left-4"></div>
+                          <div className="absolute h-full w-px bg-border left-4"></div>
                           
                           {/* Timeline items */}
                           <div className="space-y-6">
@@ -909,7 +909,7 @@ const handleJoinAsTeam = async (teamId: string) => {
                                 <Calendar className="h-4 w-4 text-white" />
                               </div>
                               <h4 className="font-medium">{t('common.challengeView.challengeLaunch', 'Challenge Launch')}</h4>
-                              <p className="text-sm text-gray-500">
+                              <p className="text-sm text-muted-foreground">
                                 {challenge.createdAt && isValid(challenge.createdAt)
                                   ? format(challenge.createdAt, 'MMMM d, yyyy')
                                   : t('common.challengeView.dateNotAvailable', 'Date not available')}
@@ -919,12 +919,12 @@ const handleJoinAsTeam = async (teamId: string) => {
                             {/* Timeline phases */}
                             {challenge.timeline.map((phase, index) => (
                               <div key={index} className="relative pl-12">
-                                <div className="absolute left-0 w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center">
-                                  <BarChart2 className="h-4 w-4 text-gray-600" />
+                                <div className="absolute left-0 w-8 h-8 rounded-full bg-muted flex items-center justify-center">
+                                  <BarChart2 className="h-4 w-4 text-muted-foreground" />
                                 </div>
                                 <h4 className="font-medium">{phase.phase}</h4>
                                 {phase.startDate && phase.endDate ? (
-                                  <p className="text-sm text-gray-500">
+                                  <p className="text-sm text-muted-foreground">
                                     {isValid(new Date(phase.startDate)) && isValid(new Date(phase.endDate)) 
                                       ? `${format(new Date(phase.startDate), 'MMM d')} - ${format(new Date(phase.endDate), 'MMM d, yyyy')}`
                                       : t('common.challengeView.dateRangeNotAvailable', 'Date range not available')}
@@ -942,17 +942,17 @@ const handleJoinAsTeam = async (teamId: string) => {
                               {challenge.timeline.length > 0 && 
                                challenge.timeline[challenge.timeline.length - 1].endDate && 
                                isValid(new Date(challenge.timeline[challenge.timeline.length - 1].endDate)) ? (
-                                <p className="text-sm text-gray-500">
+                                <p className="text-sm text-muted-foreground">
                                   After {format(new Date(challenge.timeline[challenge.timeline.length - 1].endDate), 'MMMM d, yyyy')}
                                 </p>
                               ) : (
-                                <p className="text-sm text-gray-500">{t('common.challengeView.dateTbd', 'Date to be determined')}</p>
+                                <p className="text-sm text-muted-foreground">{t('common.challengeView.dateTbd', 'Date to be determined')}</p>
                               )}
                             </div>
                           </div>
                         </div>
                       ) : (
-                        <div className="text-gray-500">{t('common.challengeView.noTimeline', 'No detailed timeline provided for this challenge.')}</div>
+                        <div className="text-muted-foreground">{t('common.challengeView.noTimeline', 'No detailed timeline provided for this challenge.')}</div>
                       )}
                     </div>
                     
@@ -1043,12 +1043,12 @@ const handleJoinAsTeam = async (teamId: string) => {
                             {challenge.prizeDistribution.additional.map((prize, index) => (
                               <div key={index} className="flex justify-between items-center bg-card shadow-sm border border-border p-4 rounded-lg">
                                 <div className="flex items-center">
-                                  <div className="w-10 h-10 rounded-full bg-accent/10 flex items-center justify-center text-accent mr-3">
+                                  <div className="w-10 h-10 rounded-full bg-accent/10 flex items-center justify-center text-accent dark:text-accent-400 mr-3">
                                     <Award className="h-5 w-5" />
                                   </div>
                                   <span className="font-medium text-foreground">{prize.name || t('common.challengeView.specialPrize', 'Special Prize')}</span>
                                 </div>
-                                <span className="text-accent font-bold text-lg">{formatCurrency(Number(prize.amount || 0), challenge.currency)}</span>
+                                <span className="text-accent dark:text-accent-400 font-bold text-lg">{formatCurrency(Number(prize.amount || 0), challenge.currency)}</span>
                               </div>
                             ))}
                           </div>
@@ -1059,11 +1059,11 @@ const handleJoinAsTeam = async (teamId: string) => {
                       {challenge.prize && (
                         <div className="mt-8 bg-accent/5 p-6 rounded-lg border border-accent/20">
                           <h4 className="text-lg font-semibold mb-3 flex items-center text-foreground">
-                            <BriefcaseBusiness className="h-5 w-5 mr-2 text-accent" />
+                            <BriefcaseBusiness className="h-5 w-5 mr-2 text-accent dark:text-accent-400" />
                             {t('common.challengeView.additionalOpportunities', 'Additional Opportunities')}
                           </h4>
                         <div className="flex items-center">
-                            <svg className="h-4 w-4 text-accent mr-2" viewBox="0 0 20 20" fill="currentColor">
+                            <svg className="h-4 w-4 text-accent dark:text-accent-400 mr-2" viewBox="0 0 20 20" fill="currentColor">
                                 <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
                             </svg>
                             <p className="text-muted-foreground">{challenge.prize}</p>
@@ -1075,7 +1075,7 @@ const handleJoinAsTeam = async (teamId: string) => {
                     <div>
                       <div className="bg-muted/20 rounded-lg p-6 border border-border">
                         <h4 className="text-lg font-semibold mb-4 text-foreground">{t('common.challengeView.totalPrizePool', 'Total Prize Pool')}</h4>
-                        <p className="text-3xl font-bold text-accent">
+                        <p className="text-3xl font-bold text-accent dark:text-accent-400">
                           {formatCurrency(challenge.total_prize, challenge.currency)}
                         </p>
                         
@@ -1091,7 +1091,7 @@ const handleJoinAsTeam = async (teamId: string) => {
                         <div className="mt-6 bg-muted/20 rounded-lg p-6 border border-border">
                           <h4 className="text-lg font-semibold mb-3 text-foreground">{t('common.challengeView.submissionDeadline', 'Submission Deadline')}</h4>
                           <div className="flex items-center text-foreground">
-                            <CalendarDays className="h-5 w-5 mr-2 text-accent" />
+                            <CalendarDays className="h-5 w-5 mr-2 text-accent dark:text-accent-400" />
                             <p className="font-medium">
                               {format(new Date(challenge.deadline), 'MMMM d, yyyy')}
                             </p>
@@ -1124,11 +1124,11 @@ const handleJoinAsTeam = async (teamId: string) => {
                             <div key={index} className="bg-card border border-border rounded-lg p-4 flex items-center justify-between">
                               <div className="flex items-center">
                                 {resource.type === 'link' ? (
-                                  <Link2 className="h-5 w-5 mr-3 text-accent" />
+                                  <Link2 className="h-5 w-5 mr-3 text-accent dark:text-accent-400" />
                                 ) : resource.type === 'api' ? (
-                                  <Copy className="h-5 w-5 mr-3 text-accent" />
+                                  <Copy className="h-5 w-5 mr-3 text-accent dark:text-accent-400" />
                                 ) : (
-                                    <Download className="h-5 w-5 mr-3 text-accent" />
+                                    <Download className="h-5 w-5 mr-3 text-accent dark:text-accent-400" />
                                 )}
                                 <div>
                                   <h4 className="font-medium text-foreground">{resource.title}</h4>
@@ -1148,7 +1148,7 @@ const handleJoinAsTeam = async (teamId: string) => {
                           ))}
                         </div>
                       ) : (
-                        <div className="text-gray-500">{t('common.challengeView.noResources', 'No resources have been provided for this challenge.')}</div>
+                        <div className="text-muted-foreground">{t('common.challengeView.noResources', 'No resources have been provided for this challenge.')}</div>
                       )}
                       
                       {challenge.faq && challenge.faq.length > 0 && (
@@ -1206,7 +1206,7 @@ const handleJoinAsTeam = async (teamId: string) => {
                                     {related.title}
                                   </h5>
                                   <p className="text-xs text-muted-foreground">{related.organizer}</p>
-                                  <p className="text-xs font-medium text-accent">{related.prize}</p>
+                                  <p className="text-xs font-medium text-accent dark:text-accent-400">{related.prize}</p>
                                 </div>
                               </div>
                             ))}
@@ -1293,7 +1293,7 @@ const handleJoinAsTeam = async (teamId: string) => {
                               <div className="flex items-center gap-3">
                                 <div className="text-right">
                                   {challenge.awards.second.score != null && (
-                                    <Badge className="bg-slate-100 text-slate-800 dark:bg-slate-700 dark:text-slate-300 border-0 mb-1">
+                                    <Badge className="bg-muted text-foreground border-0 mb-1">
                                       <Star className="h-3 w-3 mr-1 fill-current" />
                                       {challenge.awards.second.score}/100
                                     </Badge>
@@ -1302,7 +1302,7 @@ const handleJoinAsTeam = async (teamId: string) => {
                                     {formatCurrency(challenge.awards.second.prize || 0, challenge.currency)}
                                   </p>
                                 </div>
-                                {challenge.awards.second.projectId && <ArrowRight className="h-5 w-5 text-slate-400" />}
+                                {challenge.awards.second.projectId && <ArrowRight className="h-5 w-5 text-muted-foreground" />}
                               </div>
                             </div>
                           )}
@@ -1389,7 +1389,7 @@ const handleJoinAsTeam = async (teamId: string) => {
                       
                       {/* Sidebar */}
                       <div>
-                        <div className="bg-slate-50 dark:bg-slate-800 rounded-lg p-6 border border-slate-200 dark:border-slate-700">
+                        <div className="bg-muted/20 rounded-lg p-6 border border-border">
                           <h4 className="text-lg font-semibold mb-4 text-slate-900 dark:text-white">{t('common.challengeView.resultsSummary', 'Results Summary')}</h4>
                           <div className="space-y-4">
                             {challenge.scoresReleasedAt && (
@@ -1433,7 +1433,7 @@ const handleJoinAsTeam = async (teamId: string) => {
       {/* Team Join Modal */}
       {showTeamJoinModal && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white dark:bg-slate-900 rounded-lg p-6 w-full max-w-md">
+          <div className="bg-card border border-border shadow-sm rounded-lg p-6 w-full max-w-md">
             <h3 className="text-lg font-semibold text-slate-900 dark:text-white mb-4">
               {t('common.challengeView.joinAsTeamTitle', 'Join Challenge as Team')}
             </h3>
@@ -1445,7 +1445,7 @@ const handleJoinAsTeam = async (teamId: string) => {
               {userTeams.map(team => (
                 <div 
                   key={team.id}
-                  className="p-3 border border-slate-200 dark:border-slate-700 rounded-lg cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800"
+                  className="p-3 border border-border rounded-lg cursor-pointer hover:bg-muted"
                   onClick={() => handleJoinAsTeam(team.id)}
                 >
                   <div className="flex items-center justify-between">
@@ -1483,19 +1483,19 @@ const handleJoinAsTeam = async (teamId: string) => {
 const ChallengeSkeleton = () => (
   <div className="pt-16"> {/* Add padding top to account for the fixed header */}
     {/* Header skeleton */}
-    <div className="w-full h-48 sm:h-56 md:h-72 bg-slate-200 dark:bg-slate-800 animate-pulse relative mb-10">
+    <div className="w-full h-48 sm:h-56 md:h-72 bg-muted animate-pulse relative mb-10">
       <div className="absolute inset-0 flex items-center justify-center">
         <div className="container mx-auto px-4 text-center">
-          <Skeleton className="h-8 sm:h-10 md:h-12 w-3/4 max-w-2xl mx-auto mb-4 bg-slate-300 dark:bg-slate-700" />
+          <Skeleton className="h-8 sm:h-10 md:h-12 w-3/4 max-w-2xl mx-auto mb-4 bg-muted" />
           <div className="flex justify-center gap-2 sm:gap-3 mb-4 sm:mb-6">
-            <Skeleton className="h-5 sm:h-6 w-16 sm:w-20 bg-slate-300 dark:bg-slate-700" />
-            <Skeleton className="h-5 sm:h-6 w-20 sm:w-24 bg-slate-300 dark:bg-slate-700" />
-            <Skeleton className="h-5 sm:h-6 w-12 sm:w-16 bg-slate-300 dark:bg-slate-700" />
+            <Skeleton className="h-5 sm:h-6 w-16 sm:w-20 bg-muted" />
+            <Skeleton className="h-5 sm:h-6 w-20 sm:w-24 bg-muted" />
+            <Skeleton className="h-5 sm:h-6 w-12 sm:w-16 bg-muted" />
           </div>
           <div className="flex justify-center gap-3 sm:gap-4">
-            <Skeleton className="h-3 sm:h-4 w-24 sm:w-32 bg-slate-300 dark:bg-slate-700" />
-            <Skeleton className="h-3 sm:h-4 w-20 sm:w-28 bg-slate-300 dark:bg-slate-700" />
-            <Skeleton className="h-3 sm:h-4 w-32 sm:w-40 bg-slate-300 dark:bg-slate-700" />
+            <Skeleton className="h-3 sm:h-4 w-24 sm:w-32 bg-muted" />
+            <Skeleton className="h-3 sm:h-4 w-20 sm:w-28 bg-muted" />
+            <Skeleton className="h-3 sm:h-4 w-32 sm:w-40 bg-muted" />
           </div>
         </div>
       </div>

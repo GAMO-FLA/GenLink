@@ -69,7 +69,7 @@ export const EventListItem = ({
             </div>
           ) : (
             <div className="w-20 h-20 md:w-24 md:h-24 rounded-lg bg-gradient-to-br from-primary/10 via-accent/10 to-primary/5 border border-primary/10 dark:border-primary/20 flex items-center justify-center">
-              <Calendar className="w-6 h-6 md:w-8 md:h-8 text-primary/40 dark:text-slate-400" />
+              <Calendar className="w-6 h-6 md:w-8 md:h-8 text-primary/40 dark:text-muted-foreground" />
             </div>
           )}
         </div>

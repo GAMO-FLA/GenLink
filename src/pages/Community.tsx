@@ -47,7 +47,7 @@ const Community = () => {
       <Header />
       
       {/* Tabs Section */}
-      <section className="pt-24 pb-24 relative">
+      <section className="pt-24 pb-24 relative bg-background">
         <div className="container mx-auto px-4">
           <Tabs 
             value={activeTab} 

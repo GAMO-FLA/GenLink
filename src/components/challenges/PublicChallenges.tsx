@@ -395,7 +395,7 @@ export default function PublicChallenges() {
               }}
             />
             {challenge.featured && (
-              <Badge className="absolute top-1 right-1 bg-primary text-white text-xs px-1.5 py-0">
+              <Badge className="absolute top-1 right-1 bg-primary dark:bg-foreground text-white dark:text-background text-xs px-1.5 py-0">
                 <Trophy className="w-3 h-3 mr-0.5" />
                 {t('common.challenges.featured', 'Featured')}
               </Badge>
@@ -415,7 +415,7 @@ export default function PublicChallenges() {
                   {challenge.title}
                 </h3>
               </div>
-              <div className="text-sm font-semibold text-primary flex-shrink-0">
+              <div className="text-sm font-semibold text-primary dark:text-foreground flex-shrink-0">
                 {challenge.total_prize > 0 ? formatCurrency(challenge.total_prize, challenge.currency) : challenge.prize}
               </div>
             </div>
@@ -478,7 +478,7 @@ export default function PublicChallenges() {
               {challenge.skills && challenge.skills.length > 0 && (
                 <div className="flex items-center gap-1">
                   {challenge.skills.slice(0, 2).map(skill => (
-                    <span key={skill} className="px-1.5 py-0.5 bg-accent/10 text-accent rounded text-xs">
+                    <span key={skill} className="px-1.5 py-0.5 bg-accent/10 text-accent dark:text-accent-400 rounded text-xs">
                       {skill}
                     </span>
                   ))}
@@ -504,10 +504,10 @@ export default function PublicChallenges() {
       className="text-center py-16 bg-card rounded-lg border border-border"
     >
       <div className="mx-auto w-20 h-20 bg-muted rounded-full flex items-center justify-center mb-4">
-        <Search className="h-8 w-8 text-gray-400" />
+        <Search className="h-8 w-8 text-muted-foreground" />
       </div>
       <h3 className="text-xl font-semibold mb-2">{t('common.emptyStates.noChallenges', 'No challenges yet')}</h3>
-      <p className="text-gray-500 max-w-md mx-auto mb-6">
+      <p className="text-muted-foreground max-w-md mx-auto mb-6">
         {t('common.challenges.noChallengesHint', "We couldn't find any challenges matching your current filters. Try adjusting your search criteria.")}
       </p>
       <Button 
@@ -566,7 +566,7 @@ export default function PublicChallenges() {
               <EmptyState />
             ) : (
               <>
-                <div className="flex justify-between items-center mb-4 text-sm text-gray-500">
+                <div className="flex justify-between items-center mb-4 text-sm text-muted-foreground">
                   <span>{t('common.projects.showing', 'Showing')} {filteredChallenges.length} {t('common.challenges.challengesLabel', 'challenges')}</span>
                 </div>
               

@@ -162,7 +162,7 @@ export const TeamsTab = () => {
               <SlidersHorizontal className="h-4 w-4 mr-2" />
               {t('common.community.filters', 'Filters')}
               {(availabilityFilter !== 'All' || submissionFilter !== 'All') && (
-                <span className="ml-2 flex h-2 w-2 rounded-full bg-primary" />
+                <span className="ml-2 flex h-2 w-2 rounded-full bg-primary dark:bg-foreground" />
               )}
             </Button>
           </PopoverTrigger>

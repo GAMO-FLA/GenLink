@@ -184,7 +184,7 @@ export const EventsTab = () => {
               <SlidersHorizontal className="h-4 w-4 mr-2" />
               {t('common.community.filters', 'Filters')}
               {(typeFilter !== 'All' || categoryFilter !== 'All' || dateFilter !== 'All') && (
-                <span className="ml-2 flex h-2 w-2 rounded-full bg-primary" />
+                <span className="ml-2 flex h-2 w-2 rounded-full bg-primary dark:bg-foreground" />
               )}
             </Button>
           </PopoverTrigger>

@@ -81,7 +81,7 @@ export const EventCard = ({
           {/* Calendar Icon */}
           <div className="absolute bottom-3 right-3">
             <div className="w-12 h-12 rounded-full bg-background/80 backdrop-blur-sm flex items-center justify-center shadow-lg">
-              <Calendar className="w-6 h-6 text-accent" />
+              <Calendar className="w-6 h-6 text-accent dark:text-accent-400" />
             </div>
           </div>
         </div>
@@ -97,19 +97,19 @@ export const EventCard = ({
           
           <div className="space-y-2 mb-4">
             <div className="flex items-center text-muted-foreground">
-              <Calendar className="w-4 h-4 mr-3 text-accent flex-shrink-0" />
+              <Calendar className="w-4 h-4 mr-3 text-accent dark:text-accent-400 flex-shrink-0" />
               <span className="text-sm font-medium">{date}</span>
             </div>
             <div className="flex items-center text-muted-foreground">
-              <Clock className="w-4 h-4 mr-3 text-accent flex-shrink-0" />
+              <Clock className="w-4 h-4 mr-3 text-accent dark:text-accent-400 flex-shrink-0" />
               <span className="text-sm">{time}</span>
             </div>
             <div className="flex items-center text-muted-foreground">
-              <MapPin className="w-4 h-4 mr-3 text-accent flex-shrink-0" />
+              <MapPin className="w-4 h-4 mr-3 text-accent dark:text-accent-400 flex-shrink-0" />
               <span className="text-sm line-clamp-1">{location}</span>
             </div>
             <div className="flex items-center text-muted-foreground">
-              <Users className="w-4 h-4 mr-3 text-accent flex-shrink-0" />
+              <Users className="w-4 h-4 mr-3 text-accent dark:text-accent-400 flex-shrink-0" />
               <span className="text-sm">
                 {attendees} {maxAttendees && `/ ${maxAttendees}`} Attendees
               </span>
@@ -117,7 +117,7 @@ export const EventCard = ({
           </div>
           
           <Button 
-            className="w-full group/btn bg-primary hover:bg-primary/90 text-primary-foreground font-medium"
+            className="w-full group/btn bg-primary dark:bg-foreground hover:bg-primary/90 text-primary-foreground font-medium"
             onClick={(e) => {
               e.stopPropagation();
               onClick?.();

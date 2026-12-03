@@ -84,7 +84,7 @@ export const PersonCard = ({
             
             {/* Stats */}
             <div className="flex items-center gap-3 mb-3">
-              <div className="flex items-center text-accent">
+              <div className="flex items-center text-accent dark:text-accent-400">
                 <Award className="w-4 h-4 mr-1" />
                 <span className="text-sm font-semibold">{score}</span>
               </div>
@@ -111,7 +111,7 @@ export const PersonCard = ({
             {badges && badges.length > 0 && (
               <div className="flex flex-wrap gap-1 mb-3 justify-center">
                 {badges.slice(0, 2).map((badge, idx) => (
-                  <span key={idx} className="px-2 py-1 rounded-full bg-accent/10 text-accent text-xs font-medium border border-accent/20">
+                  <span key={idx} className="px-2 py-1 rounded-full bg-accent/10 text-accent dark:text-accent-400 text-xs font-medium border border-accent/20">
                     {badge}
                   </span>
                 ))}

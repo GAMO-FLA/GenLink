@@ -283,7 +283,7 @@ const EventDetails = () => {
               <div className="absolute inset-0 bg-gradient-to-t from-background via-background/50 to-transparent" />
             </div>
           ) : (
-            <div className="relative h-48 md:h-64 rounded-xl overflow-hidden bg-gradient-to-br from-primary/10 via-accent/10 to-primary/5 border border-primary/10 shadow-lg">
+            <div className="relative h-48 md:h-64 rounded-xl overflow-hidden bg-section-muted border border-border shadow-sm">
               <div className="absolute inset-0 flex items-center justify-center">
                 <Calendar className="h-24 w-24 md:h-32 md:w-32 text-primary/20 dark:text-primary/40" />
               </div>

@@ -340,7 +340,7 @@ const Projects = () => {
 
         <div className="flex items-center gap-2 flex-wrap">
           {project.categories && project.categories.length > 0 && (
-            <Badge className="bg-accent/10 text-accent border-accent/20 text-xs">
+            <Badge className="bg-accent/10 text-accent dark:text-accent-400 border-accent/20 text-xs">
               {project.categories[0]}
             </Badge>
           )}
@@ -413,9 +413,8 @@ const Projects = () => {
       <Header />
       
       {/* Smaller Hero Section */}
-      <section className="pt-24 pb-12 relative overflow-hidden">
+      <section className="pt-24 pb-12 relative overflow-hidden bg-section-muted">
         <div className="absolute inset-0">
-          <div className="absolute inset-0 bg-gradient-to-r from-accent/5 via-transparent to-primary/5" />
           <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-accent/10 rounded-full blur-3xl" />
         </div>
 
@@ -432,7 +431,7 @@ const Projects = () => {
       </section>
 
       {/* Main Content */}
-      <section className="py-8 md:py-12">
+      <section className="py-8 md:py-12 bg-background">
         <div className="container mx-auto px-4">
           {/* Search bar - inlined to preserve input focus across re-renders */}
           <div className="mb-8">
