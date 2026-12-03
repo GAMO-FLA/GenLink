@@ -7,6 +7,7 @@ import FeaturedProjects from '@/components/FeaturedProjects';
 import RecentWinners from '@/components/RecentWinners';
 import { FeatureRows } from '@/components/landing/FeatureRows';
 import { WhoItsFor } from '@/components/landing/WhoItsFor';
+import { EducationScene, FarmingScene, HealthScene, MobileMoneyScene } from '@/components/landing/SectorArt';
 import { HairlineList, Heading, Lede, MonoLabel, Panel, PillButton, Section, SiteCard, SiteFAQ, SitePage } from '@/components/site';
 import { SHOW_LIVE_DATA } from '@/config/features';
 import { useI18n } from '@/contexts/I18nContext';
@@ -167,12 +168,12 @@ const Index = () => {
 
       <Section>
         <Panel className="relative flex flex-col items-center px-6 py-16 text-center md:py-24 lg:py-28">
-          {/* Corner art echoing the hero collage; fixed art colours. */}
+          {/* Corner tiles: the hero scenes again; fixed art colours. */}
           <div className="pointer-events-none absolute inset-0 hidden [filter:brightness(var(--site-panel-dim))] md:block" aria-hidden="true">
-            <span className="site-grain absolute -left-10 bottom-10 isolate size-40 rounded-[28px] bg-[linear-gradient(135deg,#ffd23f,#c9e6f6_50%,#8b6bff)] lg:size-48" />
-            <span className="site-grain absolute -bottom-12 left-16 isolate size-36 rounded-[28px] bg-[linear-gradient(200deg,#19e0c7,#1f8fff_55%,#3b2bd6)] lg:left-24 lg:size-44" />
-            <span className="site-grain absolute -right-10 bottom-10 isolate size-40 rounded-[28px] bg-[linear-gradient(150deg,#f6e56b,#9be36a_50%,#2fc98f)] lg:size-48" />
-            <span className="site-grain absolute -bottom-12 right-16 isolate size-36 rounded-[28px] bg-[linear-gradient(180deg,#b9a2ff,#cfd3ff_55%,#e9e4ff)] lg:right-24 lg:size-44" />
+            <span className="site-grain absolute -left-5 bottom-10 isolate size-40 overflow-hidden rounded-[28px] bg-[linear-gradient(135deg,#ffd23f,#c9e6f6_50%,#8b6bff)] lg:size-48"><EducationScene /></span>
+            <span className="site-grain absolute -bottom-12 left-16 isolate size-36 overflow-hidden rounded-[28px] bg-[linear-gradient(200deg,#19e0c7,#1f8fff_55%,#3b2bd6)] lg:left-24 lg:size-44"><HealthScene /></span>
+            <span className="site-grain absolute -right-5 bottom-10 isolate size-40 overflow-hidden rounded-[28px] bg-[linear-gradient(150deg,#f6e56b,#9be36a_50%,#2fc98f)] lg:size-48"><FarmingScene /></span>
+            <span className="site-grain absolute -bottom-12 right-16 isolate size-36 overflow-hidden rounded-[28px] bg-[linear-gradient(180deg,#b9a2ff,#cfd3ff_55%,#e9e4ff)] lg:right-24 lg:size-44"><MobileMoneyScene /></span>
           </div>
           <Heading level={2} className="relative max-w-[14ch]">
             {t('common.site.home.ctaTitle', 'Your next challenge starts here')}

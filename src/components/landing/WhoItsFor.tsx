@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { Heading, MonoLabel, PillButton, PillTabs, Section } from '@/components/site';
 import { useI18n } from '@/contexts/I18nContext';
+import { BuilderScene, PodiumScene, TeamScene } from './SectorArt';
 
 interface Story {
   value: string;
@@ -15,55 +16,6 @@ interface Story {
   points: string[];
   art: string;
   figure: ReactNode;
-}
-
-const FIGURE = 'absolute right-[8%] top-[9%] w-[46%] max-w-[250px]';
-
-/** Linked nodes: one builder among many. */
-function NetworkFigure() {
-  return (
-    <svg className={FIGURE} viewBox="0 0 200 110" fill="none" aria-hidden="true">
-      <g stroke="#fff" strokeOpacity="0.85" strokeWidth="1.5" strokeLinecap="round">
-        <path d="M16 78 L74 26 L132 70 L184 18" />
-        <path d="M74 26 L104 100 L132 70" />
-      </g>
-      <g fill="#fff">
-        <circle cx="16" cy="78" r="7" />
-        <circle cx="74" cy="26" r="10" />
-        <circle cx="132" cy="70" r="7" />
-        <circle cx="184" cy="18" r="5" />
-        <circle cx="104" cy="100" r="5" />
-      </g>
-    </svg>
-  );
-}
-
-/** Three ranked columns: entries scored and placed. */
-function PodiumFigure() {
-  return (
-    <svg className={FIGURE} viewBox="0 0 200 110" fill="none" aria-hidden="true">
-      <g fill="#fff">
-        <rect x="34" y="52" width="40" height="58" rx="8" fillOpacity="0.55" />
-        <rect x="82" y="22" width="40" height="88" rx="8" />
-        <rect x="130" y="68" width="40" height="42" rx="8" fillOpacity="0.4" />
-        <circle cx="102" cy="8" r="6" />
-      </g>
-    </svg>
-  );
-}
-
-/** Overlapping circles: people forming one team. */
-function CirclesFigure() {
-  return (
-    <svg className={FIGURE} viewBox="0 0 200 110" fill="none" aria-hidden="true">
-      <g stroke="#fff" strokeWidth="1.5">
-        <circle cx="62" cy="56" r="38" fill="#fff" fillOpacity="0.35" />
-        <circle cx="104" cy="56" r="38" fill="#fff" fillOpacity="0.35" />
-        <circle cx="146" cy="56" r="38" fill="#fff" fillOpacity="0.35" />
-      </g>
-      <circle cx="104" cy="56" r="6" fill="#fff" />
-    </svg>
-  );
 }
 
 /** "Who it's for": pill tabs over one wide dark story card per audience. */
@@ -89,7 +41,7 @@ export function WhoItsFor() {
         t('common.site.home.whoParticipantsPoint3', 'Prizes credited to your wallet'),
       ],
       art: 'linear-gradient(140deg, #ffd23f 0%, #c9e6f6 50%, #8b6bff 100%)',
-      figure: <NetworkFigure />,
+      figure: <BuilderScene />,
     },
     {
       value: 'organizers',
@@ -108,7 +60,7 @@ export function WhoItsFor() {
         t('common.site.home.whoOrganizersPoint3', 'Prize distribution, with special awards'),
       ],
       art: 'linear-gradient(140deg, #19e0c7 0%, #2f7bff 55%, #b9a2ff 100%)',
-      figure: <PodiumFigure />,
+      figure: <PodiumScene />,
     },
     {
       value: 'teams',
@@ -127,7 +79,7 @@ export function WhoItsFor() {
         t('common.site.home.whoTeamsPoint3', 'Team prizes go to a team wallet'),
       ],
       art: 'linear-gradient(140deg, #f6e56b 0%, #9be36a 48%, #2fc98f 100%)',
-      figure: <CirclesFigure />,
+      figure: <TeamScene />,
     },
   ];
 
@@ -152,7 +104,7 @@ export function WhoItsFor() {
         aria-label={story.label}
         className="mt-10 grid overflow-hidden rounded-panel border border-transparent bg-[#131619] text-[#fff] dark:border-site-hairline dark:bg-site-sunken lg:grid-cols-2"
       >
-        <div className="flex flex-col items-start p-7 sm:p-10 lg:min-h-[460px] lg:p-14">
+        <div className="flex flex-col items-start p-7 sm:p-10 lg:min-h-[540px] lg:p-14">
           <MonoLabel className="text-[#fff]/70">{story.eyebrow}</MonoLabel>
           <Heading level={3} className="mt-5 max-w-[26ch] !text-[clamp(1.875rem,1.3rem+2.2vw,3rem)] !leading-none text-[#fff]">
             {story.title}
@@ -172,7 +124,10 @@ export function WhoItsFor() {
             className="site-grain relative isolate flex h-full min-h-[320px] [filter:brightness(var(--site-panel-dim))] flex-col justify-end gap-2.5 overflow-hidden rounded-[20px] p-4 animate-in fade-in duration-200 sm:p-8 md:rounded-[28px]"
             style={{ background: story.art }}
           >
-            {story.figure}
+            {/* Illustration: stands on the point cards below it. Decorative. */}
+            <div className="relative -mx-4 -mt-4 min-h-[200px] flex-1 sm:-mx-8 sm:-mt-8 sm:min-h-[230px]" aria-hidden="true">
+              {story.figure}
+            </div>
             {story.points.map((point, i) => (
               <div
                 key={point}

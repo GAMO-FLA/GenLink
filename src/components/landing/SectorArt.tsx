@@ -12,12 +12,12 @@ const HAIR = '#1b1311';
 const CREAM = '#fff3df';
 const SKIN = { deep: '#5a3324', rich: '#7b4a33', warm: '#a46a44' } as const;
 
-function Scene({ children }: { children: ReactNode }) {
+function Scene({ children, wide = false }: { children: ReactNode; wide?: boolean }) {
   return (
     <svg
-      className="absolute inset-0 size-full"
-      viewBox="0 0 200 200"
-      preserveAspectRatio="xMidYMax slice"
+      className={wide ? 'absolute inset-0 size-full overflow-visible' : 'absolute inset-0 size-full'}
+      viewBox={wide ? '0 0 400 200' : '0 0 200 200'}
+      preserveAspectRatio={wide ? 'xMidYMax meet' : 'xMidYMax slice'}
       aria-hidden="true"
       focusable="false"
     >
@@ -118,6 +118,26 @@ export function FarmingScene() {
   );
 }
 
+/** A student in a hoodie and headphones at a laptop, seen across a desk. Centred on x=100. */
+function StudentAtLaptop() {
+  const skin = SKIN.deep;
+  return (
+    <g>
+      <rect x="74" y="98" width="52" height="60" rx="22" fill="#6b4dff" />
+      <path d="M90 100 Q100 112 110 100" stroke="#5a3fe0" strokeWidth="3" fill="none" strokeLinecap="round" />
+      <Head cx={100} cy={78} skin={skin} hair="afro" />
+      <path d="M86 76 Q100 54 114 76" stroke="#ffd23f" strokeWidth="3.2" fill="none" strokeLinecap="round" />
+      <rect x="82" y="73" width="6" height="11" rx="3" fill="#ffd23f" />
+      <rect x="112" y="73" width="6" height="11" rx="3" fill="#ffd23f" />
+      <Sleeve from={[82, 118]} to={[90, 146]} color="#5a3fe0" w={12} />
+      <Sleeve from={[118, 118]} to={[110, 146]} color="#5a3fe0" w={12} />
+      <rect x="66" y="112" width="68" height="40" rx="5" fill="#cfd4dc" />
+      <circle cx="100" cy="132" r="5.5" fill="#fff" opacity=".85" />
+      <rect x="60" y="149" width="80" height="5" rx="2.5" fill="#aab1bb" />
+    </g>
+  );
+}
+
 /** A student at a laptop with a lamp, books and a graduation cap. */
 export function EducationScene() {
   const skin = SKIN.deep;
@@ -137,19 +157,7 @@ export function EducationScene() {
       <rect x="30" y="161" width="140" height="4" fill="#000" opacity=".1" />
       <rect x="30" y="161" width="6" height="39" fill="#e9d6b6" />
       <rect x="164" y="161" width="6" height="39" fill="#e9d6b6" />
-      {/* Student */}
-      <rect x="74" y="98" width="52" height="60" rx="22" fill="#6b4dff" />
-      <path d="M90 100 Q100 112 110 100" stroke="#5a3fe0" strokeWidth="3" fill="none" strokeLinecap="round" />
-      <Head cx={100} cy={78} skin={skin} hair="afro" />
-      <path d="M86 76 Q100 54 114 76" stroke="#ffd23f" strokeWidth="3.2" fill="none" strokeLinecap="round" />
-      <rect x="82" y="73" width="6" height="11" rx="3" fill="#ffd23f" />
-      <rect x="112" y="73" width="6" height="11" rx="3" fill="#ffd23f" />
-      <Sleeve from={[82, 118]} to={[90, 146]} color="#5a3fe0" w={12} />
-      <Sleeve from={[118, 118]} to={[110, 146]} color="#5a3fe0" w={12} />
-      {/* Laptop, seen from behind */}
-      <rect x="66" y="112" width="68" height="40" rx="5" fill="#cfd4dc" />
-      <circle cx="100" cy="132" r="5.5" fill="#fff" opacity=".85" />
-      <rect x="60" y="149" width="80" height="5" rx="2.5" fill="#aab1bb" />
+      <StudentAtLaptop />
       {/* Books */}
       <g transform="translate(-16 0)">
       <rect x="142" y="142" width="36" height="8" rx="2" fill="#19b37a" />
@@ -416,6 +424,131 @@ export function LogisticsScene() {
       <circle cx="108" cy="72" r="11.5" fill={skin} />
       <path d="M95 72 Q95 55 109 55 Q123 55 123 69 L97 75Z" fill="#ffd23f" />
       <path d="M113 63 Q121 63 123 69" stroke="#fff6b8" strokeWidth="3" fill="none" strokeLinecap="round" />
+    </Scene>
+  );
+}
+
+const SANS = 'ui-sans-serif, system-ui, sans-serif';
+
+/** Participants: a builder at a laptop, a shareable project page and prize coins on the desk. */
+export function BuilderScene() {
+  return (
+    <Scene wide>
+      {/* Shareable project page */}
+      <g transform="rotate(4 288 68)">
+        <rect x="236" y="26" width="104" height="80" rx="9" fill="#fff" />
+        <g fill="#d3d9e0">
+          <circle cx="248" cy="38" r="2.6" />
+          <circle cx="257" cy="38" r="2.6" />
+          <circle cx="266" cy="38" r="2.6" />
+        </g>
+        <rect x="246" y="48" width="84" height="32" rx="5" fill="#6aa0ff" />
+        <path d="M246 80 L270 60 L286 72 L300 62 L330 80Z" fill="#2f7bff" />
+        <circle cx="314" cy="58" r="5" fill="#fff6b8" />
+        <rect x="246" y="88" width="52" height="5" rx="2.5" fill="#d3d9e0" />
+        <circle cx="320" cy="92" r="7" fill="#19b37a" />
+        <path d="M316.500 92 L319 94.500 L324 89.500" stroke="#fff" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      </g>
+      {/* Desk */}
+      <rect x="30" y="150" width="340" height="11" rx="5.5" fill={CREAM} />
+      <rect x="50" y="161" width="300" height="4" fill="#000" opacity=".1" />
+      <rect x="60" y="161" width="6" height="39" fill="#e9d6b6" />
+      <rect x="334" y="161" width="6" height="39" fill="#e9d6b6" />
+      <rect x="0" y="198" width="400" height="2" fill="none" />
+      {/* Mug */}
+      <rect x="62" y="132" width="15" height="18" rx="3" fill="#2f7bff" />
+      <path d="M77 137 Q85 138 83 145 Q81 148 77 147" stroke="#2f7bff" strokeWidth="3" fill="none" />
+      {/* Prize coins */}
+      {[0, 1, 2, 3].map((i) => (
+        <rect key={i} x="306" y={144 - i * 6} width="30" height="6.500" rx="3.250" fill={i % 2 === 0 ? '#ffd23f' : '#e6b800'} />
+      ))}
+      <g transform="translate(40 0)">
+        <StudentAtLaptop />
+      </g>
+    </Scene>
+  );
+}
+
+/** Organizers: a host beside the challenge brief, and the winners' podium with a trophy. */
+export function PodiumScene() {
+  const skin = SKIN.warm;
+  return (
+    <Scene wide>
+      {/* Challenge brief board */}
+      <rect x="40" y="22" width="120" height="90" rx="9" fill="#fff" opacity=".88" />
+      <rect x="54" y="36" width="62" height="8" rx="4" fill={INK} opacity=".8" />
+      <rect x="54" y="54" width="90" height="4.500" rx="2.250" fill="#aab1bb" />
+      <rect x="54" y="64" width="74" height="4.500" rx="2.250" fill="#aab1bb" />
+      <rect x="54" y="82" width="46" height="15" rx="7.500" fill="#19b37a" />
+      <circle cx="132" cy="92" r="9" fill="#ffd23f" />
+      {/* Ground */}
+      <rect x="-300" y="176" width="1000" height="40" fill="#1d3fa8" opacity=".35" />
+      {/* Podium */}
+      <rect x="214" y="132" width="48" height="44" rx="4" fill="#fff" opacity=".92" />
+      <rect x="262" y="112" width="48" height="64" rx="4" fill="#6b4dff" />
+      <rect x="310" y="146" width="48" height="30" rx="4" fill="#19b37a" />
+      <g fontFamily={SANS} fontWeight="700" fontSize="22" textAnchor="middle">
+        <text x="238" y="162" fill={INK}>2</text>
+        <text x="286" y="146" fill="#fff">1</text>
+        <text x="334" y="168" fill="#fff">3</text>
+      </g>
+      {/* Trophy */}
+      <path d="M272 76 H300 V88 Q300 100 286 102 Q272 100 272 88Z" fill="#ffd23f" />
+      <path d="M272 80 Q261 80 263 90 Q265 96 273 95" stroke="#ffd23f" strokeWidth="3.500" fill="none" strokeLinecap="round" />
+      <path d="M300 80 Q311 80 309 90 Q307 96 299 95" stroke="#ffd23f" strokeWidth="3.500" fill="none" strokeLinecap="round" />
+      <rect x="283" y="101" width="6" height="7" fill="#e6b800" />
+      <rect x="276" y="107" width="20" height="5" rx="2" fill="#e6b800" />
+      {/* Host, beside the podium */}
+      <g transform="translate(70 0)">
+      <rect x="107" y="128" width="12" height="48" rx="5" fill="#2b2a63" />
+      <rect x="123" y="128" width="12" height="48" rx="5" fill="#2b2a63" />
+      <Shoes x={121} y={177} />
+      <rect x="103" y="88" width="36" height="50" rx="14" fill="#ffd23f" />
+      <path d="M113 90 L121 106 L129 90Z" fill="#fff" />
+      <Head cx={121} cy={72} skin={skin} hair="wrap" wrap="#19b37a" />
+      <Sleeve from={[139, 100]} to={[156, 86]} color="#ffd23f" w={9} />
+      <Hand x={158} y={84} skin={skin} />
+      <rect x="86" y="112" width="24" height="30" rx="3" fill="#6aa0ff" />
+      <rect x="90" y="116" width="16" height="22" rx="1.500" fill="#fff" />
+      <Sleeve from={[104, 100]} to={[100, 126]} color="#e6b800" w={9} />
+      <Hand x={99} y={128} skin={skin} />
+      </g>
+    </Scene>
+  );
+}
+
+/** Teams: three people around a table with a laptop, talking in a team chat. */
+export function TeamScene() {
+  return (
+    <Scene wide>
+      {/* Chat bubbles */}
+      <rect x="74" y="22" width="86" height="36" rx="14" fill="#fff" />
+      <path d="M98 58 L92 72 L112 58Z" fill="#fff" />
+      <rect x="88" y="33" width="50" height="4.500" rx="2.250" fill="#aab1bb" />
+      <rect x="88" y="43" width="34" height="4.500" rx="2.250" fill="#aab1bb" />
+      <rect x="244" y="38" width="86" height="36" rx="14" fill="#6b4dff" />
+      <path d="M306 74 L314 88 L292 74Z" fill="#6b4dff" />
+      <rect x="258" y="49" width="48" height="4.500" rx="2.250" fill="#fff" />
+      <rect x="258" y="59" width="30" height="4.500" rx="2.250" fill="#fff" opacity=".7" />
+      {/* Left teammate */}
+      <rect x="108" y="102" width="44" height="58" rx="20" fill="#6b4dff" />
+      <Head cx={130} cy={82} skin={SKIN.deep} hair="wrap" wrap="#ffd23f" />
+      {/* Centre teammate */}
+      <rect x="178" y="94" width="44" height="66" rx="20" fill="#2f7bff" />
+      <Head cx={200} cy={74} skin={SKIN.rich} hair="afro" />
+      {/* Right teammate */}
+      <rect x="248" y="102" width="44" height="58" rx="20" fill="#2b2a63" />
+      <Head cx={270} cy={82} skin={SKIN.warm} hair="short" />
+      {/* Table and laptop */}
+      <rect x="70" y="150" width="260" height="11" rx="5.500" fill={CREAM} />
+      <rect x="86" y="161" width="228" height="4" fill="#000" opacity=".1" />
+      <rect x="96" y="161" width="6" height="39" fill="#e9d6b6" />
+      <rect x="298" y="161" width="6" height="39" fill="#e9d6b6" />
+      <Hand x={126} y={150} skin={SKIN.deep} />
+      <Hand x={274} y={150} skin={SKIN.warm} />
+      <rect x="172" y="118" width="56" height="34" rx="5" fill="#cfd4dc" />
+      <circle cx="200" cy="135" r="5" fill="#fff" opacity=".85" />
+      <rect x="166" y="149" width="68" height="4.500" rx="2.250" fill="#aab1bb" />
     </Scene>
   );
 }

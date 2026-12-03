@@ -113,7 +113,7 @@ function RosterMock() {
         <MonoLabel>{t('common.site.home.mockTeamLabel', 'Team')}</MonoLabel>
         <StatusTag className="tabular-nums">{t('common.site.home.mockTeamCount', '3 of 4')}</StatusTag>
       </div>
-      <p className="mt-3 text-lg font-semibold tracking-tight">{t('common.site.home.mockTeamName', 'Example team')}</p>
+      <p className="mt-3 text-lg font-semibold tracking-tight">{t('common.site.home.mockTeamName', 'Build your team')}</p>
       <ul className="mt-5 divide-y divide-site-hairline border-y border-site-hairline">
         {rows.map((row) => (
           <li key={row.initial} className="flex items-center gap-3 py-3">
@@ -164,7 +164,7 @@ function SubmissionMock() {
           {t('common.site.home.mockSubmitted', 'Submitted')}
         </StatusTag>
       </div>
-      <p className="mt-3 text-lg font-semibold tracking-tight">{t('common.site.home.mockProjectName', 'Example project')}</p>
+      <p className="mt-3 text-lg font-semibold tracking-tight">{t('common.site.home.mockProjectName', 'Build your project')}</p>
       <ul className="mt-5 space-y-2.5">
         {items.map(([title, note]) => (
           <li key={title} className="flex items-center gap-3 rounded-field border border-site-hairline px-3.5 py-3">
