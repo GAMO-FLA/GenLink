@@ -51,7 +51,7 @@ export function AudienceSplit() {
         titleLine2={t('common.landing.audience.title2', 'two sides of innovation')}
         subtitle={t(
           'common.landing.audience.subtitle',
-          'GenLink connects people who build with organizations that have problems worth solving.'
+          'Builders meet organizations with problems worth solving.'
         )}
       />
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-5xl mx-auto">

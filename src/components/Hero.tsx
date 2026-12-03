@@ -120,7 +120,7 @@ export const Hero = () => {
               <p
                 className="text-xl md:text-2xl text-muted-foreground max-w-3xl mx-auto leading-relaxed text-pretty"
               >
-                {t('common.marketing.heroSubtitle', "Connect with Africa's most innovative minds. Tackle real-world challenges, build cutting-edge solutions, and shape the future of technology.")}
+                {t('common.marketing.heroSubtitle', "Connect with Africa's most innovative minds and tackle real-world challenges.")}
               </p>
 
               {/* CTA Buttons */}

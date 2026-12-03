@@ -28,7 +28,7 @@ export function ChallengeThemes() {
         titleLine2={t('common.landing.themes.title2', 'for Africa and beyond')}
         subtitle={t(
           'common.landing.themes.subtitle',
-          'Organizations bring their real-world problems. These are some of the areas challenges can cover.'
+          'Real problems from real organizations.'
         )}
       />
       <div className="flex flex-wrap justify-center gap-3 max-w-4xl mx-auto">

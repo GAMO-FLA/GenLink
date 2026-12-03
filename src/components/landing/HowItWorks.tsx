@@ -82,7 +82,7 @@ export function HowItWorks() {
         titleLine2={t('common.landing.how.title2', 'in four steps')}
         subtitle={t(
           'common.landing.how.subtitle',
-          'Everything you need to compete happens on GenLink, from forming a team to getting paid.'
+          'Everything you need, from forming a team to getting paid.'
         )}
       />
       <StepsGrid steps={steps} />

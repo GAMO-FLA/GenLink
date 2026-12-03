@@ -31,7 +31,7 @@ export function OrganizersTeaser() {
           <p className="text-lg text-muted-foreground mb-8 text-pretty">
             {t(
               'common.landing.orgTeaser.subtitle',
-              'Put your challenge in front of innovators across the continent and manage it end to end, from brief to payout.'
+              'Reach innovators across Africa and manage your challenge in one place.'
             )}
           </p>
           <div className="flex flex-col sm:flex-row gap-3">

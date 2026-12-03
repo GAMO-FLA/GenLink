@@ -124,7 +124,7 @@ const Organizers = () => {
               <span className="gradient-text-primary">{t('common.organizers.hero.title2', 'into real solutions')}</span>
             </h1>
             <p className="text-lg md:text-xl text-muted-foreground mb-10 max-w-2xl mx-auto leading-relaxed text-pretty">
-              {t('common.organizers.hero.subtitle', 'Host innovation challenges and hackathons on GenLink. Reach builders across Africa and manage everything from the brief to the payout in one place.')}
+              {t('common.organizers.hero.subtitle', 'Host challenges and hackathons. Reach builders across Africa.')}
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link to={SIGNUP_PARTNER}>
