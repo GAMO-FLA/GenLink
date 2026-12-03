@@ -14,17 +14,17 @@ export const Hero = () => {
         gradient="blossom"
         className="grid items-center gap-10 overflow-visible px-6 pb-10 pt-8 sm:px-10 md:pt-10 lg:min-h-[640px] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-6 lg:py-0 lg:pl-14 lg:pr-4 xl:pl-20 xl:pr-8"
       >
-        <div className="max-w-[600px] text-[#131619]">
+        <div className="max-w-[600px] text-[#131619] sm:mx-auto sm:text-center lg:mx-0 lg:text-left">
           <Heading level={1} className="text-[#131619]">
             {t('common.site.home.heroTitle', 'Real Problems, Practical Innovations')}
           </Heading>
-          <p className="site-lede mt-6 max-w-[30rem] text-[#131619]/75">
+          <p className="site-lede mt-6 max-w-[30rem] text-[#131619]/75 sm:mx-auto lg:mx-0">
             {t(
               'common.site.home.heroLede',
               'GenLink is where organizations post innovation challenges and builders team up, submit projects and win prizes.',
             )}
           </p>
-          <div className="mt-8 flex flex-wrap gap-3">
+          <div className="mt-8 flex flex-wrap gap-3 sm:justify-center lg:justify-start">
             <PillButton asChild className="focus-visible:outline-[#131619]">
               <Link to="/signup">{t('common.site.home.heroPrimary', 'Get started')}</Link>
             </PillButton>
