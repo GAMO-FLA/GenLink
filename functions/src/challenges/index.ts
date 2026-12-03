@@ -51,7 +51,7 @@ export const challenges = onCall({ region: config.region }, async (request) => {
     case "revokeInvitation":
       return await handleRevokeInvitation(challengeId, data.invitedUserId);
     case "participantContacts":
-      return await handleParticipantContacts(challengeId, data.userIds);
+      return await handleParticipantContacts(userId, challengeId, challenge, data.userIds);
     default:
       throw new HttpsError("invalid-argument", `Unknown action: ${action}`);
   }
@@ -225,31 +225,45 @@ async function handleRevokeInvitation(challengeId: string, invitedUserId?: strin
 
 /**
  * Contact emails for participants who submitted to this challenge.
- * Only reachable by the challenge's organizers (checked above); emails come from Firebase Auth
- * and are returned only for users with a submission on this challenge.
+ * - Caller must be an organizer of the challenge (checked by the dispatcher) AND approved
+ *   (admin, or an approved partner whose organization is approved).
+ * - Participation is proven by the individual submission document id `${uid}_${challengeId}`,
+ *   which only that user can create (see firestore.rules), never by the client-writable userId field.
+ * - Emails come from Firebase Auth.
  */
-async function handleParticipantContacts(challengeId: string, userIds?: string[]) {
-  const requested = Array.from(new Set((userIds || []).filter((id) => typeof id === "string" && id))).slice(0, 300);
-  if (requested.length === 0) return { success: true, contacts: {} };
-
-  // Keep only users who actually submitted to this challenge
-  const submitted = new Set<string>();
-  for (let i = 0; i < requested.length; i += 30) {
-    const chunk = requested.slice(i, i + 30);
-    const snap = await db.collection("submissions")
-      .where("challengeId", "==", challengeId)
-      .where("userId", "in", chunk)
-      .get();
-    snap.forEach((doc) => {
-      const uid = doc.data().userId;
-      if (uid) submitted.add(uid);
-    });
+async function handleParticipantContacts(
+  callerId: string,
+  challengeId: string,
+  challenge: FirebaseFirestore.DocumentData,
+  userIds?: string[]
+) {
+  const callerDoc = await db.collection("users").doc(callerId).get();
+  const caller = callerDoc.data() || {};
+  let approved = caller.user_type === "admin";
+  if (!approved && caller.user_type === "partner" && caller.status === "approved") {
+    if (challenge.organizationId) {
+      const orgDoc = await db.collection("organizations").doc(challenge.organizationId).get();
+      approved = orgDoc.data()?.status === "approved";
+    } else {
+      approved = true;
+    }
+  }
+  if (!approved) {
+    throw new HttpsError("permission-denied", "Only approved organizers can view participant contacts");
   }
 
+  const requested = Array.from(new Set((userIds || []).filter((id) => typeof id === "string" && id && !id.includes("/")))).slice(0, 300);
+  if (requested.length === 0) return { success: true, contacts: {} };
+
+  const refs = requested.map((uid) => db.collection("submissions").doc(`${uid}_${challengeId}`));
+  const submissionDocs = await db.getAll(...refs);
+  const submitted = submissionDocs
+    .filter((snap) => snap.exists && snap.data()?.challengeId === challengeId)
+    .map((snap) => snap.id.slice(0, snap.id.length - challengeId.length - 1));
+
   const contacts: Record<string, string> = {};
-  const uids = Array.from(submitted);
-  for (let i = 0; i < uids.length; i += 100) {
-    const result = await admin.auth().getUsers(uids.slice(i, i + 100).map((uid) => ({ uid })));
+  for (let i = 0; i < submitted.length; i += 100) {
+    const result = await admin.auth().getUsers(submitted.slice(i, i + 100).map((uid) => ({ uid })));
     result.users.forEach((u) => {
       if (u.email) contacts[u.uid] = u.email;
     });
