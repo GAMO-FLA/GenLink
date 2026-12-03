@@ -77,6 +77,8 @@ const TeamDetails = () => {
   const [requesting, setRequesting] = useState(false);
   const [teamEvents, setTeamEvents] = useState<Event[]>([]);
   const [loadingEvents, setLoadingEvents] = useState(false);
+  // Presentational: lets the page tell "no events" from "events could not be read" (signed-out visitors are denied).
+  const [eventsUnavailable, setEventsUnavailable] = useState(false);
 
   useEffect(() => {
     const fetchTeamDetails = async () => {
@@ -168,6 +170,7 @@ const TeamDetails = () => {
           // Fetch events created by team members (events are isolated, but we show events by team members)
           try {
             setLoadingEvents(true);
+            setEventsUnavailable(false);
             // Get team member IDs
             const membersSnap = await getDocs(collection(db, 'teams', id, 'members'));
             const memberIds = membersSnap.docs.map(doc => doc.id);
@@ -199,6 +202,7 @@ const TeamDetails = () => {
             }
           } catch (err) {
             console.error('Error fetching team member events:', err);
+            setEventsUnavailable(true);
           } finally {
             setLoadingEvents(false);
           }
@@ -404,23 +408,23 @@ const TeamDetails = () => {
             <dl className="mt-8 grid grid-cols-2 gap-x-8 gap-y-6 border-t border-site-hairline pt-6 sm:flex sm:flex-wrap sm:gap-x-12">
               <div>
                 <MonoLabel as="dt">{t('common.teamDetails.members', 'Members')}</MonoLabel>
-                <dd className="mt-1.5 text-xl font-semibold tabular-nums text-site-ink">
+                <dd className="mt-1.5 text-lg font-semibold leading-6 tabular-nums text-site-ink">
                   {team.currentMembers}/{team.maxMembers}
                 </dd>
               </div>
               <div>
                 <MonoLabel as="dt">{t('common.teamDetails.status', 'Status')}</MonoLabel>
-                <dd className="mt-1.5 text-xl font-semibold capitalize text-site-ink">
+                <dd className="mt-1.5 text-lg font-semibold leading-6 capitalize text-site-ink">
                   {team.status === 'active' ? t('common.teamDetails.active', 'Active') : team.status}
                 </dd>
               </div>
               <div>
                 <MonoLabel as="dt">{t('common.teamDetails.created', 'Created')}</MonoLabel>
-                <dd className="mt-1.5 text-xl font-semibold tabular-nums text-site-ink">{formatDay(team.createdAt)}</dd>
+                <dd className="mt-1.5 text-lg font-semibold leading-6 tabular-nums text-site-ink">{formatDay(team.createdAt)}</dd>
               </div>
               <div>
                 <MonoLabel as="dt">{t('common.site.team.lastActive', 'Last active')}</MonoLabel>
-                <dd className="mt-1.5 text-xl font-semibold tabular-nums text-site-ink">{formatDay(team.lastActivity)}</dd>
+                <dd className="mt-1.5 text-lg font-semibold leading-6 tabular-nums text-site-ink">{formatDay(team.lastActivity)}</dd>
               </div>
             </dl>
           </div>
@@ -579,11 +583,12 @@ const TeamDetails = () => {
               </SiteCard>
             )}
 
-            {/* Team events */}
+            {/* Team events: hidden when the query was refused, so a permission failure never reads as "0 events" */}
+            {!eventsUnavailable && (
             <SiteCard as="section">
               <div className="flex items-baseline justify-between gap-4">
                 <h2 className="site-h4">{t('common.site.team.events', 'Team events')}</h2>
-                <MonoLabel className="tabular-nums">{teamEvents.length}</MonoLabel>
+                {!loadingEvents && <MonoLabel className="tabular-nums">{teamEvents.length}</MonoLabel>}
               </div>
               {loadingEvents ? (
                 <div className="mt-5 space-y-4" role="status" aria-label={t('common.site.states.loading', 'Loading')}>
@@ -626,6 +631,7 @@ const TeamDetails = () => {
                 <p className="mt-4 text-site-body">{t('common.site.team.noEvents', 'No events from this team yet.')}</p>
               )}
             </SiteCard>
+            )}
           </div>
         </div>
       </Section>

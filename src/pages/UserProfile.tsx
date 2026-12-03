@@ -258,16 +258,16 @@ const UserProfile = () => {
             <dl className="mt-8 grid grid-cols-2 gap-x-8 gap-y-6 border-t border-site-hairline pt-6 sm:flex sm:flex-wrap sm:gap-x-12">
               <div>
                 <MonoLabel as="dt">{t('common.userProfile.xp', 'XP')}</MonoLabel>
-                <dd className="mt-1.5 text-xl font-semibold tabular-nums text-site-ink">{profile.xp}</dd>
+                <dd className="mt-1.5 text-lg font-semibold leading-6 tabular-nums text-site-ink">{profile.xp}</dd>
               </div>
               <div>
                 <MonoLabel as="dt">{t('common.userProfile.badges', 'Badges')}</MonoLabel>
-                <dd className="mt-1.5 text-xl font-semibold tabular-nums text-site-ink">{profile.badges.length}</dd>
+                <dd className="mt-1.5 text-lg font-semibold leading-6 tabular-nums text-site-ink">{profile.badges.length}</dd>
               </div>
               {profile.location && (
                 <div className="col-span-2 min-w-0">
                   <MonoLabel as="dt">{t('common.site.profile.location', 'Location')}</MonoLabel>
-                  <dd className="mt-1.5 flex items-center gap-2 text-xl font-semibold text-site-ink">
+                  <dd className="mt-1.5 flex items-center gap-2 text-lg font-semibold leading-6 text-site-ink">
                     <MapPin className="size-4 shrink-0 text-site-body" aria-hidden="true" />
                     <span className="min-w-0 [overflow-wrap:anywhere]">{profile.location}</span>
                   </dd>

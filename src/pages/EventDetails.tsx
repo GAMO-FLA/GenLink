@@ -12,6 +12,7 @@ import { rsvpToEvent, cancelRsvp, getEventAttendees } from '@/services/eventServ
 import { toast } from 'sonner';
 import {
   Calendar,
+  MapPin,
   ArrowLeft,
   ArrowUpRight,
   Video,
@@ -355,7 +356,7 @@ const EventDetails = () => {
             <dl className="mt-8 grid grid-cols-2 gap-x-8 gap-y-6 border-t border-site-hairline pt-6 sm:flex sm:flex-wrap sm:gap-x-12">
               <div className="col-span-2">
                 <MonoLabel as="dt">{t('common.eventDetails.date', 'Date')}</MonoLabel>
-                <dd className="mt-1.5 text-xl font-semibold tabular-nums text-site-ink">
+                <dd className="mt-1.5 text-lg font-semibold leading-6 tabular-nums text-site-ink">
                   {hasDate
                     ? eventDate.toLocaleDateString('en-US', {
                         weekday: 'long',
@@ -368,16 +369,19 @@ const EventDetails = () => {
               </div>
               <div>
                 <MonoLabel as="dt">{t('common.eventDetails.time', 'Time')}</MonoLabel>
-                <dd className="mt-1.5 text-xl font-semibold tabular-nums text-site-ink">{event.time}</dd>
+                <dd className="mt-1.5 text-lg font-semibold leading-6 tabular-nums text-site-ink">{event.time}</dd>
               </div>
               <div>
                 <MonoLabel as="dt">{t('common.eventDetails.format', 'Format')}</MonoLabel>
-                <dd className="mt-1.5 text-xl font-semibold text-site-ink">{event.type}</dd>
+                <dd className="mt-1.5 text-lg font-semibold leading-6 text-site-ink">{event.type}</dd>
               </div>
-              <div className="col-span-2 min-w-0">
-                <MonoLabel as="dt">{t('common.site.event.place', 'Place')}</MonoLabel>
-                <dd className="mt-1.5 text-xl font-semibold text-site-ink [overflow-wrap:anywhere]">{event.location}</dd>
-              </div>
+              {/* As before the redesign, the location of an online event (often a meeting link) is not shown. */}
+              {event.type !== 'Online' && event.location && (
+                <div className="col-span-2 min-w-0">
+                  <MonoLabel as="dt">{t('common.site.event.place', 'Place')}</MonoLabel>
+                  <dd className="mt-1.5 text-lg font-semibold leading-6 text-site-ink [overflow-wrap:anywhere]">{event.location}</dd>
+                </div>
+              )}
             </dl>
           </div>
         </Panel>
@@ -467,8 +471,16 @@ const EventDetails = () => {
             {event.type !== 'Online' && (
               <SiteCard as="section">
                 <h2 className="site-h4">{t('common.eventDetails.location', 'Location')}</h2>
-                <div className="mt-5 aspect-[4/3] w-full overflow-hidden rounded-field border border-site-hairline bg-site-sunken sm:aspect-[16/9]">
+                <div className="relative mt-5 aspect-[4/3] w-full overflow-hidden rounded-field border border-site-hairline bg-site-sunken sm:aspect-[16/9]">
+                  {/* Sits behind the map, so a slow or blocked embed still shows the place instead of a hole. */}
+                  <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center" aria-hidden="true">
+                    <span className="flex size-12 items-center justify-center rounded-full bg-site-card text-site-body">
+                      <MapPin className="size-5" />
+                    </span>
+                    <span className="line-clamp-2 max-w-sm text-sm font-medium text-site-body [overflow-wrap:anywhere]">{event.location}</span>
+                  </div>
                   <iframe
+                    className="relative"
                     width="100%"
                     height="100%"
                     style={{ border: 0 }}
