@@ -10,6 +10,27 @@ interface ThemeContextType {
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
+/** Set once someone picks a theme themselves, so a stored "system" can be told apart from the old automatic default. */
+const CHOSEN_KEY = 'theme-chosen';
+
+/**
+ * The theme to start with. GenLink opens in light mode unless the visitor picked a theme themselves:
+ * light or dark from the toggle, or "system" from their settings. Earlier versions saved "system" automatically
+ * on the first visit, so a stored "system" without the chosen marker counts as light.
+ */
+export function readStoredTheme(): Theme {
+  const stored = localStorage.getItem('theme');
+  if (stored === 'light' || stored === 'dark') return stored;
+  if (stored === 'system' && localStorage.getItem(CHOSEN_KEY) === '1') return 'system';
+  return 'light';
+}
+
+/** Resolves a theme to the class applied on <html>. */
+export function resolveTheme(theme: Theme): 'light' | 'dark' {
+  if (theme !== 'system') return theme;
+  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+}
+
 export const useTheme = () => {
   const context = useContext(ThemeContext);
   if (context === undefined) {
@@ -23,24 +44,11 @@ interface ThemeProviderProps {
 }
 
 export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
-  const [theme, setTheme] = useState<Theme>('system');
-  const [actualTheme, setActualTheme] = useState<'light' | 'dark'>('light');
+  const [theme, setTheme] = useState<Theme>(readStoredTheme);
+  const [actualTheme, setActualTheme] = useState<'light' | 'dark'>(() => resolveTheme(readStoredTheme()));
 
   useEffect(() => {
-    // Get saved theme from localStorage or default to system
-    const savedTheme = localStorage.getItem('theme') as Theme || 'system';
-    setTheme(savedTheme);
-  }, []);
-
-  useEffect(() => {
-    const updateActualTheme = () => {
-      if (theme === 'system') {
-        const systemTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-        setActualTheme(systemTheme);
-      } else {
-        setActualTheme(theme);
-      }
-    };
+    const updateActualTheme = () => setActualTheme(resolveTheme(theme));
 
     updateActualTheme();
 
@@ -61,12 +69,12 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
     const root = document.documentElement;
     root.classList.remove('light', 'dark');
     root.classList.add(actualTheme);
-    
-    // Save theme preference
-    localStorage.setItem('theme', theme);
-  }, [actualTheme, theme]);
+  }, [actualTheme]);
 
+  // Saved only when someone picks a theme, never automatically.
   const handleSetTheme = (newTheme: Theme) => {
+    localStorage.setItem('theme', newTheme);
+    localStorage.setItem(CHOSEN_KEY, '1');
     setTheme(newTheme);
   };
 
