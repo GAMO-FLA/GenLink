@@ -430,125 +430,325 @@ export function LogisticsScene() {
 
 const SANS = 'ui-sans-serif, system-ui, sans-serif';
 
-/** Participants: a builder at a laptop, a shareable project page and prize coins on the desk. */
+/* ---------- Wide scenes (400x200): the audience panel. Same art direction, more setting and detail. ---------- */
+
+/** A torso with rounded shoulders, flat at the bottom (tables cover it), and a soft shade down one side. */
+function Torso({ x, y, w, h, color, shadeLeft = false }: { x: number; y: number; w: number; h: number; color: string; shadeLeft?: boolean }) {
+  const r = Math.min(18, w / 2.4);
+  const s = shadeLeft ? x + w * 0.3 : x + w * 0.7;
+  return (
+    <g>
+      <path d={`M${x} ${y + h} V${y + r} Q${x} ${y} ${x + r} ${y} H${x + w - r} Q${x + w} ${y} ${x + w} ${y + r} V${y + h}Z`} fill={color} />
+      {shadeLeft ? (
+        <path d={`M${x} ${y + h} V${y + r} Q${x} ${y} ${x + r} ${y} H${s} V${y + h}Z`} fill="#000" opacity=".12" />
+      ) : (
+        <path d={`M${s} ${y} H${x + w - r} Q${x + w} ${y} ${x + w} ${y + r} V${y + h} H${s}Z`} fill="#000" opacity=".12" />
+      )}
+    </g>
+  );
+}
+
+/** A laptop facing the viewer, with a little product UI on its screen. `x`, `y`: top-left of the lid. */
+function LaptopFront({ x, y, w = 64, accent = '#6b4dff' }: { x: number; y: number; w?: number; accent?: string }) {
+  const h = w * 0.64;
+  return (
+    <g>
+      <rect x={x} y={y} width={w} height={h} rx="4" fill="#2a2f38" />
+      <rect x={x + 3} y={y + 3} width={w - 6} height={h - 6} rx="2" fill="#f5f7fb" />
+      <rect x={x + 3} y={y + 3} width={w - 6} height={h * 0.2} rx="2" fill={accent} />
+      <circle cx={x + 8} cy={y + 3 + h * 0.1} r="1.6" fill="#fff" opacity=".8" />
+      <rect x={x + 7} y={y + h * 0.34} width={w * 0.38} height="3" rx="1.5" fill="#2a2f38" opacity=".75" />
+      <rect x={x + 7} y={y + h * 0.48} width={w * 0.52} height="2.4" rx="1.2" fill="#aab1bb" />
+      <rect x={x + 7} y={y + h * 0.6} width={w * 0.3} height="2.4" rx="1.2" fill="#aab1bb" />
+      <rect x={x + w * 0.62} y={y + h * 0.34} width={w * 0.28} height={h * 0.42} rx="2" fill="#ffd23f" />
+      <rect x={x + 7} y={y + h * 0.74} width={w * 0.22} height="5" rx="2.5" fill="#19b37a" />
+      <path d={`M${x - 6} ${y + h} H${x + w + 6} L${x + w + 2} ${y + h + 5} H${x - 2}Z`} fill="#c3c9d2" />
+      <rect x={x + w / 2 - 7} y={y + h} width="14" height="2" rx="1" fill="#aab1bb" />
+    </g>
+  );
+}
+
+/** A potted plant. `x`: pot centre, `y`: floor line. */
+function Plant({ x, y, s = 1 }: { x: number; y: number; s?: number }) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s})`}>
+      <path d="M-2 -26 Q-22 -46 -18 -70 Q-4 -54 -2 -26Z" fill="#19b37a" />
+      <path d="M2 -26 Q20 -50 14 -78 Q-2 -58 2 -26Z" fill="#2fc98f" />
+      <path d="M0 -24 Q-30 -30 -34 -50 Q-12 -46 0 -24Z" fill="#0f8f5f" />
+      <path d="M0 -24 Q28 -28 32 -48 Q10 -46 0 -24Z" fill="#19b37a" />
+      <path d="M-14 -26 H14 L10 0 H-10Z" fill="#f4f1ea" />
+      <path d="M2 -26 H14 L10 0 H2Z" fill="#000" opacity=".1" />
+      <rect x="-16" y="-29" width="32" height="5" rx="2.5" fill="#fff" />
+    </g>
+  );
+}
+
+/** A mug, with a curl of steam. `x`, `y`: bottom-left on the table. */
+function Mug({ x, y, color }: { x: number; y: number; color: string }) {
+  return (
+    <g>
+      <path d={`M${x + 4} ${y - 22} Q${x} ${y - 28} ${x + 4} ${y - 33} M${x + 10} ${y - 22} Q${x + 6} ${y - 29} ${x + 10} ${y - 35}`} stroke="#fff" strokeWidth="1.8" fill="none" strokeLinecap="round" opacity=".75" />
+      <rect x={x} y={y - 18} width="15" height="18" rx="3" fill={color} />
+      <rect x={x + 9} y={y - 18} width="6" height="18" rx="2" fill="#000" opacity=".12" />
+      <path d={`M${x + 15} ${y - 13} Q${x + 22} ${y - 12} ${x + 20} ${y - 6} Q${x + 18} ${y - 3} ${x + 15} ${y - 4}`} stroke={color} strokeWidth="2.8" fill="none" />
+    </g>
+  );
+}
+
+/** A table top with a front edge, a soft shadow and two legs. */
+function Table({ x, w, y = 150 }: { x: number; w: number; y?: number }) {
+  return (
+    <g>
+      <ellipse cx={x + w / 2} cy="192" rx={w / 2 + 10} ry="6" fill="#000" opacity=".1" />
+      <rect x={x + 14} y={y + 10} width="6" height={190 - y - 10} fill="#d9c29c" />
+      <rect x={x + w - 20} y={y + 10} width="6" height={190 - y - 10} fill="#d9c29c" />
+      <rect x={x} y={y} width={w} height="7" rx="3.5" fill={CREAM} />
+      <rect x={x + 2} y={y + 6} width={w - 4} height="5" rx="2" fill="#ead8b8" />
+    </g>
+  );
+}
+
+/** Participants: a builder at a laptop by a window, a shareable project page and prize coins on the desk. */
 export function BuilderScene() {
+  const skin = SKIN.deep;
   return (
     <Scene wide>
-      {/* Shareable project page */}
-      <g transform="rotate(4 288 68)">
-        <rect x="236" y="26" width="104" height="80" rx="9" fill="#fff" />
-        <g fill="#d3d9e0">
-          <circle cx="248" cy="38" r="2.6" />
-          <circle cx="257" cy="38" r="2.6" />
-          <circle cx="266" cy="38" r="2.6" />
-        </g>
-        <rect x="246" y="48" width="84" height="32" rx="5" fill="#6aa0ff" />
-        <path d="M246 80 L270 60 L286 72 L300 62 L330 80Z" fill="#2f7bff" />
-        <circle cx="314" cy="58" r="5" fill="#fff6b8" />
-        <rect x="246" y="88" width="52" height="5" rx="2.5" fill="#d3d9e0" />
-        <circle cx="320" cy="92" r="7" fill="#19b37a" />
-        <path d="M316.500 92 L319 94.500 L324 89.500" stroke="#fff" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="205" cy="98" r="96" fill="#fff" opacity=".16" />
+      {/* Floor */}
+      <rect x="-400" y="188" width="1200" height="12" fill="#3b2bd6" opacity=".16" />
+      {/* Window with a view of the hills at sunrise */}
+      <g>
+        <rect x="36" y="12" width="104" height="112" rx="8" fill="#fff" />
+        <rect x="43" y="19" width="90" height="98" rx="4" fill="#c9e6f6" />
+        <circle cx="104" cy="58" r="13" fill="#fff6b8" />
+        <path d="M43 92 Q68 70 92 86 Q112 74 133 88 V117 H43Z" fill="#9be36a" />
+        <path d="M43 104 Q80 90 133 102 V117 H43Z" fill="#2fc98f" />
+        <rect x="86" y="19" width="4" height="98" fill="#fff" />
+        <rect x="43" y="66" width="90" height="4" fill="#fff" />
+        <rect x="30" y="120" width="116" height="7" rx="3.5" fill="#fff" />
       </g>
+      {/* Wall shelf with books */}
+      <rect x="292" y="14" width="80" height="5" rx="2.5" fill="#fff" opacity=".9" />
+      <rect x="298" y="-6" width="8" height="20" rx="1.5" fill="#6b4dff" />
+      <rect x="308" y="-2" width="7" height="16" rx="1.5" fill="#ffd23f" />
+      <rect x="317" y="-8" width="9" height="22" rx="1.5" fill="#2f7bff" />
+      <rect x="330" y="0" width="16" height="14" rx="7" fill="#19b37a" />
+      {/* Chair back */}
+      <rect x="176" y="86" width="58" height="80" rx="16" fill="#2b2a63" />
+      {/* Builder */}
+      <Torso x={180} y={96} w={50} h={60} color="#6b4dff" />
+      <path d="M195 98 Q205 110 215 98" stroke="#4b33d6" strokeWidth="3" fill="none" strokeLinecap="round" />
+      <line x1="199" y1="104" x2="198" y2="116" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" />
+      <line x1="211" y1="104" x2="212" y2="116" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" />
+      <Head cx={205} cy={76} skin={skin} hair="afro" />
+      <path d="M190 74 Q205 52 220 74" stroke="#ffd23f" strokeWidth="3.4" fill="none" strokeLinecap="round" />
+      <rect x="186" y="71" width="7" height="12" rx="3.5" fill="#ffd23f" />
+      <rect x="217" y="71" width="7" height="12" rx="3.5" fill="#ffd23f" />
+      <Sleeve from={[186, 114]} to={[180, 144]} color="#5a3fe0" w={11} />
+      <Sleeve from={[224, 114]} to={[232, 144]} color="#5a3fe0" w={11} />
       {/* Desk */}
-      <rect x="30" y="150" width="340" height="11" rx="5.5" fill={CREAM} />
-      <rect x="50" y="161" width="300" height="4" fill="#000" opacity=".1" />
-      <rect x="60" y="161" width="6" height="39" fill="#e9d6b6" />
-      <rect x="334" y="161" width="6" height="39" fill="#e9d6b6" />
-      <rect x="0" y="198" width="400" height="2" fill="none" />
-      {/* Mug */}
-      <rect x="62" y="132" width="15" height="18" rx="3" fill="#2f7bff" />
-      <path d="M77 137 Q85 138 83 145 Q81 148 77 147" stroke="#2f7bff" strokeWidth="3" fill="none" />
-      {/* Prize coins */}
+      <Table x={80} w={250} />
+      <LaptopFront x={172} y={108} w={66} />
+      <Mug x={110} y={150} color="#2f7bff" />
+      {/* Desk lamp */}
+      <path d="M150 150 L142 118 L160 100" stroke="#2a2f38" strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M152 92 L172 104 L162 112Z" fill="#ffd23f" />
+      <ellipse cx="145" cy="150" rx="9" ry="2.5" fill="#2a2f38" />
+      {/* Prize coins and a medal */}
       {[0, 1, 2, 3].map((i) => (
-        <rect key={i} x="306" y={144 - i * 6} width="30" height="6.500" rx="3.250" fill={i % 2 === 0 ? '#ffd23f' : '#e6b800'} />
+        <g key={i}>
+          <rect x="262" y={142 - i * 6} width="28" height="6.5" rx="3.25" fill="#e6b800" />
+          <rect x="262" y={142 - i * 6} width="28" height="4.5" rx="2.25" fill="#ffd23f" />
+        </g>
       ))}
-      <g transform="translate(40 0)">
-        <StudentAtLaptop />
+      <path d="M300 112 L306 126 L312 112Z" fill="#6b4dff" />
+      <path d="M308 112 L312 126 L318 112Z" fill="#2f7bff" />
+      <circle cx="309" cy="134" r="10" fill="#ffd23f" />
+      <circle cx="309" cy="134" r="6.5" fill="#e6b800" />
+      <path d="M309 129.5 L310.6 132.8 L314 133.2 L311.4 135.4 L312.1 138.8 L309 137 L305.9 138.8 L306.6 135.4 L304 133.2 L307.4 132.8Z" fill="#fff6b8" />
+      {/* Shareable project page, floating */}
+      <g transform="rotate(5 336 70)">
+        <rect x="286" y="34" width="104" height="78" rx="9" fill="#000" opacity=".1" transform="translate(3 5)" />
+        <rect x="286" y="34" width="104" height="78" rx="9" fill="#fff" />
+        <g fill="#d3d9e0">
+          <circle cx="297" cy="44" r="2.4" />
+          <circle cx="305" cy="44" r="2.4" />
+          <circle cx="313" cy="44" r="2.4" />
+        </g>
+        <rect x="294" y="52" width="88" height="30" rx="5" fill="#8fd3ff" />
+        <path d="M294 82 L316 64 L330 74 L344 62 L382 82Z" fill="#2f7bff" />
+        <circle cx="366" cy="61" r="5" fill="#fff6b8" />
+        <rect x="294" y="89" width="50" height="5" rx="2.5" fill="#2a2f38" opacity=".75" />
+        <rect x="294" y="99" width="34" height="4" rx="2" fill="#d3d9e0" />
+        <rect x="350" y="94" width="32" height="11" rx="5.5" fill="#19b37a" />
+        <path d="M356 99.5 L359 102 L364 97" stroke="#fff" strokeWidth="1.8" fill="none" strokeLinecap="round" strokeLinejoin="round" />
       </g>
+      <Plant x={56} y={188} s={0.75} />
     </Scene>
   );
 }
 
-/** Organizers: a host beside the challenge brief, and the winners' podium with a trophy. */
+/** Organizers: a host presenting the challenge brief on a stage, and the winners' podium with a trophy. */
 export function PodiumScene() {
   const skin = SKIN.warm;
   return (
     <Scene wide>
-      {/* Challenge brief board */}
-      <rect x="40" y="22" width="120" height="90" rx="9" fill="#fff" opacity=".88" />
-      <rect x="54" y="36" width="62" height="8" rx="4" fill={INK} opacity=".8" />
-      <rect x="54" y="54" width="90" height="4.500" rx="2.250" fill="#aab1bb" />
-      <rect x="54" y="64" width="74" height="4.500" rx="2.250" fill="#aab1bb" />
-      <rect x="54" y="82" width="46" height="15" rx="7.500" fill="#19b37a" />
-      <circle cx="132" cy="92" r="9" fill="#ffd23f" />
-      {/* Ground */}
-      <rect x="-300" y="176" width="1000" height="40" fill="#1d3fa8" opacity=".35" />
-      {/* Podium */}
-      <rect x="214" y="132" width="48" height="44" rx="4" fill="#fff" opacity=".92" />
-      <rect x="262" y="112" width="48" height="64" rx="4" fill="#6b4dff" />
-      <rect x="310" y="146" width="48" height="30" rx="4" fill="#19b37a" />
-      <g fontFamily={SANS} fontWeight="700" fontSize="22" textAnchor="middle">
-        <text x="238" y="162" fill={INK}>2</text>
-        <text x="286" y="146" fill="#fff">1</text>
-        <text x="334" y="168" fill="#fff">3</text>
+      {/* Spotlights */}
+      <path d="M262 -10 L224 128 H352 L300 -10Z" fill="#fff" opacity=".14" />
+      <path d="M100 -10 L58 150 H170 L124 -10Z" fill="#fff" opacity=".1" />
+      {/* Confetti */}
+      <g>
+        {[
+          [214, 30, '#ffd23f', 20], [236, 14, '#6b4dff', -30], [330, 22, '#fff', 40], [352, 46, '#ffd23f', -10],
+          [196, 58, '#19e0c7', 35], [370, 76, '#6b4dff', 15], [312, 6, '#19e0c7', -45], [250, 48, '#fff', 10],
+        ].map(([x, y, c, r], i) => (
+          <rect key={i} x={x as number} y={y as number} width="7" height="3.6" rx="1.4" fill={c as string} transform={`rotate(${r} ${x} ${y})`} />
+        ))}
       </g>
-      {/* Trophy */}
-      <path d="M272 76 H300 V88 Q300 100 286 102 Q272 100 272 88Z" fill="#ffd23f" />
-      <path d="M272 80 Q261 80 263 90 Q265 96 273 95" stroke="#ffd23f" strokeWidth="3.500" fill="none" strokeLinecap="round" />
-      <path d="M300 80 Q311 80 309 90 Q307 96 299 95" stroke="#ffd23f" strokeWidth="3.500" fill="none" strokeLinecap="round" />
-      <rect x="283" y="101" width="6" height="7" fill="#e6b800" />
-      <rect x="276" y="107" width="20" height="5" rx="2" fill="#e6b800" />
-      {/* Host, beside the podium */}
-      <g transform="translate(70 0)">
-      <rect x="107" y="128" width="12" height="48" rx="5" fill="#2b2a63" />
-      <rect x="123" y="128" width="12" height="48" rx="5" fill="#2b2a63" />
-      <Shoes x={121} y={177} />
-      <rect x="103" y="88" width="36" height="50" rx="14" fill="#ffd23f" />
-      <path d="M113 90 L121 106 L129 90Z" fill="#fff" />
-      <Head cx={121} cy={72} skin={skin} hair="wrap" wrap="#19b37a" />
-      <Sleeve from={[139, 100]} to={[156, 86]} color="#ffd23f" w={9} />
-      <Hand x={158} y={84} skin={skin} />
-      <rect x="86" y="112" width="24" height="30" rx="3" fill="#6aa0ff" />
-      <rect x="90" y="116" width="16" height="22" rx="1.500" fill="#fff" />
-      <Sleeve from={[104, 100]} to={[100, 126]} color="#e6b800" w={9} />
-      <Hand x={99} y={128} skin={skin} />
+      {/* Stage */}
+      <rect x="-400" y="176" width="1200" height="24" fill="#1d3fa8" opacity=".38" />
+      <rect x="-400" y="176" width="1200" height="3" fill="#fff" opacity=".35" />
+      {/* Brief on a screen stand */}
+      <rect x="92" y="112" width="4" height="66" fill="#2a2f38" />
+      <path d="M80 178 L94 168 L108 178" stroke="#2a2f38" strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      <rect x="30" y="16" width="130" height="98" rx="9" fill="#000" opacity=".12" transform="translate(3 5)" />
+      <rect x="30" y="16" width="130" height="98" rx="9" fill="#fff" />
+      <rect x="30" y="16" width="130" height="20" rx="9" fill="#2f7bff" />
+      <rect x="30" y="28" width="130" height="8" fill="#2f7bff" />
+      <rect x="40" y="23" width="40" height="5" rx="2.5" fill="#fff" />
+      <rect x="40" y="44" width="72" height="7" rx="3.5" fill={INK} opacity=".8" />
+      {[0, 1, 2].map((i) => (
+        <g key={i}>
+          <circle cx="45" cy={62 + i * 11} r="3.6" fill="#19b37a" />
+          <path d={`M43.3 ${62 + i * 11} L44.6 ${63.3 + i * 11} L47 ${60.8 + i * 11}`} stroke="#fff" strokeWidth="1.3" fill="none" strokeLinecap="round" />
+          <rect x="53" y={60 + i * 11} width={[64, 52, 58][i]} height="4" rx="2" fill="#aab1bb" />
+        </g>
+      ))}
+      <rect x="40" y="98" width="110" height="5" rx="2.5" fill="#e4e8ee" />
+      <rect x="40" y="98" width="66" height="5" rx="2.5" fill="#6b4dff" />
+      <circle cx="106" cy="100.5" r="4" fill="#6b4dff" />
+      {/* Host, pointing at the brief */}
+      <rect x="166" y="130" width="11" height="46" rx="5" fill="#2b2a63" />
+      <rect x="180" y="130" width="11" height="46" rx="5" fill="#2b2a63" />
+      <Shoes x={178.5} y={178} gap={14} />
+      <Torso x={160} y={88} w={38} h={50} color="#ffd23f" shadeLeft />
+      <path d="M170 90 L179 106 L188 90Z" fill="#fff" />
+      <rect x="160" y="128" width="38" height="5" fill="#e6b800" />
+      <Head cx={179} cy={70} skin={skin} hair="wrap" wrap="#19b37a" />
+      <Sleeve from={[164, 98]} to={[146, 84]} color="#e6b800" w={9} />
+      <Hand x={143} y={82} skin={skin} />
+      <Sleeve from={[195, 100]} to={[200, 124]} color="#ffd23f" w={9} />
+      <rect x="194" y="112" width="20" height="26" rx="3" fill="#6aa0ff" />
+      <rect x="197" y="116" width="14" height="19" rx="1.5" fill="#fff" />
+      <Hand x={201} y={126} skin={skin} />
+      {/* Podium: front faces with lit tops */}
+      <rect x="236" y="134" width="46" height="42" fill="#e9ecf3" />
+      <rect x="236" y="130" width="46" height="6" rx="2" fill="#fff" />
+      <rect x="282" y="112" width="48" height="64" fill="#5a3fe0" />
+      <rect x="282" y="108" width="48" height="6" rx="2" fill="#8b6bff" />
+      <rect x="330" y="148" width="46" height="28" fill="#139e6c" />
+      <rect x="330" y="144" width="46" height="6" rx="2" fill="#2fc98f" />
+      <rect x="306" y="112" width="24" height="64" fill="#000" opacity=".1" />
+      <g fontFamily={SANS} fontWeight="700" fontSize="20" textAnchor="middle">
+        <text x="259" y="163" fill={INK} opacity=".7">2</text>
+        <text x="306" y="148" fill="#fff">1</text>
+        <text x="353" y="169" fill="#fff">3</text>
       </g>
+      {/* Trophy, with a glint */}
+      <ellipse cx="306" cy="108" rx="14" ry="2.5" fill="#000" opacity=".12" />
+      <rect x="296" y="100" width="20" height="7" rx="2" fill="#b98f00" />
+      <rect x="303" y="92" width="6" height="9" fill="#e6b800" />
+      <path d="M292 62 H320 V74 Q320 90 306 92 Q292 90 292 74Z" fill="#ffd23f" />
+      <path d="M306 62 H320 V74 Q320 90 306 92Z" fill="#e6b800" />
+      <path d="M292 66 Q281 66 283 76 Q285 82 293 81" stroke="#ffd23f" strokeWidth="3.5" fill="none" strokeLinecap="round" />
+      <path d="M320 66 Q331 66 329 76 Q327 82 319 81" stroke="#e6b800" strokeWidth="3.5" fill="none" strokeLinecap="round" />
+      <path d="M297 67 Q297 80 302 86" stroke="#fff6b8" strokeWidth="2.4" fill="none" strokeLinecap="round" />
+      <path d="M330 50 L332 56 L338 58 L332 60 L330 66 L328 60 L322 58 L328 56Z" fill="#fff" />
+      {/* Medals on the lower steps */}
+      <circle cx="259" cy="122" r="6" fill="#d3d9e0" />
+      <circle cx="259" cy="122" r="3.5" fill="#fff" />
+      <circle cx="353" cy="136" r="6" fill="#e6b800" />
+      <circle cx="353" cy="136" r="3.5" fill="#ffd23f" />
     </Scene>
   );
 }
 
-/** Teams: three people around a table with a laptop, talking in a team chat. */
+/** Teams: three teammates around a table, one at the laptop, one pointing, one in the team chat on a phone. */
 export function TeamScene() {
   return (
     <Scene wide>
-      {/* Chat bubbles */}
-      <rect x="74" y="22" width="86" height="36" rx="14" fill="#fff" />
-      <path d="M98 58 L92 72 L112 58Z" fill="#fff" />
-      <rect x="88" y="33" width="50" height="4.500" rx="2.250" fill="#aab1bb" />
-      <rect x="88" y="43" width="34" height="4.500" rx="2.250" fill="#aab1bb" />
-      <rect x="244" y="38" width="86" height="36" rx="14" fill="#6b4dff" />
-      <path d="M306 74 L314 88 L292 74Z" fill="#6b4dff" />
-      <rect x="258" y="49" width="48" height="4.500" rx="2.250" fill="#fff" />
-      <rect x="258" y="59" width="30" height="4.500" rx="2.250" fill="#fff" opacity=".7" />
-      {/* Left teammate */}
-      <rect x="108" y="102" width="44" height="58" rx="20" fill="#6b4dff" />
-      <Head cx={130} cy={82} skin={SKIN.deep} hair="wrap" wrap="#ffd23f" />
-      {/* Centre teammate */}
-      <rect x="178" y="94" width="44" height="66" rx="20" fill="#2f7bff" />
-      <Head cx={200} cy={74} skin={SKIN.rich} hair="afro" />
-      {/* Right teammate */}
-      <rect x="248" y="102" width="44" height="58" rx="20" fill="#2b2a63" />
-      <Head cx={270} cy={82} skin={SKIN.warm} hair="short" />
-      {/* Table and laptop */}
-      <rect x="70" y="150" width="260" height="11" rx="5.500" fill={CREAM} />
-      <rect x="86" y="161" width="228" height="4" fill="#000" opacity=".1" />
-      <rect x="96" y="161" width="6" height="39" fill="#e9d6b6" />
-      <rect x="298" y="161" width="6" height="39" fill="#e9d6b6" />
-      <Hand x={126} y={150} skin={SKIN.deep} />
-      <Hand x={274} y={150} skin={SKIN.warm} />
-      <rect x="172" y="118" width="56" height="34" rx="5" fill="#cfd4dc" />
-      <circle cx="200" cy="135" r="5" fill="#fff" opacity=".85" />
-      <rect x="166" y="149" width="68" height="4.500" rx="2.250" fill="#aab1bb" />
+      <circle cx="204" cy="100" r="98" fill="#fff" opacity=".16" />
+      {/* Floor */}
+      <rect x="-400" y="188" width="1200" height="12" fill="#0f6b4a" opacity=".18" />
+      {/* Pendant lamp */}
+      <line x1="214" y1="-80" x2="214" y2="8" stroke="#2a2f38" strokeWidth="1.6" />
+      <path d="M200 20 Q200 8 214 8 Q228 8 228 20Z" fill="#2a2f38" />
+      <ellipse cx="214" cy="21" rx="6" ry="2.4" fill="#fff6b8" />
+      {/* Sticky-note board on the wall */}
+      <rect x="248" y="8" width="78" height="52" rx="6" fill="#fff" opacity=".75" />
+      <rect x="256" y="15" width="18" height="18" rx="2" fill="#ffd23f" transform="rotate(-4 265 24)" />
+      <rect x="278" y="14" width="18" height="18" rx="2" fill="#c4b5ff" transform="rotate(3 287 23)" />
+      <rect x="300" y="16" width="18" height="18" rx="2" fill="#8fd3ff" />
+      <rect x="262" y="37" width="18" height="17" rx="2" fill="#9be36a" transform="rotate(2 271 45)" />
+      <rect x="286" y="37" width="18" height="17" rx="2" fill="#ffd23f" transform="rotate(-3 295 45)" />
+      {/* Chat: a message, a reply, and someone typing */}
+      <g>
+        <rect x="40" y="10" width="92" height="38" rx="14" fill="#fff" />
+        <path d="M66 48 L60 62 L80 48Z" fill="#fff" />
+        <circle cx="56" cy="29" r="7" fill="#ffd23f" />
+        <rect x="68" y="22" width="52" height="4.5" rx="2.25" fill={INK} opacity=".55" />
+        <rect x="68" y="32" width="36" height="4.5" rx="2.25" fill="#aab1bb" />
+      </g>
+      <g>
+        <rect x="334" y="34" width="62" height="30" rx="12" fill="#6b4dff" />
+        <path d="M346 64 L340 76 L358 64Z" fill="#6b4dff" />
+        <rect x="344" y="44" width="40" height="4" rx="2" fill="#fff" />
+        <rect x="344" y="53" width="26" height="4" rx="2" fill="#fff" opacity=".7" />
+      </g>
+      <g>
+        <rect x="140" y="30" width="34" height="18" rx="9" fill="#fff" opacity=".9" />
+        <circle cx="149" cy="39" r="2.4" fill="#aab1bb" />
+        <circle cx="157" cy="39" r="2.4" fill="#aab1bb" />
+        <circle cx="165" cy="39" r="2.4" fill="#aab1bb" />
+      </g>
+      {/* Left teammate, standing and pointing at the screen */}
+      <rect x="94" y="138" width="11" height="48" rx="5" fill="#2b2a63" />
+      <rect x="108" y="138" width="11" height="48" rx="5" fill="#2b2a63" />
+      <Shoes x={106.5} y={188} gap={14} />
+      <Torso x={86} y={92} w={42} h={52} color="#6b4dff" shadeLeft />
+      <path d="M86 132 H128 L132 150 H82Z" fill="#4b33d6" />
+      <Head cx={107} cy={72} skin={SKIN.deep} hair="wrap" wrap="#ffd23f" />
+      <Sleeve from={[90, 104]} to={[88, 130]} color="#5a3fe0" w={10} />
+      <Hand x={88} y={133} skin={SKIN.deep} />
+      <Sleeve from={[124, 102]} to={[160, 114]} color="#6b4dff" w={10} />
+      <Hand x={164} y={115} skin={SKIN.deep} />
+      {/* Centre teammate, behind the laptop */}
+      <rect x="186" y="84" width="56" height="82" rx="16" fill="#2b2a63" />
+      <Torso x={190} y={96} w={48} h={56} color="#2f7bff" />
+      <path d="M204 98 Q214 108 224 98" stroke="#1f5fd6" strokeWidth="3" fill="none" strokeLinecap="round" />
+      <Head cx={214} cy={76} skin={SKIN.rich} hair="afro" />
+      <Sleeve from={[195, 114]} to={[188, 144]} color="#1f6bff" w={11} />
+      <Sleeve from={[233, 114]} to={[240, 144]} color="#1f6bff" w={11} />
+      {/* Right teammate, seated with the team chat open on a phone */}
+      <rect x="286" y="90" width="54" height="76" rx="16" fill="#e9d6b6" />
+      <Torso x={290} y={100} w={46} h={52} color="#19b37a" />
+      <path d="M304 102 L313 112 L322 102" stroke="#fff" strokeWidth="2.6" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      <Head cx={313} cy={80} skin={SKIN.warm} hair="short" />
+      <Sleeve from={[296, 116]} to={[304, 132]} color="#139e6c" w={10} />
+      <rect x="300" y="116" width="15" height="24" rx="3" fill={INK} />
+      <rect x="302" y="119" width="11" height="17" rx="1.5" fill="#c4b5ff" />
+      <rect x="304" y="122" width="7" height="3" rx="1.5" fill="#fff" />
+      <rect x="304" y="128" width="5" height="3" rx="1.5" fill="#6b4dff" />
+      <Hand x={307} y={136} skin={SKIN.warm} />
+      <Sleeve from={[332, 116]} to={[342, 144]} color="#139e6c" w={10} />
+      {/* Table */}
+      <Table x={140} w={230} />
+      <LaptopFront x={182} y={108} w={64} accent="#2f7bff" />
+      <Hand x={343} y={147} skin={SKIN.warm} />
+      <Mug x={346} y={150} color="#ffd23f" />
+      <rect x="152" y="144" width="22" height="6" rx="1.5" fill="#fff" transform="rotate(-6 163 147)" />
+      <rect x="258" y="145" width="20" height="5" rx="1.5" fill="#ffd23f" transform="rotate(5 268 147)" />
+      <Plant x={30} y={188} s={0.8} />
     </Scene>
   );
 }

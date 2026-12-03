@@ -15,10 +15,12 @@ interface Story {
   to: string;
   points: string[];
   art: string;
+  /** Soft tint behind the copy, picked from the art so each audience has its own light colour. */
+  wash: string;
   figure: ReactNode;
 }
 
-/** "Who it's for": pill tabs over one wide dark story card per audience. */
+/** "Who it's for": pill tabs over one wide story card per audience, tinted to match its art. */
 export function WhoItsFor() {
   const { t } = useI18n();
   const [active, setActive] = useState('participants');
@@ -41,6 +43,7 @@ export function WhoItsFor() {
         t('common.site.home.whoParticipantsPoint3', 'Prizes credited to your wallet'),
       ],
       art: 'linear-gradient(140deg, #ffd23f 0%, #c9e6f6 50%, #8b6bff 100%)',
+      wash: 'radial-gradient(120% 90% at 0% 0%, #fff3c4 0%, #f1ecff 55%, #ebe5ff 100%)',
       figure: <BuilderScene />,
     },
     {
@@ -60,6 +63,7 @@ export function WhoItsFor() {
         t('common.site.home.whoOrganizersPoint3', 'Prize distribution, with special awards'),
       ],
       art: 'linear-gradient(140deg, #19e0c7 0%, #2f7bff 55%, #b9a2ff 100%)',
+      wash: 'radial-gradient(120% 90% at 0% 0%, #d6f7f1 0%, #e3edff 55%, #ece6ff 100%)',
       figure: <PodiumScene />,
     },
     {
@@ -79,6 +83,7 @@ export function WhoItsFor() {
         t('common.site.home.whoTeamsPoint3', 'Team prizes go to a team wallet'),
       ],
       art: 'linear-gradient(140deg, #f6e56b 0%, #9be36a 48%, #2fc98f 100%)',
+      wash: 'radial-gradient(120% 90% at 0% 0%, #fbf6cf 0%, #e8f7d8 55%, #daf3e8 100%)',
       figure: <TeamScene />,
     },
   ];
@@ -102,15 +107,16 @@ export function WhoItsFor() {
         id="who-panel"
         role="tabpanel"
         aria-label={story.label}
-        className="mt-10 grid overflow-hidden rounded-panel border border-transparent bg-[#131619] text-[#fff] dark:border-site-hairline dark:bg-site-sunken lg:grid-cols-2"
+        className="relative isolate mt-10 grid overflow-hidden rounded-panel border border-site-hairline bg-site-card text-site-ink lg:grid-cols-2"
       >
+        <div key={`wash-${story.value}`} aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 animate-in fade-in duration-300 dark:opacity-[0.07]" style={{ background: story.wash }} />
         <div className="flex flex-col items-start p-7 sm:p-10 lg:min-h-[540px] lg:p-14">
-          <MonoLabel className="text-[#fff]/70">{story.eyebrow}</MonoLabel>
-          <Heading level={3} className="mt-5 max-w-[26ch] !text-[clamp(1.875rem,1.3rem+2.2vw,3rem)] !leading-none text-[#fff]">
+          <MonoLabel>{story.eyebrow}</MonoLabel>
+          <Heading level={3} className="mt-5 max-w-[26ch] !text-[clamp(1.875rem,1.3rem+2.2vw,3rem)] !leading-none">
             {story.title}
           </Heading>
-          <p className="mt-5 max-w-[32rem] text-pretty text-[17px] leading-7 text-[#fff]/75">{story.body}</p>
-          <PillButton asChild variant="white" className="mt-8 focus-visible:outline-[#fff] lg:mt-auto">
+          <p className="mt-5 max-w-[32rem] text-pretty text-[17px] leading-7 text-site-body">{story.body}</p>
+          <PillButton asChild className="mt-8 lg:mt-auto">
             <Link to={story.to}>
               {story.cta}
               <ArrowRight aria-hidden="true" />
