@@ -93,15 +93,13 @@ export const Hero = () => {
       <div className="absolute inset-0 z-20 flex items-center justify-center pt-16 pointer-events-none">
         <div className="container mx-auto px-4 pointer-events-auto">
           <div className="max-w-5xl mx-auto text-center relative">
-            {/* Text Backdrop for better readability against 3D background */}
-            <div className="absolute -inset-x-16 -inset-y-16 -z-10 pointer-events-none" style={{ background: 'radial-gradient(ellipse at center, hsl(var(--background) / 0.8) 0%, hsl(var(--background) / 0.65) 45%, hsl(var(--background) / 0) 72%)' }} />
-            
             <div
               className="space-y-12"
             >
               {/* Main Heading */}
               <h1
                 className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-bold text-balance leading-[0.9] tracking-tight"
+                style={{ filter: 'drop-shadow(0 0 3px hsl(var(--background))) drop-shadow(0 0 10px hsl(var(--background) / 0.9))' }}
               >
                 <span className="gradient-text">{t('common.marketing.heroTitleLine1', 'Build the')}</span>
                 <br />
@@ -110,7 +108,8 @@ export const Hero = () => {
 
               {/* Subtitle */}
               <p
-                className="text-xl md:text-2xl text-muted-foreground max-w-3xl mx-auto leading-relaxed text-pretty"
+                className="text-xl md:text-2xl text-foreground font-medium max-w-3xl mx-auto leading-relaxed text-pretty"
+                style={{ textShadow: '0 0 2px hsl(var(--background)), 0 0 6px hsl(var(--background)), 0 0 12px hsl(var(--background))' }}
               >
                 {t('common.marketing.heroSubtitle', "Connect with the most innovative minds and tackle real-world challenges.")}
               </p>
