@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { 
   Sparkles, Mail, Lock, User, ArrowRight, CheckCircle2, 
@@ -17,13 +17,16 @@ import { useI18n } from '@/contexts/I18nContext';
 
 const SignUp = () => {
   const { t } = useI18n();
+  const [searchParams] = useSearchParams();
+  // /signup?type=partner preselects the organization role (used by the /organizers page)
+  const initialUserType = searchParams.get('type') === 'partner' ? 'partner' : 'participant';
   const [formData, setFormData] = useState({
     firstName: '',
     lastName: '',
     email: '',
     password: '',
     confirmPassword: '',
-    userType: 'participant',
+    userType: initialUserType,
     organization: '',
     organizationType: 'Company',
     position: '',
@@ -196,7 +199,7 @@ const SignUp = () => {
                   {t('common.auth.chooseIntent', 'I want to')}
                 </label>
                 <RadioGroup
-                  defaultValue="participant"
+                  value={formData.userType}
                   onValueChange={(value) => 
                     setFormData(prev => ({ ...prev, userType: value }))
                   }
