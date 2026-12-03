@@ -47,7 +47,13 @@ const PROSE =
   'prose-p:text-site-body prose-li:text-site-body prose-strong:text-site-ink prose-a:text-site-ink ' +
   'prose-blockquote:border-site-hairline prose-blockquote:text-site-body prose-hr:border-site-hairline ' +
   'prose-code:break-words prose-code:text-site-ink prose-pre:overflow-x-auto prose-pre:rounded-field ' +
+  'prose-pre:border prose-pre:border-site-hairline prose-pre:bg-site-sunken prose-pre:text-site-ink ' +
   'prose-th:text-site-ink prose-td:text-site-body prose-thead:border-site-hairline prose-tr:border-site-hairline';
+
+// A YouTube video id is exactly 11 URL-safe characters; anything else from project data is not embedded.
+function youtubeId(value: unknown): string | undefined {
+  return typeof value === 'string' && /^[A-Za-z0-9_-]{11}$/.test(value) ? value : undefined;
+}
 
 /** Stand-in for a missing avatar: the first letter of the name on the sunken surface. */
 function Initial({ name, className }: { name?: string; className?: string }) {
@@ -329,16 +335,16 @@ const ProjectShowcase = () => {
   const cover = coverFor(String(project.id));
   const categories: string[] = Array.isArray(project.categories) ? project.categories : [];
   const title = String(project.title ?? '').trim() || t('common.site.projects.untitled', 'Untitled project');
-  // Built from project data, so it is scheme-checked before it is used as a link.
-  const videoUrl = project.youtubeVideoId
-    ? safeExternalUrl(`https://www.youtube.com/watch?v=${encodeURIComponent(String(project.youtubeVideoId))}`)
-    : undefined;
+  // Built from project data, so the id is format-checked before it is used in a link or an embed.
+  const videoId = youtubeId(project.youtubeVideoId);
+  const videoUrl = videoId ? `https://www.youtube.com/watch?v=${videoId}` : undefined;
+  const hasMembers = creator?.type === 'team' && teamMembersWithProfiles.length > 0;
   const creatorLabel = creator?.type === 'team' ? t('common.projectShowcase.team', 'Team') : t('common.projectShowcase.creator', 'Creator');
 
-  const shareButton = (
+  const shareButton = (className: string) => (
     <PillButton
       variant="primary"
-      className="w-full"
+      className={className}
       onClick={() => {
         const url = `${window.location.origin}/p/${id}`;
         copyToClipboard(url);
@@ -413,19 +419,34 @@ const ProjectShowcase = () => {
                 )}
               </dl>
             )}
+
+            {/* Below lg the side card drops under the content, so the actions sit here instead. */}
+            <div className="mt-8 flex flex-wrap gap-3 lg:hidden">
+              {shareButton('w-full sm:w-auto')}
+              {videoUrl && (
+                <PillButton asChild variant="outline" className="w-full sm:w-auto">
+                  <a href={videoUrl} target="_blank" rel="noopener noreferrer">
+                    <Play aria-hidden="true" />
+                    {t('common.site.project.watchVideo', 'Watch video')}
+                  </a>
+                </PillButton>
+              )}
+            </div>
           </div>
         </Panel>
 
         <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
           {/* Main column */}
           <div className="min-w-0 space-y-6">
-            {project.youtubeVideoId && (
+            {videoId && (
               <SiteCard as="section" aria-labelledby="project-demo">
                 <h2 id="project-demo" className="site-h4">{t('common.site.project.demo', 'Demo')}</h2>
                 <div className="mt-6 aspect-video w-full overflow-hidden rounded-field bg-site-sunken">
                   <iframe
-                    src={`https://www.youtube.com/embed/${project.youtubeVideoId}`}
-                    title={project.title}
+                    src={`https://www.youtube.com/embed/${videoId}`}
+                    title={`${t('common.site.project.demo', 'Demo')}: ${title}`}
+                    loading="lazy"
+                    referrerPolicy="strict-origin-when-cross-origin"
                     className="size-full"
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                     allowFullScreen
@@ -442,6 +463,17 @@ const ProjectShowcase = () => {
                     remarkPlugins={[remarkGfm]}
                     components={{
                       h1: ({ node: _node, ...props }) => <h2 {...props} />,
+                      // Links come from project data: only http(s) becomes a link, and it opens in a new tab.
+                      a: ({ node: _node, href, children, ...props }) => {
+                        const url = /^https?:\/\//i.test(String(href ?? '').trim()) ? safeExternalUrl(href) : undefined;
+                        return url ? (
+                          <a {...props} href={url} target="_blank" rel="noopener noreferrer">
+                            {children}
+                          </a>
+                        ) : (
+                          <span>{children}</span>
+                        );
+                      },
                       img: ({ node: _node, alt, ...props }) => (
                         <img {...props} alt={alt || title} loading="lazy" className="h-auto max-w-full rounded-field bg-site-sunken" />
                       ),
@@ -462,7 +494,8 @@ const ProjectShowcase = () => {
               )}
             </SiteCard>
 
-            {creator && (
+            {/* A team that exposes no members would repeat only the name already in the header. */}
+            {creator && (creator.type !== 'team' || hasMembers) && (
               <SiteCard as="section" aria-labelledby="project-creator">
                 <h2 id="project-creator" className="site-h4">{creatorLabel}</h2>
                 <div className="mt-6 flex min-w-0 items-center gap-3">
@@ -477,7 +510,7 @@ const ProjectShowcase = () => {
                   </div>
                 </div>
 
-                {creator.type === 'team' && teamMembersWithProfiles.length > 0 && (
+                {hasMembers && (
                   <div className="mt-6 border-t border-site-hairline pt-5">
                     <MonoLabel as="h3" className="text-[11px]">{t('common.projectShowcase.teamMembers', 'Team Members')}</MonoLabel>
                     <ul className="mt-3 grid gap-x-6 gap-y-1 sm:grid-cols-2">
@@ -510,8 +543,8 @@ const ProjectShowcase = () => {
 
           {/* Side card */}
           <SiteCard as="aside" padded={false} className="p-6 lg:sticky lg:top-24" aria-label={t('common.projectShowcase.projectDetails', 'Project Details')}>
-            <div className="space-y-3">
-              {shareButton}
+            <div className="hidden space-y-3 lg:block">
+              {shareButton('w-full')}
               {videoUrl && (
                 <PillButton asChild variant="outline" className="w-full">
                   <a href={videoUrl} target="_blank" rel="noopener noreferrer">
@@ -522,7 +555,7 @@ const ProjectShowcase = () => {
               )}
             </div>
 
-            <dl className="mt-6 space-y-5 border-t border-site-hairline pt-6">
+            <dl className="space-y-5 lg:mt-6 lg:border-t lg:border-site-hairline lg:pt-6">
               <div>
                 <MonoLabel as="dt" className="block text-[11px]">{t('common.projectShowcase.status', 'Status')}</MonoLabel>
                 <dd className="mt-1.5 text-[15px] font-medium text-site-ink">

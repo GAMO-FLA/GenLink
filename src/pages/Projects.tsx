@@ -351,7 +351,7 @@ const Projects = () => {
           </FilterSelect>
         </div>
 
-        <div className="mt-4 flex items-center justify-between gap-4">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <PillTabs
             label={t('common.projects.submitted', 'Submitted')}
             value={dateFilter}
@@ -364,7 +364,7 @@ const Projects = () => {
             ]}
           />
           {hasActiveFilters && (
-            <PillButton variant="ghost" size="sm" className="hidden shrink-0 sm:inline-flex" onClick={clearFilters}>
+            <PillButton variant="ghost" size="sm" className="shrink-0" onClick={clearFilters}>
               <X aria-hidden="true" />
               {t('common.site.projects.clear', 'Clear filters')}
             </PillButton>
