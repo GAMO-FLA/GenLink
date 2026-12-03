@@ -133,3 +133,13 @@ content inside mock cards must read as an example (generic titles), never as a p
 ## Mobile rule: picture first, text below
 
 On phones, every section that pairs a picture, mock or art panel with text shows the picture first and the text below it. Do it with CSS order, not by moving the markup: keep the text first in the DOM (reading and tab order), and give the picture `order-first` plus `lg:order-none` (or keep its existing `lg:order-*`) so desktop is unchanged. Sections with no picture on phones (the auth showcase) are exempt.
+
+## Illustrations: African sectors
+
+Illustrations show people at work in sectors that matter across Africa (farming, education, health, water, energy, mobile money; next candidates: logistics, trade, climate, creative industries). They are original SVG scenes drawn in code in `src/components/landing/SectorArt.tsx`, not icon-library icons.
+
+Art direction, so new scenes match the set:
+- Flat shapes, no outlines, faceless figures, one subject per scene, drawn on a 200x200 canvas anchored to the bottom and cropped to the tile (keep the subject within x 30-170).
+- Deep, varied skin tones (`SKIN`), natural hair, headwraps, hats and work clothes that fit the job; bright collage palette for clothing and props.
+- Fixed art colours that do not follow the theme; the tile's gradient shows behind the scene. Decorative: `aria-hidden`.
+- Show the work itself (hoe in the field, laptop, stethoscope and clipboard, solar panel, jerrycan at the tap, phone with a paid tick), not a generic person.
