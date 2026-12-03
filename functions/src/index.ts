@@ -29,6 +29,9 @@ export * from "./support";
 // Export testing functions
 export * from "./testing";
 
+// Export maintenance functions (admin-only data migrations)
+export * from "./maintenance";
+
 // Export scheduled functions
 export * from "./scheduled";
 
