@@ -239,14 +239,14 @@ async function handleParticipantContacts(
 ) {
   const callerDoc = await db.collection("users").doc(callerId).get();
   const caller = callerDoc.data() || {};
+  // Approval is decided only from server-managed data: the caller's own users doc and organization
+  // (users/{uid}.organization_id and status can't be changed by the user; see firestore.rules).
   let approved = caller.user_type === "admin";
-  if (!approved && caller.user_type === "partner" && caller.status === "approved") {
-    if (challenge.organizationId) {
-      const orgDoc = await db.collection("organizations").doc(challenge.organizationId).get();
-      approved = orgDoc.data()?.status === "approved";
-    } else {
-      approved = true;
-    }
+  const callerOrgId = typeof caller.organization_id === "string" ? caller.organization_id : "";
+  if (!approved && caller.user_type === "partner" && caller.status === "approved" && callerOrgId &&
+      challenge.organizationId === callerOrgId) {
+    const orgDoc = await db.collection("organizations").doc(callerOrgId).get();
+    approved = orgDoc.data()?.status === "approved";
   }
   if (!approved) {
     throw new HttpsError("permission-denied", "Only approved organizers can view participant contacts");
