@@ -49,6 +49,18 @@ This is a private codebase. Access and environment configuration are managed int
 
 If you already have access, common commands are:
 
+### Make commands
+
+A `Makefile` wraps the common tasks. To see every command:
+
+```bash
+make help   # or just: make
+```
+
+Examples: `make dev`, `make emulators` + `make dev-emulators`, `make check`, `make deploy`, `make deploy-functions`, `make logs`. Production deploys ask for confirmation (pass `YES=1` to skip).
+
+In a git worktree, `make dev` links `node_modules` and `.env` from the main checkout automatically. Run `make install` to give a worktree its own dependencies instead.
+
 ### Frontend
 
 ```bash
