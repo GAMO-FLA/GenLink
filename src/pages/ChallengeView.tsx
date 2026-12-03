@@ -924,7 +924,7 @@ const handleJoinAsTeam = async (teamId: string) => {
                                   </p>
                                 </div>
                               </div>
-                              {resource.type === 'link' && (
+                              {resource.type === 'link' && safeExternalUrl(resource.link) && (
                                 <PillButton variant="outline" size="sm" className="h-10" onClick={() => openExternal(resource.link)}>
                                   {t('common.challengeView.visit', 'Visit')}
                                 </PillButton>

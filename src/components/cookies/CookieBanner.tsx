@@ -64,12 +64,21 @@ export const CookieBanner = () => {
     const phone = window.matchMedia('(max-width: 639px)');
     const previous = document.body.style.paddingBottom;
     const reserve = () => {
-      document.body.style.paddingBottom = phone.matches ? `${banner.offsetHeight + 32}px` : previous;
+      // Site pages only: dashboards manage their own layout and must not gain padding.
+      const apply = phone.matches && document.body.classList.contains('site');
+      document.body.style.paddingBottom = apply ? `${banner.offsetHeight + 32}px` : previous;
     };
     reserve();
     window.addEventListener('resize', reserve);
+    // The card's height changes with language and wrapping; the body class changes with the route.
+    const sizeObserver = new ResizeObserver(reserve);
+    sizeObserver.observe(banner);
+    const classObserver = new MutationObserver(reserve);
+    classObserver.observe(document.body, { attributes: true, attributeFilter: ['class'] });
     return () => {
       window.removeEventListener('resize', reserve);
+      sizeObserver.disconnect();
+      classObserver.disconnect();
       document.body.style.paddingBottom = previous;
     };
   }, [showBanner]);

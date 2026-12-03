@@ -1,3 +1,4 @@
+import { useI18n } from '@/contexts/I18nContext';
 import { Link } from 'react-router-dom';
 import { Users } from 'lucide-react';
 import { StatusTag } from '@/components/site';
@@ -33,6 +34,7 @@ export const EventListItem = ({
   thumbnail,
   href,
 }: EventListItemProps) => {
+  const { t } = useI18n();
   const eventDate = new Date(date);
   const formattedDate = eventDate.toLocaleDateString('en-US', {
     month: 'short',
@@ -59,7 +61,7 @@ export const EventListItem = ({
           <span aria-hidden="true">·</span>
           <span>{time}</span>
           <span aria-hidden="true">·</span>
-          <span className="min-w-0 max-w-full truncate">{location}</span>
+          <span className="min-w-0 max-w-full truncate">{type === 'Online' ? t('common.events.online', 'Online') : location}</span>
           <span aria-hidden="true">·</span>
           <span className="inline-flex items-center gap-1">
             <Users className="size-3.5" aria-hidden="true" />

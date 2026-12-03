@@ -112,7 +112,7 @@ export const EventCard = ({
         </div>
         <div className="flex gap-3">
           <MonoLabel as="dt" className="w-14 shrink-0 pt-0.5">{t('common.site.community.eventWhere', 'Where')}</MonoLabel>
-          <dd className="min-w-0 truncate text-site-ink">{location}</dd>
+          <dd className="min-w-0 truncate text-site-ink">{type === 'Online' ? t('common.events.online', 'Online') : location}</dd>
         </div>
         <div className="flex gap-3">
           <MonoLabel as="dt" className="w-14 shrink-0 pt-0.5">{t('common.site.community.eventGoing', 'Going')}</MonoLabel>

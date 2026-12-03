@@ -6,7 +6,7 @@ import { AlertCircle } from 'lucide-react';
 import { signOut } from '@/services/auth';
 import { useI18n } from '@/contexts/I18nContext';
 import { useAuth } from '@/contexts/AuthContext';
-import { AuthLayout, Field, PasswordInput, PillButton, SiteInput } from '@/components/site';
+import { AuthLayout, Field, PasswordInput, PillButton, SiteInput, safeInternalPath } from '@/components/site';
 
 // Focus the first field on load only where it will not pop a keyboard over the page.
 const autoFocusEmail = typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px) and (pointer: fine)').matches;
@@ -23,7 +23,8 @@ const SignIn = () => {
 
   // Get redirect parameter from URL
   const searchParams = new URLSearchParams(location.search);
-  const redirectUrl = searchParams.get('redirect');
+  // Only paths inside this site are followed; anything else is ignored.
+  const redirectUrl = safeInternalPath(searchParams.get('redirect'));
 
   // Redirect already-authenticated users away from login
   useEffect(() => {

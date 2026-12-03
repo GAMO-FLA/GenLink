@@ -337,7 +337,6 @@ export default function PublicChallenges() {
   const resetFilters = () => {
     setSearchTerm('');
     setSelectedCategory('');
-    setSortBy('newest');
     setFilters({
       status: { active: true, upcoming: false, ended: false },
       prizeRange: { any: true, under1k: false, '1k-5k': false, '5k-10k': false, over10k: false }
@@ -347,7 +346,7 @@ export default function PublicChallenges() {
   const activeStatus = Object.keys(filters.status).find((key) => filters.status[key]) ?? 'active';
   const activePrizeRange = Object.keys(filters.prizeRange).find((key) => filters.prizeRange[key]) ?? 'any';
   const hasActiveFilters =
-    searchTerm !== '' || selectedCategory !== '' || sortBy !== 'newest' || activeStatus !== 'active' || activePrizeRange !== 'any';
+    searchTerm !== '' || selectedCategory !== '' || activeStatus !== 'active' || activePrizeRange !== 'any';
 
   // The category select keeps its place while loading so the controls do not jump when data arrives.
   const showCategories = isLoading || availableCategories.length > 0;

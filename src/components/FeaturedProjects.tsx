@@ -97,12 +97,8 @@ export default function FeaturedProjects() {
               )}
               <div className="min-h-6 flex-1" />
               <CardFacts
-                facts={[
-                  {
-                    label: t('common.marketing.submittedOn', 'Submitted'),
-                    value: formattedDate ?? t('common.site.live.recently', 'Recently'),
-                  },
-                ]}
+                // No date, no fact: claiming "recently" for an undated project would be a guess.
+                facts={formattedDate ? [{ label: t('common.marketing.submittedOn', 'Submitted'), value: formattedDate }] : []}
               />
             </div>
           </LiveCard>
