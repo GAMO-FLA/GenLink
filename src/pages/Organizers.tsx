@@ -125,7 +125,7 @@ const Organizers = () => {
 
             <div className="relative order-first lg:order-none">
               {/* Three scene cards in front of the brief. They may cover its text on purpose; the top-left stays clear. */}
-              <SceneTile scene="energy" className="absolute -top-14 right-2 z-20 size-28 rotate-6 sm:-top-14 sm:right-4 sm:size-40 lg:-right-[90px] lg:-top-[110px] lg:size-56" />
+              <SceneTile scene="energy" className="absolute -top-14 right-2 z-20 size-28 rotate-6 sm:-top-14 sm:right-4 sm:size-40 lg:-right-[100px] lg:-top-[118px] lg:size-48" />
               <SceneTile scene="logistics" className="absolute -bottom-14 left-2 z-20 hidden size-28 rotate-6 sm:-bottom-10 sm:left-4 sm:block sm:size-40 lg:-bottom-[110px] lg:-left-[110px] lg:size-56" />
               <SceneTile scene="farming" className="absolute -bottom-14 right-2 z-20 hidden size-28 -rotate-6 sm:-bottom-10 sm:right-4 sm:block sm:size-40 lg:-bottom-[110px] lg:-right-[90px] lg:size-56" />
               <MockCard className="relative rounded-card p-6 sm:p-7">
@@ -133,7 +133,7 @@ const Organizers = () => {
                 <MonoLabel>{t('common.site.organizers.mock.briefLabel', 'Challenge brief')}</MonoLabel>
                 <StatusTag tone="success">{t('common.site.organizers.mock.statusOpen', 'Open')}</StatusTag>
               </div>
-              <p className="site-h4 mt-5">{t('common.site.organizers.mock.briefTitle', 'Your challenge title')}</p>
+              <p className="site-h4 mt-5">{t('common.site.organizers.mock.briefTitle', 'Organization Challenge Title')}</p>
               <p className="mt-2 text-sm leading-6 text-site-body">
                 {t('common.site.organizers.mock.briefBody', 'The problem you want solved, in a few plain sentences.')}
               </p>
@@ -187,7 +187,7 @@ const Organizers = () => {
                     <div className="sm:col-span-2">
                       <MonoLabel as="p">{t('common.site.organizers.mock.fieldTitle', 'Title')}</MonoLabel>
                       <div className="mt-2 rounded-field border border-site-hairline px-3.5 py-2.5 text-sm">
-                        {t('common.site.organizers.mock.briefTitle', 'Your challenge title')}
+                        {t('common.site.organizers.mock.briefTitle', 'Organization Challenge Title')}
                       </div>
                     </div>
                     <div>

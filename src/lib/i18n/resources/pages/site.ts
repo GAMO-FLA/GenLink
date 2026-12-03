@@ -485,7 +485,7 @@ export const sitePageTranslations: Record<SupportedLanguage, Record<string, unkn
         mock: {
           briefBody: 'The problem you want solved, in a few plain sentences.',
           briefLabel: 'Challenge brief',
-          briefTitle: 'Your challenge title',
+          briefTitle: 'Organization Challenge Title',
           draft: 'Draft',
           example: 'Example',
           feedback: 'Feedback',
@@ -1153,7 +1153,7 @@ export const sitePageTranslations: Record<SupportedLanguage, Record<string, unkn
         mock: {
           briefBody: 'Le problème que vous voulez résoudre, en quelques phrases simples.',
           briefLabel: 'Brief du défi',
-          briefTitle: 'Le titre de votre défi',
+          briefTitle: 'Titre du défi de l\'organisation',
           draft: 'Brouillon',
           example: 'Exemple',
           feedback: 'Commentaire',

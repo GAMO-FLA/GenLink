@@ -14,13 +14,16 @@ import {
 import { cn } from '@/lib/utils';
 import { useI18n } from '@/contexts/I18nContext';
 
-/** White card that stands in for product UI inside a gradient panel. Illustrative, so hidden from assistive tech. */
+/**
+ * White card that stands in for product UI inside a gradient panel. Illustrative, so hidden from assistive tech.
+ * Big and cropped: it runs flush to the panel's right and bottom edges, as if the product continues past the frame.
+ */
 function Mock({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <div
       aria-hidden="true"
       className={cn(
-        'mx-auto w-full max-w-[26rem] rounded-card border border-site-hairline bg-site-card p-4 text-left text-site-ink shadow-site-lg min-[380px]:p-5 sm:p-6',
+        'w-full rounded-tl-[20px] border border-b-0 border-r-0 border-site-hairline bg-site-card p-5 text-left text-site-ink shadow-site-lg sm:p-7',
         className,
       )}
     >
@@ -259,11 +262,11 @@ export function FeatureRows() {
               <div className="grid items-center gap-6 lg:grid-cols-12 lg:gap-16">
                 <Panel
                   gradient={row.gradient}
-                  className={cn('px-3 py-6 min-[380px]:px-4 min-[380px]:py-8 sm:p-12 lg:col-span-7 lg:px-16 lg:py-20', index % 2 === 0 && 'lg:order-2')}
+                  className={cn('!rounded-card pl-5 pt-5 sm:pl-10 sm:pt-10 lg:col-span-8 lg:pl-12 lg:pt-12', index % 2 === 0 && 'lg:order-2')}
                 >
                   {row.mock}
                 </Panel>
-                <div className="px-3 lg:col-span-5 lg:px-0">
+                <div className="px-3 lg:col-span-4 lg:px-0">
                   <MonoLabel className="tabular-nums">{String(index + 1).padStart(2, '0')}</MonoLabel>
                   <Heading level={3} className="mt-4">
                     {row.name}
