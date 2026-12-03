@@ -30,7 +30,6 @@ export const Footer = () => {
       title: t('common.footer.company', 'Company'),
       links: [
         { label: t('common.nav.organizers', 'Organizers'), href: '/organizers' },
-        { label: t('common.footer.adminPortal', 'Admin portal'), href: '/admin/login' },
       ],
     },
     {
