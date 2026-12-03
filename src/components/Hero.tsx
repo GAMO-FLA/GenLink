@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Heading, Panel, PillButton, Section } from '@/components/site';
 import { HeroCollage } from '@/components/landing/HeroCollage';
+import { SHOW_LIVE_DATA } from '@/config/features';
 import { useI18n } from '@/contexts/I18nContext';
 
 /** Landing hero: one inset pastel panel with the headline on the left and the collage on the right. */
@@ -24,15 +25,20 @@ export const Hero = () => {
             )}
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <PillButton asChild>
+            <PillButton asChild className="focus-visible:outline-[#131619]">
               <Link to="/signup">{t('common.site.home.heroPrimary', 'Get started')}</Link>
             </PillButton>
             <PillButton
               asChild
               variant="outline"
-              className="border-[#131619] text-[#131619] hover:bg-[#131619] hover:text-[#fff]"
+              className="border-[#131619] text-[#131619] hover:bg-[#131619] hover:text-[#fff] focus-visible:outline-[#131619]"
             >
-              <Link to="/challenges">{t('common.site.home.heroSecondary', 'View challenges')}</Link>
+              {/* Without live data /challenges is a placeholder for signed-out visitors, so stay on the page. */}
+              {SHOW_LIVE_DATA ? (
+                <Link to="/challenges">{t('common.site.home.heroSecondary', 'View challenges')}</Link>
+              ) : (
+                <a href="#how-it-works">{t('common.site.home.heroSecondaryHow', 'See how it works')}</a>
+              )}
             </PillButton>
           </div>
         </div>

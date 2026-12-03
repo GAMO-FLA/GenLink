@@ -28,6 +28,7 @@ const Index = () => {
         t('common.site.home.pathBuildersItem3', 'Made in Kigali'),
       ],
       actions: [{ to: '/signup', label: t('common.site.home.pathBuildersCta', 'Join GenLink') }],
+      art: 'linear-gradient(135deg, #ffc24b 0%, #ff7a59 48%, #ff4fa3 100%)',
     },
     {
       label: t('common.site.home.pathOrgsLabel', 'For organizations'),
@@ -45,6 +46,7 @@ const Index = () => {
         { to: '/organizers', label: t('common.site.home.pathOrgsCta', 'How hosting works') },
         { to: '/signup?type=partner', label: t('common.site.home.pathOrgsSignup', 'Create organization account') },
       ],
+      art: 'linear-gradient(200deg, #19e0c7 0%, #1f8fff 55%, #3b2bd6 100%)',
     },
   ];
 
@@ -113,8 +115,10 @@ const Index = () => {
       <WhoItsFor />
 
       {SHOW_LIVE_DATA && (
-        <div id="happening-now">
-          <Section>
+        // Each block renders nothing when it has no records. `only:hidden` drops the heading when all
+        // three are empty, and the first block sits closer to the heading than blocks sit to each other.
+        <div id="happening-now" className="[&>section:nth-child(2)]:pt-10 md:[&>section:nth-child(2)]:pt-14">
+          <Section className="only:hidden">
             <Heading level={2} className="text-center">
               {t('common.site.home.liveTitle', 'Happening now')}
             </Heading>
@@ -129,8 +133,20 @@ const Index = () => {
         <div className="grid gap-6 md:grid-cols-2">
           {paths.map((path) => (
             <SiteCard key={path.label} as="article" className="flex flex-col md:p-10 lg:p-12">
-              <MonoLabel>{path.label}</MonoLabel>
-              <Heading level={3} className="mt-5">
+              <div className="flex items-start justify-between gap-4">
+                <MonoLabel className="pt-1">{path.label}</MonoLabel>
+                {/* Small art tile in the hero collage's colours; fixed art colours. */}
+                <span
+                  className="site-grain relative isolate flex size-14 shrink-0 items-center justify-center rounded-2xl [filter:brightness(var(--site-panel-dim))] md:size-16"
+                  style={{ background: path.art }}
+                  aria-hidden="true"
+                >
+                  <svg viewBox="0 0 24 24" className="size-6 md:size-7" fill="#fff">
+                    {[4, 12, 20].flatMap((cx) => [4, 12, 20].map((cy) => <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r={cx === 12 && cy === 12 ? 3 : 1.6} />))}
+                  </svg>
+                </span>
+              </div>
+              <Heading level={3} className="-mt-1 md:-mt-2">
                 {path.title}
               </Heading>
               <p className="mt-4 max-w-[30rem] text-pretty leading-6 text-site-body">{path.body}</p>
@@ -150,21 +166,21 @@ const Index = () => {
       </Section>
 
       <Section>
-        <Heading level={2} className="mx-auto max-w-[14ch] text-center">
-          {t('common.site.home.ctaTitle', 'Your next challenge starts here')}
-        </Heading>
-        <Panel className="relative mx-auto mt-10 flex max-w-4xl flex-col items-center px-6 py-12 text-center md:mt-14 md:py-20">
+        <Panel className="relative flex flex-col items-center px-6 py-16 text-center md:py-24 lg:py-28">
           {/* Corner art echoing the hero collage; fixed art colours. */}
           <div className="pointer-events-none absolute inset-0 hidden [filter:brightness(var(--site-panel-dim))] md:block" aria-hidden="true">
-            <span className="site-grain absolute -bottom-10 -left-8 isolate size-32 rounded-[24px] bg-[linear-gradient(135deg,#ffc24b,#ff7a59_48%,#ff4fa3)]" />
-            <span className="site-grain absolute -bottom-16 left-16 isolate size-28 rounded-[24px] bg-[linear-gradient(200deg,#19e0c7,#1f8fff_55%,#3b2bd6)]" />
-            <span className="site-grain absolute -bottom-10 -right-8 isolate size-32 rounded-[24px] bg-[linear-gradient(150deg,#f6e56b,#9be36a_50%,#2fc98f)]" />
-            <span className="site-grain absolute -bottom-16 right-16 isolate size-28 rounded-[24px] bg-[linear-gradient(180deg,#b9a2ff,#e6c4f5_55%,#ffd9e6)]" />
+            <span className="site-grain absolute -left-10 bottom-10 isolate size-40 rounded-[28px] bg-[linear-gradient(135deg,#ffc24b,#ff7a59_48%,#ff4fa3)] lg:size-48" />
+            <span className="site-grain absolute -bottom-12 left-16 isolate size-36 rounded-[28px] bg-[linear-gradient(200deg,#19e0c7,#1f8fff_55%,#3b2bd6)] lg:left-24 lg:size-44" />
+            <span className="site-grain absolute -right-10 bottom-10 isolate size-40 rounded-[28px] bg-[linear-gradient(150deg,#f6e56b,#9be36a_50%,#2fc98f)] lg:size-48" />
+            <span className="site-grain absolute -bottom-12 right-16 isolate size-36 rounded-[28px] bg-[linear-gradient(180deg,#b9a2ff,#e6c4f5_55%,#ffd9e6)] lg:right-24 lg:size-44" />
           </div>
-          <Lede className="relative max-w-[34rem]">
+          <Heading level={2} className="relative max-w-[14ch]">
+            {t('common.site.home.ctaTitle', 'Your next challenge starts here')}
+          </Heading>
+          <Lede className="relative mt-6 max-w-[30rem]">
             {t(
-              'common.site.home.ctaLede',
-              'Open a free account to enter challenges, or tell us about your organization to host one.',
+              'common.site.home.ctaLedeAccount',
+              'Open a free account to enter challenges, or create an organization account to host one.',
             )}
           </Lede>
           <div className="relative mt-8 flex flex-wrap justify-center gap-3">

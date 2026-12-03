@@ -1,5 +1,4 @@
 import type { CSSProperties, ReactNode } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
 import { cn } from '@/lib/utils';
 
 interface TileProps {
@@ -12,20 +11,30 @@ interface TileProps {
   children?: ReactNode;
 }
 
+/*
+ * One-time entrance, in CSS: the resting state is the visible one, so the art shows even if the
+ * animation never runs. Skipped entirely under reduced motion.
+ */
+const ENTRANCE = 'animate-in fade-in duration-[280ms] ease-out fill-mode-backwards motion-reduce:animate-none';
+
 /** One grainy gradient tile, placed by percentage so the whole collage scales as a unit. */
 function Tile({ box, background, z, order, className, children }: TileProps) {
-  const reduce = useReducedMotion();
   const [left, top, width, height] = box;
   return (
-    <motion.div
-      className={cn('site-grain absolute isolate overflow-hidden rounded-[3.5cqw]', className)}
-      style={{ left: `${left}%`, top: `${top}%`, width: `${width}%`, height: `${height}%`, zIndex: z, background }}
-      initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.94, y: 10 }}
-      animate={{ opacity: 1, scale: 1, y: 0 }}
-      transition={{ duration: 0.28, ease: 'easeOut', delay: 0.05 + order * 0.035 }}
+    <div
+      className={cn('site-grain absolute isolate overflow-hidden rounded-[3.5cqw]', ENTRANCE, 'zoom-in-95 slide-in-from-bottom-2', className)}
+      style={{
+        left: `${left}%`,
+        top: `${top}%`,
+        width: `${width}%`,
+        height: `${height}%`,
+        zIndex: z,
+        background,
+        animationDelay: `${50 + order * 35}ms`,
+      }}
     >
       {children}
-    </motion.div>
+    </div>
   );
 }
 
@@ -146,13 +155,11 @@ export function HeroCollage({ className }: { className?: string }) {
       />
 
       {/* Links between tiles */}
-      <motion.svg
-        className="absolute inset-0 z-20 size-full overflow-visible"
+      <svg
+        className={cn('absolute inset-0 z-20 size-full overflow-visible', ENTRANCE)}
+        style={{ animationDelay: '450ms' }}
         viewBox="0 0 100 100"
         fill="none"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.28, ease: 'easeOut', delay: 0.45 }}
       >
         <g stroke="#fff" strokeWidth="0.45" strokeLinecap="round">
           <path d="M22 20 L31.5 26.5" />
@@ -170,7 +177,7 @@ export function HeroCollage({ className }: { className?: string }) {
           <circle cx="31" cy="64" r="1.1" />
           <circle cx="68.5" cy="65" r="1.1" />
         </g>
-      </motion.svg>
+      </svg>
     </div>
   );
 }

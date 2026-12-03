@@ -59,7 +59,7 @@ export function Partners() {
       <MonoLabel as="p" className="text-center">
         {t('common.site.live.partnersCaption', 'Organizations hosting challenges')}
       </MonoLabel>
-      <ul className="mx-auto mt-6 flex max-w-5xl flex-wrap items-center justify-center gap-x-10 gap-y-5 md:gap-x-14">
+      <ul className="mx-auto mt-6 flex max-w-5xl flex-wrap items-center justify-center gap-x-8 gap-y-3 sm:gap-x-10 sm:gap-y-5 md:gap-x-14">
         {partners.map((partner) => (
           <li key={partner.key} className="flex h-10 min-w-0 max-w-full items-center">
             <PartnerMark name={partner.name} logoUrl={partner.logoUrl} />
@@ -81,10 +81,10 @@ function PartnerMark({ name, logoUrl }: { name: string; logoUrl: string | null }
           alt=""
           decoding="async"
           onError={() => setFailed(true)}
-          className="h-7 w-auto max-w-[96px] shrink-0 rounded-md object-contain opacity-75 grayscale"
+          className="h-6 w-auto max-w-[96px] sm:h-7 shrink-0 rounded-md object-contain opacity-75 grayscale"
         />
       )}
-      <span className="max-w-[16rem] truncate text-lg font-semibold tracking-tight text-site-body sm:text-xl">{name}</span>
+      <span className="max-w-[16rem] truncate text-base font-semibold tracking-tight text-site-body sm:text-xl">{name}</span>
     </span>
   );
 }

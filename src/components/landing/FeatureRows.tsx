@@ -216,8 +216,8 @@ export function FeatureRows() {
     {
       name: t('common.site.home.buildTitle', 'Build it'),
       body: t(
-        'common.site.home.buildBody',
-        'Create a team, invite people who have the skills you need, and keep the conversation in your team chat, right beside the challenge.',
+        'common.site.home.buildBodyChat',
+        'Create a team, invite people who have the skills you need, and keep the conversation in your team chat.',
       ),
       items: [
         t('common.site.home.buildItem1', 'Find teammates in the community'),
@@ -234,7 +234,7 @@ export function FeatureRows() {
         'Submit your project, demo and code before the deadline. Judges score every entry, and prizes are credited to the winners’ wallets.',
       ),
       items: [
-        t('common.site.home.shipItem1', 'A shareable page for every project'),
+        t('common.site.home.shipItemPage', 'A project page you can share'),
         t('common.site.home.shipItem2', 'Scores from the organizer’s judges'),
         t('common.site.home.shipItem3', 'Prizes paid to your GenLink wallet'),
       ],

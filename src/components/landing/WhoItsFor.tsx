@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { Heading, MonoLabel, PillButton, PillTabs, Section } from '@/components/site';
@@ -14,6 +14,56 @@ interface Story {
   to: string;
   points: string[];
   art: string;
+  figure: ReactNode;
+}
+
+const FIGURE = 'absolute right-[8%] top-[9%] w-[46%] max-w-[250px]';
+
+/** Linked nodes: one builder among many. */
+function NetworkFigure() {
+  return (
+    <svg className={FIGURE} viewBox="0 0 200 110" fill="none" aria-hidden="true">
+      <g stroke="#fff" strokeOpacity="0.85" strokeWidth="1.5" strokeLinecap="round">
+        <path d="M16 78 L74 26 L132 70 L184 18" />
+        <path d="M74 26 L104 100 L132 70" />
+      </g>
+      <g fill="#fff">
+        <circle cx="16" cy="78" r="7" />
+        <circle cx="74" cy="26" r="10" />
+        <circle cx="132" cy="70" r="7" />
+        <circle cx="184" cy="18" r="5" />
+        <circle cx="104" cy="100" r="5" />
+      </g>
+    </svg>
+  );
+}
+
+/** Three ranked columns: entries scored and placed. */
+function PodiumFigure() {
+  return (
+    <svg className={FIGURE} viewBox="0 0 200 110" fill="none" aria-hidden="true">
+      <g fill="#fff">
+        <rect x="34" y="52" width="40" height="58" rx="8" fillOpacity="0.55" />
+        <rect x="82" y="22" width="40" height="88" rx="8" />
+        <rect x="130" y="68" width="40" height="42" rx="8" fillOpacity="0.4" />
+        <circle cx="102" cy="8" r="6" />
+      </g>
+    </svg>
+  );
+}
+
+/** Overlapping circles: people forming one team. */
+function CirclesFigure() {
+  return (
+    <svg className={FIGURE} viewBox="0 0 200 110" fill="none" aria-hidden="true">
+      <g stroke="#fff" strokeWidth="1.5">
+        <circle cx="62" cy="56" r="38" fill="#fff" fillOpacity="0.35" />
+        <circle cx="104" cy="56" r="38" fill="#fff" fillOpacity="0.35" />
+        <circle cx="146" cy="56" r="38" fill="#fff" fillOpacity="0.35" />
+      </g>
+      <circle cx="104" cy="56" r="6" fill="#fff" />
+    </svg>
+  );
 }
 
 /** "Who it's for": pill tabs over one wide dark story card per audience. */
@@ -28,17 +78,18 @@ export function WhoItsFor() {
       eyebrow: t('common.site.home.whoParticipantsEyebrow', 'For participants'),
       title: t('common.site.home.whoParticipantsTitle', 'Build for a real brief.'),
       body: t(
-        'common.site.home.whoParticipantsBody',
-        'Developers, designers, students and founders take on real briefs, and every submission adds a project to a public portfolio.',
+        'common.site.home.whoParticipantsBodyPage',
+        'Developers, designers, students and founders take on real briefs, and each project they submit gets a page they can share.',
       ),
       cta: t('common.site.home.whoParticipantsCta', 'Create account'),
       to: '/signup',
       points: [
         t('common.site.home.whoParticipantsPoint1', 'Join solo or with a team'),
-        t('common.site.home.whoParticipantsPoint2', 'Your profile doubles as a portfolio'),
+        t('common.site.home.whoParticipantsPointProfile', 'A profile for your skills and badges'),
         t('common.site.home.whoParticipantsPoint3', 'Prizes credited to your wallet'),
       ],
       art: 'linear-gradient(140deg, #ffc24b 0%, #ff7a59 45%, #ff4fa3 100%)',
+      figure: <NetworkFigure />,
     },
     {
       value: 'organizers',
@@ -52,11 +103,12 @@ export function WhoItsFor() {
       cta: t('common.site.home.whoOrganizersCta', 'How hosting works'),
       to: '/organizers',
       points: [
-        t('common.site.home.whoOrganizersPoint1', 'Public, unlisted or invite-only'),
+        t('common.site.home.whoOrganizersPointVisibility', 'Public, unlisted or private challenges'),
         t('common.site.home.whoOrganizersPoint2', 'Judging and scoring in one place'),
         t('common.site.home.whoOrganizersPoint3', 'Prize distribution, with special awards'),
       ],
       art: 'linear-gradient(140deg, #19e0c7 0%, #2f7bff 55%, #b9a2ff 100%)',
+      figure: <PodiumFigure />,
     },
     {
       value: 'teams',
@@ -64,8 +116,8 @@ export function WhoItsFor() {
       eyebrow: t('common.site.home.whoTeamsEyebrow', 'For teams'),
       title: t('common.site.home.whoTeamsTitle', 'Find your people, then build.'),
       body: t(
-        'common.site.home.whoTeamsBody',
-        'Start a team, invite members from the community and keep the conversation next to the challenge you are working on.',
+        'common.site.home.whoTeamsBodyChat',
+        'Start a team, invite members from the community and talk the work through in your team chat.',
       ),
       cta: t('common.site.home.whoTeamsCta', 'Start a team'),
       to: '/signup',
@@ -75,6 +127,7 @@ export function WhoItsFor() {
         t('common.site.home.whoTeamsPoint3', 'Team prizes go to a team wallet'),
       ],
       art: 'linear-gradient(140deg, #f6e56b 0%, #9be36a 48%, #2fc98f 100%)',
+      figure: <CirclesFigure />,
     },
   ];
 
@@ -105,7 +158,7 @@ export function WhoItsFor() {
             {story.title}
           </Heading>
           <p className="mt-5 max-w-[32rem] text-pretty text-[17px] leading-7 text-[#fff]/75">{story.body}</p>
-          <PillButton asChild variant="white" className="mt-8 lg:mt-auto">
+          <PillButton asChild variant="white" className="mt-8 focus-visible:outline-[#fff] lg:mt-auto">
             <Link to={story.to}>
               {story.cta}
               <ArrowRight aria-hidden="true" />
@@ -119,24 +172,7 @@ export function WhoItsFor() {
             className="site-grain relative isolate flex h-full min-h-[320px] [filter:brightness(var(--site-panel-dim))] flex-col justify-end gap-2.5 overflow-hidden rounded-[20px] p-4 animate-in fade-in duration-200 sm:p-8 md:rounded-[28px]"
             style={{ background: story.art }}
           >
-            <svg
-              className="absolute right-[8%] top-[9%] w-[46%] max-w-[250px]"
-              viewBox="0 0 200 110"
-              fill="none"
-              aria-hidden="true"
-            >
-              <g stroke="#fff" strokeOpacity="0.85" strokeWidth="1.5" strokeLinecap="round">
-                <path d="M16 78 L74 26 L132 70 L184 18" />
-                <path d="M74 26 L104 100 L132 70" />
-              </g>
-              <g fill="#fff">
-                <circle cx="16" cy="78" r="7" />
-                <circle cx="74" cy="26" r="10" />
-                <circle cx="132" cy="70" r="7" />
-                <circle cx="184" cy="18" r="5" />
-                <circle cx="104" cy="100" r="5" />
-              </g>
-            </svg>
+            {story.figure}
             {story.points.map((point, i) => (
               <div
                 key={point}
