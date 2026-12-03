@@ -49,6 +49,20 @@ This is a private codebase. Access and environment configuration are managed int
 
 If you already have access, common commands are:
 
+### Make commands
+
+A `Makefile` wraps the common tasks. To see every command:
+
+```bash
+make help   # or just: make
+```
+
+Examples: `make install`, `make dev`, `make emulators` + `make dev-emulators`, `make check`, `make deploy`, `make deploy-functions`, `make logs`. Production deploys ask for confirmation (pass `YES=1` to skip).
+
+### Landing page data sections
+
+The landing page's data-driven sections (hero stats, partners, featured challenges and projects, recent winners) are off by default. Turn them on with `VITE_SHOW_LIVE_DATA=true` in `.env` locally, and with the `VITE_SHOW_LIVE_DATA` repository variable set to `true` for deployed builds.
+
 ### Frontend
 
 ```bash
