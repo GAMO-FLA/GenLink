@@ -1,5 +1,4 @@
 import { Link } from 'react-router-dom';
-import { HelpCircle } from 'lucide-react';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { useI18n } from '@/contexts/I18nContext';
 import { LandingSection, SectionHeading } from './SectionHeading';
@@ -86,8 +85,6 @@ export function LandingFAQ() {
   return (
     <LandingSection>
       <SectionHeading
-        badge={t('common.landing.faq.badge', 'FAQ')}
-        icon={HelpCircle}
         titleLine1={t('common.landing.faq.title1', 'Frequently asked')}
         titleLine2={t('common.landing.faq.title2', 'questions')}
       />

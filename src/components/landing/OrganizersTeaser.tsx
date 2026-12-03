@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, Building2, Check } from 'lucide-react';
+import { ArrowRight, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useI18n } from '@/contexts/I18nContext';
 import { LandingSection } from './SectionHeading';
@@ -19,10 +19,6 @@ export function OrganizersTeaser() {
     <LandingSection muted>
       <div className="max-w-6xl mx-auto rounded-2xl border border-border bg-card/60 backdrop-blur-sm p-8 md:p-12 grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
         <div>
-          <div className="inline-flex items-center gap-2 mb-6 px-4 py-2 rounded-full bg-accent/10 text-accent border border-accent/20 text-sm font-medium">
-            <Building2 className="w-4 h-4" />
-            {t('common.landing.orgTeaser.badge', 'For organizations')}
-          </div>
           <h2 className="text-3xl md:text-4xl font-bold mb-4 text-balance">
             <span className="gradient-text">{t('common.landing.orgTeaser.title1', 'Have a problem worth solving?')}</span>
             <br />
@@ -31,7 +27,7 @@ export function OrganizersTeaser() {
           <p className="text-lg text-muted-foreground mb-8 text-pretty">
             {t(
               'common.landing.orgTeaser.subtitle',
-              'Reach innovators across Africa and manage your challenge in one place.'
+              'Reach innovators and manage your challenge in one place.'
             )}
           </p>
           <div className="flex flex-col sm:flex-row gap-3">

@@ -46,7 +46,6 @@ export function AudienceSplit() {
   return (
     <LandingSection>
       <SectionHeading
-        badge={t('common.landing.audience.badge', 'Who GenLink is for')}
         titleLine1={t('common.landing.audience.title1', 'One platform,')}
         titleLine2={t('common.landing.audience.title2', 'two sides of innovation')}
         subtitle={t(

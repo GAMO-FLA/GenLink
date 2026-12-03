@@ -75,7 +75,7 @@ export const Footer = () => {
             <Logo class_name="transform hover:scale-105 transition-all duration-200" />
 
             <p className="text-muted-foreground text-[15px] leading-relaxed max-w-sm text-pretty">
-              {t('common.footer.brandBlurb', "Empowering innovation across Africa through cutting-edge technology challenges. Join us in building tomorrow's solutions today.")}
+              {t('common.footer.brandBlurb', "Empowering innovation through cutting-edge technology challenges. Join us in building tomorrow's solutions today.")}
             </p>
 
             {/* Social Icons */}

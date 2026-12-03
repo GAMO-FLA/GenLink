@@ -92,10 +92,9 @@ export default function RecentWinners() {
       </div>
       <div className="container mx-auto px-4 relative z-10">
         <div className="max-w-3xl mx-auto text-center mb-12">
-          <div className="inline-flex items-center gap-2 mb-6 px-4 py-2 rounded-full bg-accent/10 text-accent border border-accent/20 text-sm font-medium">
-            <Trophy className="w-4 h-4" />
+          <h2 className="text-3xl md:text-4xl font-bold mb-4 text-balance gradient-text">
             {t('common.landing.winnersTitle', 'Recent Winners')}
-          </div>
+          </h2>
           <p className="text-lg text-muted-foreground">
             {t('common.landing.winnersSubtitle', 'Innovators building solutions that shape the future')}
           </p>

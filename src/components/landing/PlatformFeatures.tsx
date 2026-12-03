@@ -1,4 +1,4 @@
-import { Code, Users, MessageSquare, FolderKanban, Globe2, Wallet, Sparkles } from 'lucide-react';
+import { Code, Users, MessageSquare, FolderKanban, Globe2, Wallet } from 'lucide-react';
 import { useI18n } from '@/contexts/I18nContext';
 import { LandingSection, SectionHeading } from './SectionHeading';
 
@@ -60,8 +60,6 @@ export function PlatformFeatures() {
   return (
     <LandingSection>
       <SectionHeading
-        badge={t('common.landing.features.badge', 'What you can do')}
-        icon={Sparkles}
         titleLine1={t('common.landing.features.title1', 'Everything to compete,')}
         titleLine2={t('common.landing.features.title2', 'collaborate and grow')}
       />

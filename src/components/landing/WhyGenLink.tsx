@@ -1,4 +1,4 @@
-import { MapPin, Scale, Coins, Languages, ShieldCheck } from 'lucide-react';
+import { MapPin, Scale, Coins, Languages } from 'lucide-react';
 import { useI18n } from '@/contexts/I18nContext';
 import { LandingSection, SectionHeading } from './SectionHeading';
 
@@ -9,10 +9,10 @@ export function WhyGenLink() {
   const reasons = [
     {
       icon: MapPin,
-      title: t('common.landing.why.africaTitle', 'Built for Africa'),
+      title: t('common.landing.why.localTitle', 'Built locally'),
       description: t(
-        'common.landing.why.africaDesc',
-        'Made in Kigali for the African innovation ecosystem, with the local context in mind.'
+        'common.landing.why.localDesc',
+        'Made in Kigali, with the local context in mind.'
       ),
     },
     {
@@ -44,8 +44,6 @@ export function WhyGenLink() {
   return (
     <LandingSection>
       <SectionHeading
-        badge={t('common.landing.why.badge', 'Why GenLink')}
-        icon={ShieldCheck}
         titleLine1={t('common.landing.why.title1', 'Designed around')}
         titleLine2={t('common.landing.why.title2', 'fairness and access')}
       />

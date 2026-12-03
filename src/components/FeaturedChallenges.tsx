@@ -86,12 +86,6 @@ export default function FeaturedChallenges() {
           className="flex flex-col lg:flex-row lg:justify-between lg:items-center mb-16 text-center lg:text-left"
         >
           <div className="flex-1 mb-8 lg:mb-0">
-            <div className="flex justify-center lg:justify-start items-center gap-2 mb-6">
-              <Code className="w-5 h-5 text-accent" />
-              <span className="px-3 py-1 rounded-full bg-accent/10 text-accent border border-accent/20 text-sm font-medium">
-                {t('common.marketing.featuredChallengesBadge', 'Featured Challenges')}
-              </span>
-            </div>
             <h2 className="text-3xl md:text-4xl font-bold mb-4 text-balance">
               <span className="gradient-text">{t('common.marketing.featuredChallengesTitleLine1', 'Innovation at Its')}</span>
               <br />

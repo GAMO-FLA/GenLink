@@ -65,11 +65,6 @@ export default function FeaturedProjects() {
       <div className="container mx-auto px-4 relative">
         <div className="flex flex-col lg:flex-row lg:justify-between lg:items-center mb-16 text-center lg:text-left">
           <div className="flex-1 mb-8 lg:mb-0">
-            <div className="flex justify-center lg:justify-start items-center gap-2 mb-6">
-              <span className="px-3 py-1 rounded-full bg-accent/10 text-accent border border-accent/20 text-sm font-medium">
-                {t('common.marketing.featuredProjectsBadge', 'Featured Projects')}
-              </span>
-            </div>
             <h2 className="text-3xl md:text-4xl font-bold mb-4 text-balance">
               <span className="gradient-text">{t('common.marketing.featuredProjectsTitleLine1', 'Innovation Showcase')}</span>
               <br />

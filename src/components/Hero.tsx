@@ -99,14 +99,6 @@ export const Hero = () => {
             <div
               className="space-y-12"
             >
-              {/* Badge */}
-              <div
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-accent/10 text-accent border border-accent/20 text-sm font-medium"
-              >
-                <Zap className="w-4 h-4" />
-                {t('common.marketing.heroBadge', "East Africa's Leading Innovation Platform")}
-              </div>
-
               {/* Main Heading */}
               <h1
                 className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-bold text-balance leading-[0.9] tracking-tight"
@@ -120,7 +112,7 @@ export const Hero = () => {
               <p
                 className="text-xl md:text-2xl text-muted-foreground max-w-3xl mx-auto leading-relaxed text-pretty"
               >
-                {t('common.marketing.heroSubtitle', "Connect with Africa's most innovative minds and tackle real-world challenges.")}
+                {t('common.marketing.heroSubtitle', "Connect with the most innovative minds and tackle real-world challenges.")}
               </p>
 
               {/* CTA Buttons */}

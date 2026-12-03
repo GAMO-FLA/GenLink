@@ -1,4 +1,4 @@
-import { Landmark, Sprout, HeartPulse, Leaf, GraduationCap, Building, Truck, Bot, Shapes } from 'lucide-react';
+import { Landmark, Sprout, HeartPulse, Leaf, GraduationCap, Building, Truck, Bot } from 'lucide-react';
 import { useI18n } from '@/contexts/I18nContext';
 import { LandingSection, SectionHeading } from './SectionHeading';
 
@@ -22,10 +22,7 @@ export function ChallengeThemes() {
   return (
     <LandingSection muted>
       <SectionHeading
-        badge={t('common.landing.themes.badge', 'Problems worth solving')}
-        icon={Shapes}
         titleLine1={t('common.landing.themes.title1', 'Challenges that matter')}
-        titleLine2={t('common.landing.themes.title2', 'for Africa and beyond')}
         subtitle={t(
           'common.landing.themes.subtitle',
           'Real problems from real organizations.'

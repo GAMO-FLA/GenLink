@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react';
-import { UserPlus, Users, Code, Trophy, Workflow } from 'lucide-react';
+import { UserPlus, Users, Code, Trophy } from 'lucide-react';
 import { useI18n } from '@/contexts/I18nContext';
 import { LandingSection, SectionHeading } from './SectionHeading';
 
@@ -76,8 +76,6 @@ export function HowItWorks() {
   return (
     <LandingSection id="how-it-works" muted>
       <SectionHeading
-        badge={t('common.landing.how.badge', 'How it works')}
-        icon={Workflow}
         titleLine1={t('common.landing.how.title1', 'From idea to prize')}
         titleLine2={t('common.landing.how.title2', 'in four steps')}
         subtitle={t(

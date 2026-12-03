@@ -114,17 +114,13 @@ const Organizers = () => {
         </div>
         <div className="container mx-auto px-4 relative z-10">
           <div className="max-w-4xl mx-auto text-center">
-            <div className="inline-flex items-center gap-2 mb-8 px-4 py-2 rounded-full bg-accent/10 text-accent border border-accent/20 text-sm font-medium">
-              <Building2 className="w-4 h-4" />
-              {t('common.organizers.hero.badge', 'For organizations')}
-            </div>
             <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold mb-6 leading-tight text-balance">
               <span className="gradient-text">{t('common.organizers.hero.title1', 'Turn your toughest problems')}</span>
               <br />
               <span className="gradient-text-primary">{t('common.organizers.hero.title2', 'into real solutions')}</span>
             </h1>
             <p className="text-lg md:text-xl text-muted-foreground mb-10 max-w-2xl mx-auto leading-relaxed text-pretty">
-              {t('common.organizers.hero.subtitle', 'Host challenges and hackathons. Reach builders across Africa.')}
+              {t('common.organizers.hero.subtitle', 'Host challenges and hackathons. Reach the builders who can solve them.')}
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link to={SIGNUP_PARTNER}>
@@ -146,8 +142,6 @@ const Organizers = () => {
       {/* Goals */}
       <LandingSection muted>
         <SectionHeading
-          badge={t('common.organizers.goals.badge', 'Why host')}
-          icon={Target}
           titleLine1={t('common.organizers.goals.title1', 'What do you want')}
           titleLine2={t('common.organizers.goals.title2', 'to achieve?')}
         />
@@ -167,8 +161,6 @@ const Organizers = () => {
       {/* Process */}
       <LandingSection id="process">
         <SectionHeading
-          badge={t('common.organizers.steps.badge', 'How it works')}
-          icon={Workflow}
           titleLine1={t('common.organizers.steps.title1', 'From brief to winners')}
           titleLine2={t('common.organizers.steps.title2', 'in four steps')}
         />
@@ -178,8 +170,6 @@ const Organizers = () => {
       {/* What's included */}
       <LandingSection muted>
         <SectionHeading
-          badge={t('common.organizers.features.badge', "What's included")}
-          icon={LayoutGrid}
           titleLine1={t('common.organizers.features.title1', 'Everything you need')}
           titleLine2={t('common.organizers.features.title2', 'to run a great challenge')}
         />
@@ -197,7 +187,6 @@ const Organizers = () => {
       {/* FAQ */}
       <LandingSection>
         <SectionHeading
-          badge={t('common.organizers.faq.badge', 'FAQ')}
           titleLine1={t('common.organizers.faq.title1', 'Questions from')}
           titleLine2={t('common.organizers.faq.title2', 'organizations')}
         />

@@ -140,17 +140,13 @@ export function Partners() {
         <div
           className="max-w-3xl mx-auto text-center"
         >
-          <div className="inline-flex items-center gap-2 mb-6 px-4 py-2 rounded-full bg-accent/10 text-accent border border-accent/20 text-sm font-medium">
-            <Building2 className="w-4 h-4" />
-            {t('common.marketing.partnersBadge', 'Strategic Partners')}
-          </div>
           <h2 className="text-3xl md:text-4xl font-bold mb-4 text-balance">
-            <span className="gradient-text">{t('common.marketing.partnersTitleLine1', "Powered by Africa's")}</span>
+            <span className="gradient-text">{t('common.marketing.partnersTitleLine1', 'Powered by')}</span>
             <br />
             <span className="gradient-text-primary">{t('common.marketing.partnersTitleLine2', 'Innovation Leaders')}</span>
           </h2>
           <p className="text-lg text-muted-foreground leading-relaxed text-pretty">
-            {t('common.marketing.partnersSubtitle', 'Collaborating with visionary organizations to build the future of technology across East Africa and beyond')}
+            {t('common.marketing.partnersSubtitle', 'Collaborating with visionary organizations to build the future of technology')}
           </p>
         </div>
       </div>
