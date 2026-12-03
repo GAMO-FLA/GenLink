@@ -39,6 +39,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             status: userData.status,
             firstName: userData.firstName,
             lastName: userData.lastName,
+            phone: userData.phone,
             aud: '',
             created_at: userData.createdAt || '',
             app_metadata: {},

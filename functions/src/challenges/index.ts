@@ -6,11 +6,12 @@ import { addNotification } from "../notifications";
 const db = admin.firestore();
 
 interface ChallengeInvitationRequest {
-  action: "invite" | "bulkInvite" | "listInvitations" | "revokeInvitation";
+  action: "invite" | "bulkInvite" | "listInvitations" | "revokeInvitation" | "participantContacts";
   challengeId: string;
   email?: string;
   emails?: string[];
   invitedUserId?: string;
+  userIds?: string[];
 }
 
 export const challenges = onCall({ region: config.region }, async (request) => {
@@ -49,6 +50,8 @@ export const challenges = onCall({ region: config.region }, async (request) => {
       return await handleListInvitations(challengeId);
     case "revokeInvitation":
       return await handleRevokeInvitation(challengeId, data.invitedUserId);
+    case "participantContacts":
+      return await handleParticipantContacts(challengeId, data.userIds);
     default:
       throw new HttpsError("invalid-argument", `Unknown action: ${action}`);
   }
@@ -60,21 +63,29 @@ async function checkOrgMember(orgId: string, userId: string): Promise<boolean> {
   return staffSnap.exists;
 }
 
+/**
+ * Look a participant up by email through Firebase Auth (emails are not stored on public profiles).
+ */
 async function findUserByEmail(email: string): Promise<{ uid: string; name: string } | null> {
-  const profilesSnap = await db.collection("profiles")
-    .where("email", "==", email.toLowerCase().trim())
-    .limit(1)
-    .get();
+  let uid: string;
+  try {
+    const authUser = await admin.auth().getUserByEmail(email.trim());
+    uid = authUser.uid;
+  } catch (error: unknown) {
+    if ((error as { code?: string })?.code === "auth/user-not-found") return null;
+    throw error;
+  }
 
-  if (profilesSnap.empty) return null;
+  // Only participants (who have a profile) can be invited
+  const profileDoc = await db.collection("profiles").doc(uid).get();
+  if (!profileDoc.exists) return null;
 
-  const profileDoc = profilesSnap.docs[0];
-  const profile = profileDoc.data();
+  const profile = profileDoc.data() || {};
   const name = profile.firstName
     ? `${profile.firstName} ${profile.lastName || ""}`.trim()
     : profile.displayName || profile.name || email;
 
-  return { uid: profileDoc.id, name };
+  return { uid, name };
 }
 
 async function handleInvite(
@@ -210,4 +221,39 @@ async function handleRevokeInvitation(challengeId: string, invitedUserId?: strin
     .collection("invitations").doc(`challenge_${challengeId}`).delete();
 
   return { success: true };
+}
+
+/**
+ * Contact emails for participants who submitted to this challenge.
+ * Only reachable by the challenge's organizers (checked above); emails come from Firebase Auth
+ * and are returned only for users with a submission on this challenge.
+ */
+async function handleParticipantContacts(challengeId: string, userIds?: string[]) {
+  const requested = Array.from(new Set((userIds || []).filter((id) => typeof id === "string" && id))).slice(0, 300);
+  if (requested.length === 0) return { success: true, contacts: {} };
+
+  // Keep only users who actually submitted to this challenge
+  const submitted = new Set<string>();
+  for (let i = 0; i < requested.length; i += 30) {
+    const chunk = requested.slice(i, i + 30);
+    const snap = await db.collection("submissions")
+      .where("challengeId", "==", challengeId)
+      .where("userId", "in", chunk)
+      .get();
+    snap.forEach((doc) => {
+      const uid = doc.data().userId;
+      if (uid) submitted.add(uid);
+    });
+  }
+
+  const contacts: Record<string, string> = {};
+  const uids = Array.from(submitted);
+  for (let i = 0; i < uids.length; i += 100) {
+    const result = await admin.auth().getUsers(uids.slice(i, i + 100).map((uid) => ({ uid })));
+    result.users.forEach((u) => {
+      if (u.email) contacts[u.uid] = u.email;
+    });
+  }
+
+  return { success: true, contacts };
 }

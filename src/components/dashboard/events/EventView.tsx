@@ -96,8 +96,8 @@ export default function EventView({ eventId, onBack, setActiveView }: EventViewP
               const profileData = profileDoc.data();
               return {
                 id: userId,
-                name: `${profileData.firstName || ''} ${profileData.lastName || ''}`.trim() || profileData.email || t('common.events.anonymous', 'Anonymous'),
-                email: profileData.email,
+                name: `${profileData.firstName || ''} ${profileData.lastName || ''}`.trim() || t('common.events.anonymous', 'Anonymous'),
+                email: null, // emails are private; never read from public profiles
                 photo: profileData.photo,
               };
             }

@@ -52,7 +52,7 @@ import { useI18n } from '@/contexts/I18nContext';
 interface PublicProfile {
   id: string;
   name: string;
-  email: string;
+  handle: string; // @username or title (emails are private)
   photo: string;
   username?: string;
 }
@@ -80,7 +80,7 @@ export default function TeamManagement({ teamId }: TeamManagementProps) {
   const [loading, setLoading] = useState(true);
   const [team, setTeam] = useState<Team | null>(null);
   const [currentUserMember, setCurrentUserMember] = useState<TeamMember | null>(null);
-  const [members, setMembers] = useState<Array<TeamMember & { name: string; email: string; photo: string }>>([]);
+  const [members, setMembers] = useState<Array<TeamMember & { name: string; email: string; photo: string; username?: string }>>([]);
   const [challengeData, setChallengeData] = useState<Challenge | null>(null);
   
   // Invite tab state
@@ -342,7 +342,7 @@ export default function TeamManagement({ teamId }: TeamManagementProps) {
             return {
               id: doc.id,
               name: fullName,
-              email: data.email || '',
+              handle: data.username ? `@${data.username}` : (data.title || ''), // public label; emails are private
               photo: data.photo || '/placeholder-user.svg',
               username: data.username || undefined
             };
@@ -367,7 +367,7 @@ export default function TeamManagement({ teamId }: TeamManagementProps) {
     const searchLower = profileSearch.toLowerCase();
     return (
       profile.name.toLowerCase().includes(searchLower) ||
-      profile.email.toLowerCase().includes(searchLower) ||
+      (profile.handle || '').toLowerCase().includes(searchLower) ||
       (profile.username && profile.username.toLowerCase().includes(searchLower))
     );
   });
@@ -911,7 +911,7 @@ export default function TeamManagement({ teamId }: TeamManagementProps) {
                           </Badge>
                         )}
                       </div>
-                      <p className="text-sm text-slate-500 dark:text-slate-400">{member.email}</p>
+                      <p className="text-sm text-slate-500 dark:text-slate-400">{member.username ? `@${member.username}` : ''}</p>
                       <p className="text-xs text-slate-400 dark:text-slate-500">
                         {t('common.teams.teamManagement.joined', 'Joined {{date}}').replace('{{date}}', new Date(member.joinedAt).toLocaleDateString())}
                       </p>
@@ -1081,7 +1081,7 @@ export default function TeamManagement({ teamId }: TeamManagementProps) {
                                         </p>
                                         <div className="flex items-center gap-2 mt-0.5">
                                           <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
-                                            {profile.email}
+                                            {profile.handle}
                                           </p>
                                           {profile.username && (
                                             <>
@@ -1246,9 +1246,6 @@ export default function TeamManagement({ teamId }: TeamManagementProps) {
                                   {app.status.charAt(0).toUpperCase() + app.status.slice(1)}
                                 </Badge>
                               </div>
-                              <p className="text-sm text-slate-600 dark:text-slate-400 mb-2">
-                                {app.applicantEmail}
-                              </p>
                               {app.message && (
                                 <div className="bg-slate-50 dark:bg-slate-900/50 p-3 rounded-lg mb-3">
                                   <p className="text-sm text-slate-700 dark:text-slate-300 whitespace-pre-wrap">
