@@ -19,6 +19,7 @@ export const Footer = () => {
     platform: [
       { label: t('common.footer.features', 'Features'), href: '/features' },
       { label: t('common.nav.challenges', 'Challenges'), href: '/challenges' },
+      { label: t('common.nav.projects', 'Projects'), href: '/projects' },
       { label: t('common.footer.enterprise', 'Enterprise'), href: '/enterprise' },
       { label: t('common.footer.successStories', 'Success Stories'), href: '/stories' },
     ],
@@ -36,7 +37,7 @@ export const Footer = () => {
     ],
   };
 
-  const existingPages = new Set(['/challenges', '/community', '/admin/login', '/help', '/privacy', '/terms']);
+  const existingPages = new Set(['/challenges', '/projects', '/community', '/admin/login', '/help', '/privacy', '/terms']);
 
   const sectionTitles: Record<string, string> = {
     platform: t('common.footer.platform', 'Platform'),
@@ -44,12 +45,18 @@ export const Footer = () => {
     resources: t('common.footer.resources', 'Resources'),
   };
 
+  // Only links with a real destination are shown. Fill in href to make an icon appear.
   const socialLinks = [
-    { icon: Github, href: '#', label: 'GitHub' },
-    { icon: Twitter, href: '#', label: 'Twitter' },
-    { icon: Linkedin, href: '#', label: 'LinkedIn' },
-    { icon: Mail, href: '#', label: 'Email' },
-  ];
+    { icon: Github, href: '', label: 'GitHub' },
+    { icon: Twitter, href: '', label: 'Twitter' },
+    { icon: Linkedin, href: '', label: 'LinkedIn' },
+    { icon: Mail, href: '', label: 'Email' },
+  ].filter((social) => social.href);
+
+  // Hide links to pages that don't exist yet, and sections left empty by that.
+  const visibleLinks = Object.entries(links)
+    .map(([section, items]) => [section, items.filter((item) => existingPages.has(item.href))] as const)
+    .filter(([, items]) => items.length > 0);
 
   return (
     <footer className="relative bg-background border-t border-border overflow-hidden">
@@ -71,6 +78,7 @@ export const Footer = () => {
             </p>
 
             {/* Social Icons */}
+            {socialLinks.length > 0 && (
             <div className="flex items-center gap-2.5">
               {socialLinks.map((social, i) => (
                 <a
@@ -86,6 +94,7 @@ export const Footer = () => {
                 </a>
               ))}
             </div>
+            )}
 
             {/* Location, Language & Theme — unified preferences strip */}
             <div className="inline-flex items-center rounded-xl bg-card/60 backdrop-blur-sm
@@ -107,7 +116,7 @@ export const Footer = () => {
           </div>
 
           {/* Links Columns */}
-          {Object.entries(links).map(([section, items]) => (
+          {visibleLinks.map(([section, items]) => (
             <div key={section} className="lg:col-span-2 first:lg:col-start-7">
               <h3 className="text-sm font-semibold text-foreground uppercase tracking-wider mb-5">
                 {sectionTitles[section] ?? section}

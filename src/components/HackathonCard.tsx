@@ -9,7 +9,7 @@ interface HackathonCardProps {
   organizer: string;
   prize: string;
   participants: number;
-  daysLeft: number;
+  daysLeft: number | null;
   image: string;
 }
 
@@ -41,7 +41,9 @@ export const HackathonCard = ({
           <div className="absolute top-3 right-3">
             <Badge variant="secondary" className="bg-background/80 backdrop-blur-md border-white/10 text-xs font-medium shadow-sm">
               <Timer className="w-3 h-3 mr-1" />
-              {daysLeft} {t('common.challenges.daysLeft', 'days left')}
+              {daysLeft === null
+                ? t('common.challenges.noDeadline', 'No deadline')
+                : `${daysLeft} ${t('common.challenges.daysLeft', 'days left')}`}
             </Badge>
           </div>
         </div>

@@ -33,9 +33,10 @@ export default function FeaturedChallenges() {
           // Calculate days left based on deadline
           const deadline = data.deadline ? new Date(data.deadline) : null;
           const today = new Date();
-          const daysLeft = deadline ?
+          // null = no deadline set
+          const daysLeft: number | null = deadline ?
             Math.max(0, Math.ceil((deadline.getTime() - today.getTime()) / (1000 * 60 * 60 * 24))) :
-            30; // Default if no deadline
+            null;
 
           return {
             id: doc.id,
@@ -45,7 +46,7 @@ export default function FeaturedChallenges() {
             prize: data.total_prize ? formatCurrency(data.total_prize, data.currency) : t('common.marketing.noPrize', 'No prize'),
             participants: data.participants || 0,
             daysLeft: daysLeft,
-            image: data.coverImageUrl || '/placeholder-challenge.jpg',
+            image: data.coverImageUrl || '/placeholder.svg',
             deadline: deadline,
             hasDeadlinePassed: deadline ? deadline < today : false
           };

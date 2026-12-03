@@ -192,9 +192,9 @@ const ProjectShowcase = () => {
         setProject({
           id: projectSnap.id,
           ...projectData,
-          createdAt: projectData.createdAt?.toDate ? projectData.createdAt.toDate() : new Date(projectData.createdAt),
-          updatedAt: projectData.updatedAt?.toDate ? projectData.updatedAt.toDate() : new Date(projectData.updatedAt),
-          submittedAt: projectData.submittedAt?.toDate ? projectData.submittedAt.toDate() : new Date(projectData.submittedAt),
+          createdAt: projectData.createdAt?.toDate ? projectData.createdAt.toDate() : (projectData.createdAt ? new Date(projectData.createdAt) : null),
+          updatedAt: projectData.updatedAt?.toDate ? projectData.updatedAt.toDate() : (projectData.updatedAt ? new Date(projectData.updatedAt) : null),
+          submittedAt: projectData.submittedAt?.toDate ? projectData.submittedAt.toDate() : (projectData.submittedAt ? new Date(projectData.submittedAt) : null),
         });
         setChallenge(challengeData);
         setCreator(creatorData);
@@ -387,9 +387,15 @@ const ProjectShowcase = () => {
                   <div className="space-y-4">
                     <div>
                       <p className="text-xs text-muted-foreground mb-1">{t('common.projectShowcase.status', 'Status')}</p>
-                      <Badge className="bg-green-500/10 text-green-500 border-green-500/20">
-                        {t('common.projectShowcase.submitted', 'Submitted')}
-                      </Badge>
+                      {project.status === 'submitted' ? (
+                        <Badge className="bg-green-500/10 text-green-500 border-green-500/20">
+                          {t('common.projectShowcase.submitted', 'Submitted')}
+                        </Badge>
+                      ) : (
+                        <Badge variant="secondary">
+                          {t('common.projectShowcase.draft', 'Draft')}
+                        </Badge>
+                      )}
                     </div>
                     
                     {project.submittedAt && (

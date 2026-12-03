@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { 
   Trophy, Users, ArrowRight, Timer, Search, 
-  CalendarDays, Sliders, X, Globe, ChevronDown
+  CalendarDays, Sliders, X, ChevronDown
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -69,9 +69,10 @@ export default function PublicChallenges() {
           
           // Calculate days left till deadline
           const today = new Date();
-          const daysLeft = deadlineDate 
+          // null = no deadline set (open-ended while status is 'active')
+          const daysLeft: number | null = deadlineDate 
             ? Math.ceil((deadlineDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24))
-            : 0;
+            : null;
           
           // Add all categories to our set
           if (data.categories && data.categories.length) {
@@ -79,7 +80,7 @@ export default function PublicChallenges() {
           }
           
           // Create challenge object
-          const isEnded = data.status === 'judging' || data.status === 'completed' || daysLeft <= 0;
+          const isEnded = data.status === 'judging' || data.status === 'completed' || (daysLeft !== null && daysLeft <= 0);
 
           const challenge = {
             id: doc.id,
@@ -89,9 +90,9 @@ export default function PublicChallenges() {
             prize: data.prize || t('common.marketing.noPrize', 'No prize'),
             total_prize: data.total_prize || 0,
             currency: data.currency,
-            participants: data.participants || Math.floor(Math.random() * 100),
+            participants: data.participants || 0,
             daysLeft: daysLeft,
-            image: data.coverImageUrl || "/placeholder-challenge.jpg",
+            image: data.coverImageUrl || "/placeholder.svg",
             category: data.categories && data.categories.length ? data.categories[0] : t('common.challenges.uncategorized', 'Uncategorized'),
             categories: data.categories || [],
             featured: data.featured || false,
@@ -193,7 +194,7 @@ export default function PublicChallenges() {
     } else if (sortBy === 'prize') {
       results = [...results].sort((a, b) => convertToUSD(b.total_prize, b.currency) - convertToUSD(a.total_prize, a.currency));
     } else if (sortBy === 'deadline') {
-      results = [...results].sort((a, b) => a.daysLeft - b.daysLeft);
+      results = [...results].sort((a, b) => (a.daysLeft ?? Infinity) - (b.daysLeft ?? Infinity));
     }
     
     setFilteredChallenges(results);
@@ -386,11 +387,11 @@ export default function PublicChallenges() {
           {/* Thumbnail */}
           <div className="relative w-24 h-24 flex-shrink-0 rounded-md overflow-hidden bg-muted">
             <img 
-              src={challenge.image || "/placeholder-challenge.jpg"} 
+              src={challenge.image || "/placeholder.svg"} 
               alt={challenge.title}
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
               onError={(e) => {
-                e.currentTarget.src = "/placeholder-challenge.jpg";
+                e.currentTarget.src = "/placeholder.svg";
               }}
             />
             {challenge.featured && (
@@ -399,7 +400,7 @@ export default function PublicChallenges() {
                 {t('common.challenges.featured', 'Featured')}
               </Badge>
             )}
-            {challenge.daysLeft <= 3 && challenge.daysLeft > 0 && (
+            {challenge.daysLeft !== null && challenge.daysLeft <= 3 && challenge.daysLeft > 0 && (
               <Badge variant="destructive" className="absolute top-1 left-1 text-xs px-1.5 py-0">
                 {t('common.challenges.soon', 'Soon')}
               </Badge>
@@ -445,7 +446,12 @@ export default function PublicChallenges() {
             </p>
             
             <div className="flex items-center flex-wrap gap-3 text-xs text-muted-foreground">
-              {challenge.daysLeft > 0 ? (
+              {!challenge.isEnded && challenge.daysLeft === null ? (
+                <div className="flex items-center">
+                  <Timer className="w-3 h-3 mr-1" />
+                  <span>{t('common.challenges.noDeadline', 'No deadline')}</span>
+                </div>
+              ) : !challenge.isEnded ? (
                 <div className="flex items-center">
                   <Timer className="w-3 h-3 mr-1" />
                   <span>{challenge.daysLeft} {t('common.challenges.daysLeft', 'days left')}</span>
@@ -562,11 +568,6 @@ export default function PublicChallenges() {
               <>
                 <div className="flex justify-between items-center mb-4 text-sm text-gray-500">
                   <span>{t('common.projects.showing', 'Showing')} {filteredChallenges.length} {t('common.challenges.challengesLabel', 'challenges')}</span>
-                  
-                  <div className="flex items-center">
-                    <Globe className="w-4 h-4 mr-1" />
-                    <span>{t('common.challenges.allLocations', 'All locations')}</span>
-                  </div>
                 </div>
               
                 <div className="space-y-6">
@@ -574,14 +575,7 @@ export default function PublicChallenges() {
                     <ChallengeCard key={challenge.id} challenge={challenge} />
                   ))}
                 </div>
-                
-                {filteredChallenges.length > 10 && (
-                  <div className="mt-8 text-center">
-                    <Button variant="outline" className="min-w-[180px]">
-                      {t('common.actions.loadMore', 'Load More')}
-                    </Button>
-                  </div>
-                )}
+
               </>
             )}
           </div>

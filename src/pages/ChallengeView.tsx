@@ -145,13 +145,13 @@ export default function ChallengeView() {
           organizer: data.companyInfo?.name || t('common.marketing.unknownOrganization', 'Unknown Organization'),
           organizerLogo: data.companyInfo?.logoUrl || null,
           organizerWebsite: data.companyInfo?.website || null,
-          prize: data.prize || t('common.marketing.noPrize', 'No prize'),
+          prize: data.prize || '', // non-monetary prize text; empty when none
           prizeDistribution: data.prizeDistribution || {},
           total_prize: data.total_prize || 0,
           currency: data.currency,
           participants: data.participants || 0,
           daysLeft: daysLeft,
-          image: data.coverImageUrl || "/placeholder-challenge.jpg",
+          image: data.coverImageUrl || "/placeholder.svg",
           category: data.categories && data.categories.length ? data.categories[0] : t('common.challenges.uncategorized', 'Uncategorized'),
           categories: data.categories || [],
           featured: data.featured || false,
@@ -237,7 +237,7 @@ export default function ChallengeView() {
               relatedList.push({
                 id: doc.id,
                 title: relData.title,
-                image: relData.coverImageUrl || "/placeholder-challenge.jpg",
+                image: relData.coverImageUrl || "/placeholder.svg",
                 organizer: relData.companyInfo?.name || 'Unknown',
                 prize: relData.total_prize ? formatCurrency(relData.total_prize, relData.currency) : t('common.marketing.noPrize', 'No prize')
               });
@@ -516,12 +516,12 @@ const handleJoinAsTeam = async (teamId: string) => {
                     <span className="hidden sm:inline">
                       {challenge.total_prize > 0 
                         ? `${formatCurrency(challenge.total_prize, challenge.currency)} ${t('common.challengeView.inPrizes', 'in prizes')}` 
-                        : challenge.prize}
+                        : (challenge.prize || t('common.marketing.noPrize', 'No prize'))}
                     </span>
                     <span className="sm:hidden">
                       {challenge.total_prize > 0 
                         ? formatCurrency(challenge.total_prize, challenge.currency) 
-                        : challenge.prize}
+                        : (challenge.prize || t('common.marketing.noPrize', 'No prize'))}
                     </span>
                   </div>
                   {challenge.deadline && isValid(new Date(challenge.deadline)) && (
@@ -787,7 +787,7 @@ const handleJoinAsTeam = async (teamId: string) => {
                               <Trophy className="w-4 h-4 mr-2 text-slate-600 dark:text-slate-400" />
                               {challenge.total_prize > 0 
                                 ? formatCurrency(challenge.total_prize, challenge.currency) 
-                                : challenge.prize}
+                                : (challenge.prize || t('common.marketing.noPrize', 'No prize'))}
                             </p>
                           </div>
                           
@@ -991,42 +991,50 @@ const handleJoinAsTeam = async (teamId: string) => {
                     <div className="lg:col-span-2">
                       <h3 className="text-xl font-semibold mb-6">{t('common.challengeView.prizes', 'Prizes')}</h3>
                       
-                      {/* Visual Prize Distribution */}
+                      {/* Visual Prize Distribution (only tiers with a configured amount) */}
+                      {(challenge.prizeDistribution?.first > 0 || challenge.prizeDistribution?.second > 0 || challenge.prizeDistribution?.third > 0) && (
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
                         {/* 1st Place */}
+                        {challenge.prizeDistribution?.first > 0 && (
                         <div className="bg-gradient-to-b from-amber-50 to-amber-100 dark:from-amber-900/20 dark:to-amber-800/20 p-6 rounded-lg border border-amber-200 dark:border-amber-800/30 text-center">
                           <div className="mx-auto w-16 h-16 bg-amber-400 dark:bg-amber-600 rounded-full flex items-center justify-center mb-4">
                             <Trophy className="h-8 w-8 text-white" />
                           </div>
                           <h4 className="font-bold text-lg mb-1 text-foreground">{t('common.challengeView.firstPlace', '1st Place')}</h4>
                           <p className="text-amber-800 dark:text-amber-300 font-bold text-xl">
-                            {formatCurrency(challenge.prizeDistribution?.first || 0, challenge.currency)}
+                            {formatCurrency(challenge.prizeDistribution.first, challenge.currency)}
                           </p>
                         </div>
+                        )}
                         
                         {/* 2nd Place */}
+                        {challenge.prizeDistribution?.second > 0 && (
                         <div className="bg-gradient-to-b from-gray-50 to-gray-100 dark:from-gray-800/50 dark:to-gray-700/50 p-6 rounded-lg border border-gray-200 dark:border-gray-700 text-center">
                           <div className="mx-auto w-16 h-16 bg-gray-400 dark:bg-gray-500 rounded-full flex items-center justify-center mb-4">
                             <Award className="h-8 w-8 text-white" />
                           </div>
                           <h4 className="font-bold text-lg mb-1 text-foreground">{t('common.challengeView.secondPlace', '2nd Place')}</h4>
                           <p className="text-gray-800 dark:text-gray-200 font-bold text-xl">
-                            {formatCurrency(challenge.prizeDistribution?.second || 0, challenge.currency)}
+                            {formatCurrency(challenge.prizeDistribution.second, challenge.currency)}
                           </p>
                         </div>
+                        )}
                         
                         {/* 3rd Place */}
+                        {challenge.prizeDistribution?.third > 0 && (
                         <div className="bg-gradient-to-b from-amber-50/70 to-amber-100/70 dark:from-amber-900/10 dark:to-amber-800/10 p-6 rounded-lg border border-amber-200/70 dark:border-amber-800/20 text-center">
                           <div className="mx-auto w-16 h-16 bg-amber-700 dark:bg-amber-500 rounded-full flex items-center justify-center mb-4">
                             <Award className="h-8 w-8 text-white" />
                           </div>
                           <h4 className="font-bold text-lg mb-1 text-foreground">{t('common.challengeView.thirdPlace', '3rd Place')}</h4>
                           <p className="text-amber-800 dark:text-amber-300 font-bold text-xl">
-                            {formatCurrency(challenge.prizeDistribution?.third || 0, challenge.currency)}
+                            {formatCurrency(challenge.prizeDistribution.third, challenge.currency)}
                           </p>
                         </div>
+                        )}
                       </div>
-                      
+                      )}
+
                       {/* Additional Prizes */}
                       {challenge.prizeDistribution?.additional && challenge.prizeDistribution.additional.length > 0 && (
                         <div className="mt-8 mb-8">
@@ -1171,7 +1179,9 @@ const handleJoinAsTeam = async (teamId: string) => {
                           <Globe className="h-4 w-4 mr-2" />
                           {t('common.challengeView.visitOrganizerWebsite', 'Visit Organizer Website')}
                         </Button>
-                        <Button variant="outline" className="w-full border-border hover:bg-accent/5 text-foreground hover:text-accent">
+                        <Button variant="outline" className="w-full border-border hover:bg-accent/5 text-foreground hover:text-accent"
+                          onClick={() => navigate('/help')}
+                        >
                           {t('common.challengeView.contactSupport', 'Contact Support')}
                         </Button>
                       </div>
@@ -1184,7 +1194,7 @@ const handleJoinAsTeam = async (teamId: string) => {
                               <div 
                                 key={related.id} 
                                 className="flex items-start space-x-3 cursor-pointer hover:bg-accent/5 p-2 rounded-lg transition-colors"
-                                onClick={() => navigate(`/challenges/${related.id}`)}
+                                onClick={() => navigate(`/challenge/${related.id}`)}
                               >
                                 <img 
                                   src={related.image} 
@@ -1243,7 +1253,7 @@ const handleJoinAsTeam = async (teamId: string) => {
                               </div>
                               <div className="flex items-center gap-3">
                                 <div className="text-right">
-                                  {challenge.awards.first.score !== null && (
+                                  {challenge.awards.first.score != null && (
                                     <Badge className="bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300 border-0 mb-1">
                                       <Star className="h-3 w-3 mr-1 fill-current" />
                                       {challenge.awards.first.score}/100
@@ -1282,7 +1292,7 @@ const handleJoinAsTeam = async (teamId: string) => {
                               </div>
                               <div className="flex items-center gap-3">
                                 <div className="text-right">
-                                  {challenge.awards.second.score !== null && (
+                                  {challenge.awards.second.score != null && (
                                     <Badge className="bg-slate-100 text-slate-800 dark:bg-slate-700 dark:text-slate-300 border-0 mb-1">
                                       <Star className="h-3 w-3 mr-1 fill-current" />
                                       {challenge.awards.second.score}/100
@@ -1321,7 +1331,7 @@ const handleJoinAsTeam = async (teamId: string) => {
                               </div>
                               <div className="flex items-center gap-3">
                                 <div className="text-right">
-                                  {challenge.awards.third.score !== null && (
+                                  {challenge.awards.third.score != null && (
                                     <Badge className="bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-300 border-0 mb-1">
                                       <Star className="h-3 w-3 mr-1 fill-current" />
                                       {challenge.awards.third.score}/100
@@ -1382,12 +1392,14 @@ const handleJoinAsTeam = async (teamId: string) => {
                         <div className="bg-slate-50 dark:bg-slate-800 rounded-lg p-6 border border-slate-200 dark:border-slate-700">
                           <h4 className="text-lg font-semibold mb-4 text-slate-900 dark:text-white">{t('common.challengeView.resultsSummary', 'Results Summary')}</h4>
                           <div className="space-y-4">
+                            {challenge.scoresReleasedAt && (
                             <div>
                               <p className="text-sm text-slate-500 dark:text-slate-400">{t('common.challengeView.resultsAnnounced', 'Results Announced')}</p>
                               <p className="font-medium text-slate-900 dark:text-white">
-                                {challenge.scoresReleasedAt ? format(challenge.scoresReleasedAt, 'MMMM d, yyyy') : 'Recently'}
+                                {format(challenge.scoresReleasedAt, 'MMMM d, yyyy')}
                               </p>
                             </div>
+                            )}
                             <div>
                               <p className="text-sm text-slate-500 dark:text-slate-400">{t('common.challengeView.totalPrizePool', 'Total Prize Pool')}</p>
                               <p className="font-bold text-xl text-emerald-600 dark:text-emerald-400">

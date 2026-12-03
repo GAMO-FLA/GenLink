@@ -44,6 +44,7 @@ interface Challenge {
   deadline?: string;
   prize?: string;
   total_prize?: number;
+  currency?: string;
   organization?: string;
 }
 
@@ -59,8 +60,8 @@ interface Team {
   status: 'active' | 'inactive' | 'closed';
   visibility: 'public' | 'invite-only';
   tags: string[];
-  createdAt: Date;
-  lastActivity: Date;
+  createdAt: Date | null;
+  lastActivity: Date | null;
   hasSubmitted: boolean;
   submittedAt?: Date;
 }
@@ -105,6 +106,7 @@ const TeamDetails = () => {
                   deadline: chalData.deadline,
                   prize: chalData.prize,
                   total_prize: chalData.total_prize,
+                  currency: chalData.currency,
                   organization: chalData.companyInfo?.name || chalData.organization,
                 };
               }
@@ -135,8 +137,8 @@ const TeamDetails = () => {
             status: data.status,
             visibility: data.visibility,
             tags: data.tags || [],
-            createdAt: data.createdAt?.toDate?.() || new Date(data.createdAt),
-            lastActivity: data.lastActivity?.toDate?.() || data.updatedAt?.toDate?.() || new Date(),
+            createdAt: data.createdAt?.toDate?.() || (data.createdAt ? new Date(data.createdAt) : null),
+            lastActivity: data.lastActivity?.toDate?.() || data.updatedAt?.toDate?.() || null,
             hasSubmitted: data.hasSubmitted || false,
             submittedAt: data.submittedAt?.toDate?.(),
           });
@@ -410,7 +412,7 @@ const TeamDetails = () => {
                   <p className="text-sm text-muted-foreground line-clamp-3">{team.challengeData.description}</p>
                 )}
                 <div className="grid grid-cols-2 gap-4">
-                  {team.challengeData.total_prize && (
+                  {team.challengeData.total_prize > 0 && (
                     <div className="p-3 rounded-lg bg-accent/5 border border-border">
                       <p className="text-xs text-muted-foreground mb-1">{t('common.teamDetails.prizePool', 'Prize Pool')}</p>
                       <p className="font-semibold">{formatCurrency(team.challengeData.total_prize, team.challengeData.currency)}</p>
@@ -571,11 +573,7 @@ const TeamDetails = () => {
                 <div>
                   <p className="text-xs md:text-sm text-muted-foreground">{t('common.teamDetails.created', 'Created')}</p>
                   <p className="font-semibold text-sm md:text-base">
-                    {team.createdAt.toLocaleDateString('en-US', { 
-                      year: 'numeric', 
-                      month: 'long', 
-                      day: 'numeric' 
-                    })}
+                    {team.createdAt ? team.createdAt.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : '—'}
                   </p>
                 </div>
               </div>
@@ -586,11 +584,7 @@ const TeamDetails = () => {
                 <div>
                   <p className="text-xs md:text-sm text-muted-foreground">{t('common.teamDetails.lastActivity', 'Last Activity')}</p>
                   <p className="font-semibold text-sm md:text-base">
-                    {team.lastActivity.toLocaleDateString('en-US', { 
-                      year: 'numeric', 
-                      month: 'long', 
-                      day: 'numeric' 
-                    })}
+                    {team.lastActivity ? team.lastActivity.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : '—'}
                   </p>
                 </div>
               </div>

@@ -232,7 +232,7 @@ const EventDetails = () => {
             <p className="text-muted-foreground mb-8">
               {t('common.eventDetails.eventNotFoundDesc', "The event you're looking for doesn't exist or has been removed.")}
             </p>
-            <Button onClick={() => navigate('/community?tab=events')}>
+            <Button onClick={() => navigate('/community/events')}>
               <ArrowLeft className="h-4 w-4 mr-2" />
               {t('common.eventDetails.backToEvents', 'Back to Events')}
             </Button>
@@ -267,7 +267,7 @@ const EventDetails = () => {
       <div className="container mx-auto px-4 pt-24 pb-16">
         <div className="max-w-5xl mx-auto space-y-6">
           {/* Back Button */}
-          <Button variant="ghost" onClick={() => navigate('/community?tab=events')} className="mb-4">
+          <Button variant="ghost" onClick={() => navigate('/community/events')} className="mb-4">
             <ArrowLeft className="h-4 w-4 mr-2 text-slate-700 dark:text-slate-300" />
             {t('common.eventDetails.backToEvents', 'Back to Events')}
           </Button>
