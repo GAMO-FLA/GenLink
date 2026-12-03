@@ -62,7 +62,7 @@ function FeatureRow({ step, name, body, items, gradient, flip = false, children 
         <Panel
           gradient={gradient}
           className={cn(
-            '!rounded-card pl-5 pt-5 sm:pl-10 sm:pt-10 lg:col-span-8 lg:pl-12 lg:pt-12',
+            'order-first !rounded-card pl-5 pt-5 sm:pl-10 sm:pt-10 lg:col-span-8 lg:pl-12 lg:pt-12',
             flip ? 'lg:order-1' : 'lg:order-2',
           )}
         >
@@ -123,7 +123,7 @@ const Organizers = () => {
               </div>
             </div>
 
-            <MockCard className="rounded-card p-6 sm:p-7">
+            <MockCard className="order-first rounded-card p-6 sm:p-7 lg:order-none">
               <div className="flex items-center justify-between gap-3">
                 <MonoLabel>{t('common.site.organizers.mock.briefLabel', 'Challenge brief')}</MonoLabel>
                 <StatusTag tone="success">{t('common.site.organizers.mock.statusOpen', 'Open')}</StatusTag>

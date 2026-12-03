@@ -12,7 +12,7 @@ export const Hero = () => {
     <Section flush width="wide" className="pt-4 md:pt-6">
       <Panel
         gradient="blossom"
-        className="grid items-center gap-10 overflow-visible px-6 pb-8 pt-12 sm:px-10 md:pt-16 lg:min-h-[640px] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-6 lg:py-0 lg:pl-14 lg:pr-4 xl:pl-20 xl:pr-8"
+        className="grid items-center gap-10 overflow-visible px-6 pb-10 pt-8 sm:px-10 md:pt-10 lg:min-h-[640px] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-6 lg:py-0 lg:pl-14 lg:pr-4 xl:pl-20 xl:pr-8"
       >
         <div className="max-w-[600px] text-[#131619]">
           <Heading level={1} className="text-[#131619]">
@@ -42,7 +42,7 @@ export const Hero = () => {
             </PillButton>
           </div>
         </div>
-        <HeroCollage className="mx-auto max-w-[400px] lg:-my-6 lg:max-w-[660px]" />
+        <HeroCollage className="order-first mx-auto max-w-[400px] lg:order-none lg:-my-6 lg:max-w-[660px]" />
       </Panel>
     </Section>
   );

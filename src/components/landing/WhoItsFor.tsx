@@ -166,7 +166,7 @@ export function WhoItsFor() {
           </PillButton>
         </div>
 
-        <div className="p-3 pt-0 sm:p-4 sm:pt-0 lg:p-4 lg:pl-0">
+        <div className="order-first p-3 pb-0 sm:p-4 sm:pb-0 lg:order-none lg:p-4 lg:pl-0">
           <div
             key={story.value}
             className="site-grain relative isolate flex h-full min-h-[320px] [filter:brightness(var(--site-panel-dim))] flex-col justify-end gap-2.5 overflow-hidden rounded-[20px] p-4 animate-in fade-in duration-200 sm:p-8 md:rounded-[28px]"

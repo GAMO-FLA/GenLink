@@ -129,3 +129,7 @@ Feature rows: two-word verb names, one paragraph, three list items. Buttons: two
 possible. Plain words; no "seamless", "cutting-edge", "unlock", "empower", "revolutionize".
 GenLink's own words only. No invented customers, quotes, people or statistics. Illustrative
 content inside mock cards must read as an example (generic titles), never as a platform claim.
+
+## Mobile rule: picture first, text below
+
+On phones, every section that pairs a picture, mock or art panel with text shows the picture first and the text below it. Do it with CSS order, not by moving the markup: keep the text first in the DOM (reading and tab order), and give the picture `order-first` plus `lg:order-none` (or keep its existing `lg:order-*`) so desktop is unchanged. Sections with no picture on phones (the auth showcase) are exempt.

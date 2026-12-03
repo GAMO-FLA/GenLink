@@ -133,8 +133,8 @@ const Index = () => {
         <div className="grid gap-6 md:grid-cols-2">
           {paths.map((path) => (
             <SiteCard key={path.label} as="article" className="flex flex-col md:p-10 lg:p-12">
-              <div className="flex items-start justify-between gap-4">
-                <MonoLabel className="pt-1">{path.label}</MonoLabel>
+              <div className="flex flex-col-reverse items-start gap-4 md:flex-row md:justify-between">
+                <MonoLabel className="md:pt-1">{path.label}</MonoLabel>
                 {/* Small art tile in the hero collage's colours; fixed art colours. */}
                 <span
                   className="site-grain relative isolate flex size-14 shrink-0 items-center justify-center rounded-2xl [filter:brightness(var(--site-panel-dim))] md:size-16"
