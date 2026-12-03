@@ -22,7 +22,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { Slider } from '@/components/ui/slider';
 import { doc, updateDoc, getDoc, getDocs, setDoc, collection, query, where } from 'firebase/firestore';
-import { db } from '@/lib/firebase';
+import { db, functions } from '@/lib/firebase';
+import { httpsCallable } from 'firebase/functions';
 import { toast } from 'sonner';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -162,7 +163,7 @@ export default function SubmissionsView({ user }) {
                 participant = {
                   uid: data.userId,
                   name: `${profileData.firstName || ''} ${profileData.lastName || ''}`.trim() || anonymousLabel,
-                  email: profileData.email || noEmailLabel,
+                  email: '',
                   avatar: profileData.photo || `https://ui-avatars.com/api/?name=${encodeURIComponent(profileData.firstName || 'U')}`,
                   type: 'individual'
                 };
@@ -213,6 +214,29 @@ export default function SubmissionsView({ user }) {
             };
           })
         );
+
+        // Contact emails come from the server (organizers only), not from public profiles
+        try {
+          const getContacts = httpsCallable(functions, 'challenges');
+          const uidsByChallenge = new Map<string, Set<string>>();
+          submissionsList.forEach((sub) => {
+            if (sub.participant?.type === 'individual' && sub.participant.uid && sub.participant.uid !== 'unknown') {
+              if (!uidsByChallenge.has(sub.challengeId)) uidsByChallenge.set(sub.challengeId, new Set());
+              uidsByChallenge.get(sub.challengeId)!.add(sub.participant.uid);
+            }
+          });
+          for (const [challengeId, uids] of uidsByChallenge) {
+            const result = await getContacts({ action: 'participantContacts', challengeId, userIds: Array.from(uids) });
+            const contacts = (result.data as { contacts?: Record<string, string> })?.contacts || {};
+            submissionsList.forEach((sub) => {
+              if (sub.challengeId === challengeId && contacts[sub.participant?.uid]) {
+                sub.participant.email = contacts[sub.participant.uid];
+              }
+            });
+          }
+        } catch (contactError) {
+          console.error('Error fetching participant contacts:', contactError);
+        }
 
         // Sort by date (newest first)
         submissionsList.sort((a, b) => new Date(b.submittedAt).getTime() - new Date(a.submittedAt).getTime());

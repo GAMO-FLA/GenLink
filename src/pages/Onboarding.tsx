@@ -22,7 +22,7 @@ import { useI18n } from '@/contexts/I18nContext';
 
 const Onboarding = () => {
   const { t } = useI18n();
-  const { refreshUser } = useAuth();
+  const { user: authUser, refreshUser } = useAuth();
   const [currentStep, setCurrentStep] = useState(0);
   const [isLoading, setIsLoading] = useState(false);
   const [isLoadingProfile, setIsLoadingProfile] = useState(true);
@@ -126,7 +126,7 @@ const Onboarding = () => {
             username: data.username || '',
             title: data.title || '',
             location: data.location || '',
-            phone: data.phone || '',
+            phone: authUser?.phone || '',
             about: data.about || '',
             fieldType: data.fieldType || '',
             skills: data.skills || [],
@@ -394,7 +394,6 @@ const Onboarding = () => {
         username: formData.username,
         title: formData.title,
         location: formData.location,
-        phone: formData.phone || '',
         about: formData.about,
         fieldType: formData.fieldType,
         skills: formData.skills,
@@ -408,6 +407,7 @@ const Onboarding = () => {
       const userRef = doc(db, 'users', user.uid);
       await updateDoc(userRef, {
         onboardingComplete: true,
+        phone: formData.phone || '', // private: users/{uid} is readable only by its owner
         updated_at: new Date().toISOString(),
       });
 
