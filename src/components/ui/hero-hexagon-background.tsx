@@ -4,7 +4,7 @@ import { Instances, Instance, Environment, Float } from '@react-three/drei';
 import { useTheme } from '@/contexts/ThemeContext';
 import * as THREE from 'three';
 
-const Hexagon = ({ position, color, ...props }: any) => {
+const Hexagon = ({ position, color, restY = 0,...props }: any) => {
   const ref = useRef<any>();
   const [hovered, setHover] = useState(false);
   
@@ -28,7 +28,7 @@ const Hexagon = ({ position, color, ...props }: any) => {
     const isClose = dist < 0.3;
     
     const targetScale = isClose ? 1.4 : 1;
-    const targetY = isClose ? 0.5 : 0;
+    const targetY = isClose ? restY + 0.5 : restY;
     const targetRotation = isClose ? Math.PI / 6 : 0;
 
     ref.current.scale.x = THREE.MathUtils.lerp(ref.current.scale.x, targetScale, 0.1);
@@ -50,51 +50,80 @@ const Hexagon = ({ position, color, ...props }: any) => {
 };
 
 const HexGrid = ({ theme }: { theme: 'light' | 'dark' }) => {
-  const { items, colors } = useMemo(() => {
+  const { items, rim } = useMemo(() => {
     const items = [];
-    const radius = 10; // Grid size
+    const radius = 20; // Grid size
     const hexRadius = 0.6;
-    const hexWidth = hexRadius * 2;
-    const hexHeight = Math.sqrt(3) * hexRadius;
-    
+    // Edge-to-edge tiling for a 6-segment cylinder (vertices on +z, edge normals on x).
+    // 1.03 spacing leaves a ~3% hairline gap that reads as grout.
     const isDark = theme === 'dark';
+    // Light: real edge-to-edge layout with a visible grout gap (15%).
+    // Dark: original layout, unchanged.
+    const spacing = 1.15;
+    const xStep = isDark ? hexRadius * 2 : Math.sqrt(3) * hexRadius * spacing;
+    const zStep = isDark ? Math.sqrt(3) * hexRadius : 1.5 * hexRadius * spacing;
+
     const colors = {
-      base: isDark ? "#1e293b" : "#f1f5f9", // slate-800 : slate-100
-      highlight: isDark ? "#3b82f6" : "#60a5fa", // blue-500 : blue-400
-      accent: isDark ? "#6366f1" : "#818cf8", // indigo-500 : indigo-400
+      base: isDark ? "#1e293b" : "#93b0d8", // slate-800 : pale blue-gray
+      highlight: isDark ? "#3b82f6" : "#3b82f6", // blue-500
+      accent: isDark ? "#6366f1" : "#6366f1", // indigo-500
     };
+    const rim = "#64748b"; // slate-500 outline (light only)
 
     // Hexagon grid logic
     for (let q = -radius; q <= radius; q++) {
       const r1 = Math.max(-radius, -q - radius);
       const r2 = Math.min(radius, -q + radius);
       for (let r = r1; r <= r2; r++) {
-        const x = hexWidth * (q + r/2);
-        const z = hexHeight * r;
+        const x = xStep * (q + r/2);
+        const z = zStep * r;
         
         // Randomize initial height slightly
-        const y = (Math.random() - 0.5) * 0.2;
-        
-        let color = colors.base;
-        const rand = Math.random();
-        if (rand > 0.95) color = colors.highlight;
-        else if (rand > 0.9) color = colors.accent;
+        let y = (Math.random() - 0.5) * 0.2;
 
-        items.push({ position: [x, y, z], color });
+        let color = colors.base;
+        let restY = 0;
+        const rand = Math.random();
+        if (rand > 0.95) { color = colors.highlight; restY = 0.12; }
+        else if (rand > 0.9) { color = colors.accent; restY = 0.12; }
+        if (!isDark) y = restY;
+
+        items.push({ position: [x, y, z], color, restY: isDark ? 0 : restY });
       }
     }
-    return { items, colors };
+    return { items, colors, rim };
   }, [theme]);
 
+  if (theme === 'dark') {
+    return (
+      <Instances range={1500}>
+        <cylinderGeometry args={[0.6, 0.6, 0.2, 6]} />
+        <meshStandardMaterial roughness={0.2} metalness={0.5} />
+        {items.map((data, i) => (
+          <Hexagon key={i} {...data} />
+        ))}
+      </Instances>
+    );
+  }
+
+  // Light: dark outlined base slab + slightly smaller, taller, lighter top => bevelled tile with a rim line
   return (
-    <Instances range={1000}>
-      <cylinderGeometry args={[0.6, 0.6, 0.2, 6]} />
-      <meshStandardMaterial roughness={0.2} metalness={0.5} />
-      
-      {items.map((data, i) => (
-        <Hexagon key={i} {...data} />
-      ))}
-    </Instances>
+    <>
+      <Instances range={1500}>
+        <cylinderGeometry args={[0.6, 0.6, 0.38, 6]} />
+        <meshStandardMaterial roughness={0.7} metalness={0.05} />
+        {items.map((data, i) => (
+          <Hexagon key={i} {...data} color={rim} />
+        ))}
+      </Instances>
+      <Instances range={1500}>
+        <cylinderGeometry args={[0.53, 0.53, 0.42, 6]} />
+        <meshStandardMaterial roughness={0.55} metalness={0.05} />
+        {items.map((data, i) => (
+          <Hexagon key={i} {...data} />
+        ))}
+      </Instances>
+    </>
   );
 };
 
@@ -102,27 +131,27 @@ export const HeroHexagonBackground = () => {
   const { actualTheme } = useTheme();
 
   return (
-    <div className="absolute inset-0 z-0">
-      <Canvas 
+    <div className="absolute inset-0 z-0" style={{ backgroundColor: actualTheme === 'dark' ? 'transparent' : '#a3b1c6' }}>
+      <Canvas
         camera={{ position: [0, 10, 10], fov: 40 }}
         eventSource={document.body}
         eventPrefix="client"
         shadows
       >
-        <ambientLight intensity={actualTheme === 'dark' ? 0.5 : 0.8} />
-        <directionalLight 
-          position={[10, 10, 5]} 
-          intensity={1} 
+        <ambientLight intensity={actualTheme === 'dark' ? 0.5 : 0.55} />
+        <directionalLight
+          position={actualTheme === 'dark' ? [10, 10, 5] : [12, 8, 3]}
+          intensity={actualTheme === 'dark' ? 1 : 1.1}
           castShadow 
         />
         <pointLight position={[-10, -10, -10]} intensity={0.5} color="#3b82f6" />
         
-        <Environment preset={actualTheme === 'dark' ? "city" : "studio"} />
+        {actualTheme === 'dark' && <Environment preset="city" />}
         
         <SceneContent theme={actualTheme} />
       </Canvas>
       
-      <div className={`absolute inset-0 bg-gradient-to-b from-transparent via-transparent ${actualTheme === 'dark' ? 'to-background' : 'to-white/90'} pointer-events-none`} />
+      <div className={`absolute inset-0 bg-gradient-to-b from-transparent via-transparent ${actualTheme === 'dark' ? 'to-background' : 'to-background/30'} pointer-events-none`} />
     </div>
   );
 };

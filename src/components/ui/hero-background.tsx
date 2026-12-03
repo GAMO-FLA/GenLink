@@ -71,7 +71,7 @@ export const HeroBackground = () => {
   };
 
   return (
-    <div className={`absolute inset-0 overflow-hidden ${isDark ? 'bg-background' : 'bg-white'}`}>
+    <div className={`absolute inset-0 overflow-hidden bg-background`}>
       {/* 3D Scene Selection */}
       {renderBackground()}
 
@@ -104,10 +104,7 @@ export const HeroBackground = () => {
             }}
           /> */}
           
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[500px] opacity-40 pointer-events-none">
-            <div className="absolute inset-0 bg-gradient-to-b from-blue-50/80 via-indigo-50/50 to-transparent blur-3xl" />
-          </div>
-          <div className="absolute inset-0 bg-gradient-to-b from-transparent via-white/50 to-white pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-background pointer-events-none" />
         </>
       )}
     </div>

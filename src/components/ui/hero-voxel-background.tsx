@@ -61,7 +61,7 @@ const VoxelGrid = ({ theme }: { theme: 'light' | 'dark' }) => {
     // Palette based on theme
     const isDark = theme === 'dark';
     const colors = {
-      base: isDark ? "#1e293b" : "#e2e8f0", // slate-800 : slate-200
+      base: isDark ? "#1e293b" : "#94a3b8", // slate-800 : slate-400
       treeTrunk: isDark ? "#334155" : "#475569", // slate-700 : slate-600
       treeLeaf: isDark ? "#166534" : "#22c55e", // green-700 : green-500
       code: isDark ? "#1d4ed8" : "#3b82f6", // blue-700 : blue-500
@@ -111,17 +111,17 @@ export const HeroVoxelBackground = () => {
   const { actualTheme } = useTheme();
 
   return (
-    <div className="absolute inset-0 z-0">
-      <Canvas 
+    <div className="absolute inset-0 z-0" style={{ backgroundColor: actualTheme === 'dark' ? 'transparent' : '#cbd5e1' }}>
+      <Canvas
         camera={{ position: [8, 8, 8], fov: 35 }}
         eventSource={document.body} // Crucial: Listen to events on body to work behind content
         eventPrefix="client"
         shadows
       >
-        <ambientLight intensity={actualTheme === 'dark' ? 0.2 : 0.8} />
+        <ambientLight intensity={actualTheme === 'dark' ? 0.2 : 0.6} />
         <directionalLight 
           position={[10, 10, 5]} 
-          intensity={actualTheme === 'dark' ? 0.5 : 1.5} 
+          intensity={actualTheme === 'dark' ? 0.5 : 1.2}
           castShadow 
         />
         <directionalLight 
@@ -130,7 +130,7 @@ export const HeroVoxelBackground = () => {
           color={actualTheme === 'dark' ? "#1e3a8a" : "#bfdbfe"} 
         />
         
-        <Environment preset={actualTheme === 'dark' ? "night" : "city"} />
+        {actualTheme === 'dark' && <Environment preset="night" />}
         
         <SceneContent theme={actualTheme} />
         
@@ -139,7 +139,7 @@ export const HeroVoxelBackground = () => {
       </Canvas>
       
       {/* Fade overlay */}
-      <div className={`absolute inset-0 bg-gradient-to-b from-transparent via-transparent ${actualTheme === 'dark' ? 'to-background' : 'to-white/90'} pointer-events-none`} />
+      <div className={`absolute inset-0 bg-gradient-to-b from-transparent via-transparent ${actualTheme === 'dark' ? 'to-background' : 'to-background/30'} pointer-events-none`} />
     </div>
   );
 };
