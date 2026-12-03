@@ -30,6 +30,8 @@ import EventDetails from '@/pages/EventDetails';
 import HelpCenter from '@/pages/HelpCenter';
 import TermsOfService from '@/pages/TermsOfService';
 import PrivacyPolicy from '@/pages/PrivacyPolicy';
+import CookiePolicy from '@/pages/CookiePolicy';
+import { CookieBanner } from '@/components/cookies/CookieBanner';
 import ProjectView from '@/components/dashboard/projects/ProjectView';
 import ProjectShowcase from '@/pages/ProjectShowcase';
 import Organizers from '@/pages/Organizers';
@@ -144,6 +146,7 @@ function App() {
           <NotificationProvider>
             <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
               <PageTitle />
+              <CookieBanner />
               <Routes>
                 <Route path="/" element={<Index />} />
                 <Route path="/signin" element={<SignIn />} />
@@ -166,6 +169,7 @@ function App() {
                 <Route path="/help" element={<HelpCenter />} />
                 <Route path="/terms" element={<TermsOfService />} />
                 <Route path="/privacy" element={<PrivacyPolicy />} />
+                <Route path="/cookies" element={<CookiePolicy />} />
                 <Route path="/verify" element={<VerifyAction />} />
                 <Route path="/email-verification" element={<EmailVerification />} />
                 <Route 

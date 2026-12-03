@@ -1,7 +1,6 @@
 import { initializeApp } from 'firebase/app';
 import { getAuth, connectAuthEmulator } from 'firebase/auth';
 import { getFirestore, connectFirestoreEmulator } from 'firebase/firestore';
-import { getAnalytics } from "firebase/analytics";
 import { getStorage, connectStorageEmulator } from 'firebase/storage';
 import { getFunctions, connectFunctionsEmulator } from 'firebase/functions';
 
@@ -16,7 +15,7 @@ const firebaseConfig = {
 };
 
 const app = initializeApp(firebaseConfig);
-const analytics = getAnalytics(app);
+// Analytics is not started here: it only starts after the visitor opts in (see syncAnalyticsWithConsent in components/cookies/consent.ts).
 export const auth = getAuth(app);
 export const db = getFirestore(app);
 export const storage = getStorage(app);
