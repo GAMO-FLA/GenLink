@@ -105,44 +105,45 @@ const Organizers = () => {
       {/* Hero */}
       <div className="px-3 pt-3 sm:px-6 sm:pt-4">
         <Panel gradient="blossom" style={HERO_WASH} className="mx-auto max-w-[1440px]">
-          <div className="mx-auto grid max-w-[1280px] items-center gap-12 px-5 py-14 sm:px-10 md:py-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,460px)] lg:gap-16 lg:px-12 lg:py-28">
+          <div className="mx-auto grid max-w-[1280px] items-center gap-6 px-5 py-8 sm:gap-12 sm:px-10 sm:py-14 md:py-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,460px)] lg:gap-16 lg:px-12 lg:py-28">
             <div>
-              <h1 className="site-h1 !text-[#131619]">
+              <h1 className="site-h1 !text-[#131619] max-sm:!text-[36px] max-sm:!leading-[1.05]">
                 {t('common.site.organizers.hero.title', 'Turn hard problems into working solutions')}
               </h1>
-              <p className="site-lede mt-6 max-w-md text-pretty !text-[#3d3a35]">
+              <p className="site-lede mt-4 max-w-md text-pretty !text-[#3d3a35] sm:mt-6">
                 {t('common.organizers.hero.subtitle', 'Host challenges and hackathons. Reach the people who can solve them.')}
               </p>
-              <div className="mt-8 flex flex-wrap gap-3">
-                <PillButton asChild size="lg">
+              <div className="mt-6 flex flex-wrap gap-3 sm:mt-8">
+                <PillButton asChild size="lg" className="max-sm:h-11">
                   <Link to={SIGNUP_PARTNER}>{t('common.organizers.hero.cta', 'Host a challenge')}</Link>
                 </PillButton>
-                <PillButton asChild size="lg" variant="outline" className="!border-[#131619] !text-[#131619] hover:!bg-[#131619]/[0.06]">
+                <PillButton asChild size="lg" variant="outline" className="max-sm:h-11 !border-[#131619] !text-[#131619] hover:!bg-[#131619]/[0.06]">
                   <a href="#process">{t('common.organizers.hero.secondary', 'See how it works')}</a>
                 </PillButton>
               </div>
             </div>
 
-            <DriftGroup className="relative order-first pb-20 sm:pb-32 lg:order-none lg:pb-0">
+            <DriftGroup className="relative order-first mt-6 pb-12 sm:mt-0 sm:pb-32 lg:order-none lg:pb-0">
               {/* Three scene cards in front of the brief. They may cover its text on purpose; the top-left stays clear. */}
-              <SceneTile scene="energy" className="absolute -top-14 right-2 z-20 size-24 rotate-6 sm:-top-14 sm:right-4 sm:size-40 lg:-right-[100px] lg:-top-[118px] lg:size-48" tilt={6} order={0} depth={10} />
-              <SceneTile scene="logistics" className="absolute bottom-0 left-2 z-20 size-24 rotate-6 sm:bottom-0 sm:left-4 sm:size-36 lg:-bottom-[110px] lg:-left-[110px] lg:size-56" tilt={6} order={1} depth={14} />
-              <SceneTile scene="farming" className="absolute bottom-0 right-2 z-20 size-24 -rotate-6 sm:bottom-0 sm:right-4 sm:size-36 lg:-bottom-[110px] lg:-right-[90px] lg:size-56" tilt={-6} order={2} depth={14} />
-              <MockCard className="relative rounded-card p-6 sm:p-7">
+              <SceneTile scene="energy" className="absolute -top-9 right-1 z-20 size-[72px] rotate-6 sm:-top-14 sm:right-4 sm:size-40 lg:-right-[100px] lg:-top-[118px] lg:size-48" tilt={6} order={0} depth={10} />
+              <SceneTile scene="logistics" className="absolute bottom-0 left-2 z-20 size-[72px] rotate-6 sm:bottom-0 sm:left-4 sm:size-36 lg:-bottom-[110px] lg:-left-[110px] lg:size-56" tilt={6} order={1} depth={14} />
+              <SceneTile scene="farming" className="absolute bottom-0 right-2 z-20 size-[72px] -rotate-6 sm:bottom-0 sm:right-4 sm:size-36 lg:-bottom-[110px] lg:-right-[90px] lg:size-56" tilt={-6} order={2} depth={14} />
+              <MockCard className="relative rounded-card p-5 sm:p-7">
               <div className="flex items-center justify-between gap-3">
                 <MonoLabel>{t('common.site.organizers.mock.briefLabel', 'Challenge brief')}</MonoLabel>
-                <StatusTag tone="success">{t('common.site.organizers.mock.statusOpen', 'Open')}</StatusTag>
+                <StatusTag tone="success" className="max-sm:hidden">{t('common.site.organizers.mock.statusOpen', 'Open')}</StatusTag>
               </div>
-              <p className="site-h4 mt-5">{t('common.site.organizers.mock.briefTitle', 'Organization Challenge Title')}</p>
-              <p className="mt-2 text-sm leading-6 text-site-body">
+              <p className="site-h4 mt-3 pr-14 sm:mt-5 sm:pr-0">{t('common.site.organizers.mock.briefTitle', 'Organization Challenge Title')}</p>
+              <p className="mt-2 hidden text-sm leading-6 text-site-body sm:block">
                 {t('common.site.organizers.mock.briefBody', 'The problem you want solved, in a few plain sentences.')}
               </p>
-              <div className="mt-5 divide-y divide-site-hairline border-y border-site-hairline">
+              {/* Phones: the timeline and count are hidden so the whole hero fits on one screen. */}
+              <div className="mt-5 hidden divide-y divide-site-hairline border-y border-site-hairline sm:block">
                 <MockRow label={t('common.site.organizers.mock.rowRegistration', 'Registration opens')} value={t('common.site.organizers.mock.week1', 'Week 1')} />
                 <MockRow label={t('common.site.organizers.mock.rowDeadline', 'Submissions close')} value={t('common.site.organizers.mock.week6', 'Week 6')} />
                 <MockRow label={t('common.site.organizers.mock.rowResults', 'Results released')} value={t('common.site.organizers.mock.week8', 'Week 8')} />
               </div>
-              <div className="mt-5 flex items-end justify-between gap-4">
+              <div className="mt-5 hidden items-end justify-between gap-4 sm:flex">
                 <div>
                   <p className="text-4xl font-semibold leading-none tracking-tight tabular-nums">24</p>
                   <MonoLabel as="p" className="mt-2">{t('common.site.organizers.mock.submissions', 'Submissions')}</MonoLabel>
