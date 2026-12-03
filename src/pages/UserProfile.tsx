@@ -9,10 +9,8 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { 
   MapPin, 
-  Briefcase, 
-  Mail, 
-  Phone, 
-  Globe, 
+  Briefcase,
+  Globe,
   Linkedin, 
   Github, 
   Twitter,
@@ -33,8 +31,6 @@ interface UserProfile {
   badges: string[];
   xp: number;
   contributions: number;
-  email?: string;
-  phone?: string;
   social?: {
     linkedin?: string;
     github?: string;
@@ -111,8 +107,6 @@ const UserProfile = () => {
             badges: data.badges || [],
             xp: data.xp ?? data.contributions ?? 0,
             contributions: data.contributions || 0,
-            email: data.email,
-            phone: data.phone,
             social: data.social || {},
             experience: data.experience || [],
             education: data.education || [],
@@ -246,28 +240,10 @@ const UserProfile = () => {
           </div>
 
           {/* Contact & Social */}
-          {(profile.email || profile.phone || Object.keys(profile.social || {}).length > 0) && (
+          {Object.values(profile.social || {}).some(Boolean) && (
             <div className="bg-card border rounded-xl p-6 shadow-sm">
               <h2 className="text-lg md:text-xl font-bold mb-4 text-foreground">{t('common.userProfile.contactSocial', 'Contact & Social')}</h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                {profile.email && (
-                  <a
-                    href={`mailto:${profile.email}`}
-                    className="flex items-center gap-3 p-3 rounded-lg bg-accent/30 hover:bg-accent/50 transition-colors border border-transparent hover:border-primary/20"
-                  >
-                    <Mail className="h-5 w-5 text-primary flex-shrink-0" />
-                    <span className="text-sm text-foreground truncate">{profile.email}</span>
-                  </a>
-                )}
-                {profile.phone && (
-                  <a
-                    href={`tel:${profile.phone}`}
-                    className="flex items-center gap-3 p-3 rounded-lg bg-accent/30 hover:bg-accent/50 transition-colors border border-transparent hover:border-primary/20"
-                  >
-                    <Phone className="h-5 w-5 text-primary flex-shrink-0" />
-                    <span className="text-sm text-foreground">{profile.phone}</span>
-                  </a>
-                )}
                 {profile.social?.website && (
                   <a
                     href={profile.social.website}

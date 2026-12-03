@@ -133,8 +133,8 @@ const EventDetails = () => {
               const profileData = profileDoc.data();
               return {
                 id: userId,
-                name: `${profileData.firstName || ''} ${profileData.lastName || ''}`.trim() || profileData.email || t('common.eventDetails.anonymous', 'Anonymous'),
-                email: profileData.email,
+                name: `${profileData.firstName || ''} ${profileData.lastName || ''}`.trim() || t('common.eventDetails.anonymous', 'Anonymous'),
+                email: null, // never expose attendee emails on the public event page
                 photo: profileData.photo,
               };
             }
