@@ -58,7 +58,7 @@ const PartnerPending = () => {
         <>
           {t('common.site.pending.body', 'Our team is reviewing your partner application. We will email')}{' '}
           {email ? (
-            <span className="break-all font-medium text-site-ink">{email}</span>
+            <span className="font-medium text-site-ink [overflow-wrap:anywhere]">{email}</span>
           ) : (
             t('common.site.pending.you', 'you')
           )}{' '}
@@ -68,8 +68,12 @@ const PartnerPending = () => {
       footer={
         <p>
           {t('common.site.pending.question', 'Have a question?')}{' '}
-          <a href="mailto:info@genlink.africa" className="site-link -my-2 inline-block break-all py-2">
+          <a href="mailto:info@genlink.africa" className="site-link -my-2 inline-block py-2 [overflow-wrap:anywhere]">
             info@genlink.africa
+          </a>{' '}
+          {t('common.site.pending.or', 'or')}{' '}
+          <a href="https://genlink.africa/contact" className="site-link -my-2 inline-block py-2">
+            {t('common.site.pending.contact', 'contact support')}
           </a>
         </p>
       }

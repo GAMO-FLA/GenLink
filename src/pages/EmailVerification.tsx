@@ -163,7 +163,7 @@ const EmailVerification = () => {
         <>
           {t('common.site.verify.inboxSentTo', 'We sent a verification link to')}{' '}
           {email ? (
-            <span className="break-all font-medium text-site-ink">{email}</span>
+            <span className="font-medium text-site-ink [overflow-wrap:anywhere]">{email}</span>
           ) : (
             t('common.site.verify.inboxYourAddress', 'your email address')
           )}
@@ -186,6 +186,8 @@ const EmailVerification = () => {
 
       <p className="mt-6 text-center text-[15px] leading-6 text-site-body text-pretty">
         {t('common.site.verify.nothingYet', 'Nothing yet? Check your spam folder, or')}{' '}
+        {/* Own line in every state, so the page does not shift when the label changes to the countdown. */}
+        <span className="block">
         <button
           type="button"
           onClick={handleResendEmail}
@@ -211,6 +213,7 @@ const EmailVerification = () => {
           )}
         </button>
         .
+        </span>
       </p>
     </AuthLayout>
   );

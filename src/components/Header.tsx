@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { ChevronDown, LayoutDashboard, LogOut, Menu, User } from 'lucide-react';
 import { toast } from 'sonner';
@@ -21,6 +21,47 @@ import { SiteLanguageMenu, SiteLogo, SiteThemeToggle } from './site/controls';
 
 const menuItemClass =
   'flex cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-site-ink focus:bg-site-ink/[0.06] focus:text-site-ink';
+
+// The bell and its panel are the dashboard's component and are used as they are. These rules give them the
+// site's shapes and colours while they sit in this header, and keep the panel on screen on a phone.
+const notificationsSkin = [
+  '[&>div>button]:size-10 [&>div>button]:rounded-full [&>div>button]:border-site-hairline [&>div>button]:bg-site-card',
+  '[&>div>button:hover]:border-site-ink/30 [&>div>button:hover]:bg-site-card [&>div>button_svg]:text-site-ink',
+  '[&>div>div.absolute]:rounded-field [&>div>div.absolute]:border-site-hairline [&>div>div.absolute]:bg-site-card',
+  '[&>div>div.absolute]:text-site-ink [&>div>div.absolute]:shadow-site-lg [&>div>div.absolute]:backdrop-blur-none',
+  '[&>div>div.absolute_h3]:font-semibold [&>div>div.absolute_h3]:text-site-ink',
+  '[&>div>div.absolute_button]:text-site-ink [&>div>div.absolute_button:hover]:bg-site-ink/[0.06]',
+  'max-sm:[&>div>div.absolute]:fixed max-sm:[&>div>div.absolute]:inset-x-4 max-sm:[&>div>div.absolute]:top-[68px]',
+  'max-sm:[&>div>div.absolute]:mt-0 max-sm:[&>div>div.absolute]:w-auto',
+].join(' ');
+
+/** Notifications bell for the site header: adds a name for screen readers and Escape to close. */
+const SiteNotifications = () => {
+  const { t } = useI18n();
+  const ref = useRef<HTMLDivElement>(null);
+  const label = t('common.site.nav.notifications', 'Notifications');
+
+  useEffect(() => {
+    ref.current?.querySelector('button')?.setAttribute('aria-label', label);
+  }, [label]);
+
+  return (
+    <div
+      ref={ref}
+      className={notificationsSkin}
+      onKeyDown={(e) => {
+        if (e.key !== 'Escape') return;
+        // The panel is open when its click-away layer is present; pressing the bell closes it.
+        if (!e.currentTarget.querySelector('.fixed.inset-0')) return;
+        const bell = e.currentTarget.querySelector('button');
+        bell?.click();
+        bell?.focus();
+      }}
+    >
+      <NotificationsDropdown />
+    </div>
+  );
+};
 
 export const Header = () => {
   const navigate = useNavigate();
@@ -105,7 +146,7 @@ export const Header = () => {
           <SiteThemeToggle className="hidden sm:inline-flex" />
           {user ? (
             <>
-              <NotificationsDropdown />
+              <SiteNotifications />
               <DropdownMenu>
                 <DropdownMenuTrigger
                   aria-label={t('common.site.nav.account', 'Account menu')}
@@ -116,7 +157,7 @@ export const Header = () => {
                   </span>
                   <ChevronDown className="size-4 text-site-body" aria-hidden="true" />
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-60 rounded-field border-site-hairline bg-site-card p-1.5 text-site-ink">
+                <DropdownMenuContent align="end" sideOffset={8} className="z-[110] w-60 rounded-field border-site-hairline bg-site-card p-1.5 text-site-ink shadow-site-lg">
                   <div className="border-b border-site-hairline px-3 pb-2.5 pt-1.5">
                     <p className="truncate text-sm font-medium text-site-ink">{displayName}</p>
                     <p className="truncate text-xs text-site-body">{user.email}</p>
@@ -176,6 +217,10 @@ export const Header = () => {
               <div className="mt-8 flex flex-col gap-3">
                 {user ? (
                   <>
+                    <div className="mb-1 min-w-0">
+                      <p className="truncate text-[15px] font-medium text-site-ink">{displayName}</p>
+                      <p className="truncate text-sm text-site-body">{user.email}</p>
+                    </div>
                     <PillButton
                       size="lg"
                       onClick={() => {

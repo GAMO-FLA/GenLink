@@ -1,8 +1,8 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import {
   User, MapPin, Briefcase, Code, Linkedin, Github, Twitter,
-  ArrowRight, ArrowLeft, CheckCircle2, X, GraduationCap, Building2, AtSign, Loader2
+  ArrowRight, ArrowLeft, Check, CheckCircle2, X, GraduationCap, Building2, AtSign, Loader2, AlertCircle
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { db, auth, functions } from '@/lib/firebase';
@@ -12,7 +12,7 @@ import { useNavigate } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/contexts/AuthContext';
 import { useI18n } from '@/contexts/I18nContext';
-import { AuthLayout, Field, PillButton, Shimmer, SiteInput, SiteTextarea } from '@/components/site';
+import { AuthLayout, Field, PillButton, Shimmer, SiteInput, SiteTextarea, fieldDescribedBy } from '@/components/site';
 
 // Pill toggle: 40px tall, ink fill when selected, card with hairline otherwise.
 const pillToggleClass =
@@ -20,11 +20,30 @@ const pillToggleClass =
 const pillToggleOn = 'border-site-ink bg-site-ink text-site-canvas';
 const pillToggleOff = 'border-site-hairline bg-site-card text-site-ink hover:border-site-ink/30';
 
+// Drawn box for the two "current" checkboxes; the real input sits next to it, visually hidden.
+const checkBoxClass =
+  'flex size-5 shrink-0 items-center justify-center rounded-[6px] border border-site-ink/40 bg-site-card text-site-canvas transition-colors duration-150 ' +
+  'peer-checked:border-site-ink peer-checked:bg-site-ink [&_svg]:size-3.5 [&_svg]:opacity-0 peer-checked:[&_svg]:opacity-100 ' +
+  'peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-site-ink';
+
 const iconButtonClass =
   'inline-flex size-10 shrink-0 items-center justify-center rounded-full transition-colors duration-150';
 
+/** "2023-02" (the stored value of a month input) shown as "Feb 2023". Display only; the stored value is unchanged. */
+const formatMonth = (value: string, locale: string) => {
+  const match = /^(\d{4})-(\d{2})$/.exec(value || '');
+  if (!match) return value;
+  try {
+    return new Intl.DateTimeFormat(locale, { month: 'short', year: 'numeric' }).format(new Date(Number(match[1]), Number(match[2]) - 1, 1));
+  } catch {
+    return value;
+  }
+};
+
+type StepErrors = Partial<Record<'username' | 'title' | 'location' | 'about' | 'fieldType' | 'skillInput', string>>;
+
 const Onboarding = () => {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const { user: authUser, refreshUser } = useAuth();
   const [currentStep, setCurrentStep] = useState(0);
   const [isLoading, setIsLoading] = useState(false);
@@ -35,6 +54,16 @@ const Onboarding = () => {
   const [usernameStatus, setUsernameStatus] = useState<'idle' | 'checking' | 'available' | 'taken' | 'invalid'>('idle');
   const [usernameError, setUsernameError] = useState('');
   const [usernameSuggestions, setUsernameSuggestions] = useState<string[]>([]);
+
+  // Messages shown under the fields after a failed Continue, and under the form after a failed save.
+  const [stepErrors, setStepErrors] = useState<StepErrors>({});
+  const [saveError, setSaveError] = useState('');
+  const savingRef = useRef(false);
+  const stepChangedRef = useRef(false);
+  const formRef = useRef<HTMLFormElement>(null);
+  // The language menu is on this page; a new `t` must not reload the profile over what was typed.
+  const tRef = useRef(t);
+  tRef.current = t;
 
   const [formData, setFormData] = useState({
     // Step 0: Username
@@ -149,14 +178,24 @@ const Onboarding = () => {
         }
       } catch (error) {
         console.error('Error loading profile data:', error);
-        toast.error(t('common.onboarding.failedToLoadProfile', 'Failed to load existing profile data'));
+        toast.error(tRef.current('common.onboarding.failedToLoadProfile', 'Failed to load existing profile data'));
       } finally {
         setIsLoadingProfile(false);
       }
     };
 
     loadProfileData();
-  }, [t]);
+    // Runs once: reloading on a language change would overwrite the form.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // After a step change, start the next Tab at the top of the new step and bring it into view.
+  useEffect(() => {
+    if (!stepChangedRef.current) return;
+    const form = formRef.current;
+    form?.focus({ preventScroll: true });
+    if (form && form.getBoundingClientRect().top < 0) window.scrollTo({ top: 0 });
+  }, [currentStep]);
 
   // Username validation with debouncing
   useEffect(() => {
@@ -254,6 +293,11 @@ const Onboarding = () => {
     } else {
       setFormData(prev => ({ ...prev, [name]: value }));
     }
+    setStepErrors(prev => (name in prev ? { ...prev, [name]: undefined } : prev));
+  };
+
+  const focusField = (selector: string) => {
+    requestAnimationFrame(() => document.querySelector<HTMLElement>(selector)?.focus());
   };
 
   const handleAddSkill = () => {
@@ -263,6 +307,7 @@ const Onboarding = () => {
         skills: [...prev.skills, prev.skillInput.trim()],
         skillInput: ''
       }));
+      setStepErrors(prev => ({ ...prev, skillInput: undefined }));
     }
   };
 
@@ -323,46 +368,61 @@ const Onboarding = () => {
     }));
   };
 
+  // Same rules and toasts as before; a failed step also shows the message under the field and focuses it.
+  const failStep = (message: string, errors: StepErrors, selector: string): false => {
+    toast.error(message);
+    setStepErrors(errors);
+    focusField(selector);
+    return false;
+  };
+
   const validateStep = (step: number): boolean => {
     switch (step) {
-      case 0:
+      case 0: {
         // Username validation
         if (!formData.username) {
-          toast.error(t('common.onboarding.pleaseChooseUsername', 'Please choose a username'));
-          return false;
+          const message = t('common.onboarding.pleaseChooseUsername', 'Please choose a username');
+          return failStep(message, { username: message }, '#username');
         }
         if (usernameStatus === 'checking') {
-          toast.error(t('common.onboarding.waitUsernameCheck', 'Please wait while we check username availability'));
-          return false;
+          const message = t('common.onboarding.waitUsernameCheck', 'Please wait while we check username availability');
+          return failStep(message, { username: message }, '#username');
         }
         if (usernameStatus !== 'available') {
-          toast.error(t('common.onboarding.chooseValidUsername', 'Please choose a valid and available username'));
-          return false;
+          const message = t('common.onboarding.chooseValidUsername', 'Please choose a valid and available username');
+          return failStep(message, { username: message }, '#username');
         }
         return true;
+      }
       case 1:
         // Basic Info
         if (!formData.title || !formData.location) {
-          toast.error(t('common.onboarding.fillTitleLocation', 'Please fill in your title and location'));
-          return false;
+          return failStep(
+            t('common.onboarding.fillTitleLocation', 'Please fill in your title and location'),
+            {
+              title: formData.title ? undefined : t('common.site.onboarding.titleRequired', 'Enter your title or role.'),
+              location: formData.location ? undefined : t('common.site.onboarding.locationRequired', 'Enter your location.'),
+            },
+            formData.title ? '#location' : '#title',
+          );
         }
         return true;
       case 2:
         // About You
         if (!formData.about || formData.about.length < 20) {
-          toast.error(t('common.onboarding.aboutYourselfMin', 'Please tell us a bit about yourself (at least 20 characters)'));
-          return false;
+          const message = t('common.onboarding.aboutYourselfMin', 'Please tell us a bit about yourself (at least 20 characters)');
+          return failStep(message, { about: message }, '#about');
         }
         if (!formData.fieldType) {
-          toast.error(t('common.onboarding.pleaseSelectField', 'Please select your field'));
-          return false;
+          const message = t('common.onboarding.pleaseSelectField', 'Please select your field');
+          return failStep(message, { fieldType: message }, 'input[name="fieldType"]');
         }
         return true;
       case 3:
         // Skills
         if (formData.skills.length < 3) {
-          toast.error(t('common.onboarding.addMinSkills', 'Please add at least 3 skills'));
-          return false;
+          const message = t('common.onboarding.addMinSkills', 'Please add at least 3 skills');
+          return failStep(message, { skillInput: message }, '#skillInput');
         }
         return true;
       default:
@@ -372,15 +432,24 @@ const Onboarding = () => {
 
   const handleNext = () => {
     if (validateStep(currentStep)) {
+      stepChangedRef.current = true;
+      setStepErrors({});
       setCurrentStep(prev => Math.min(prev + 1, steps.length - 1));
     }
   };
 
   const handleBack = () => {
+    stepChangedRef.current = true;
+    setStepErrors({});
+    setSaveError('');
     setCurrentStep(prev => Math.max(prev - 1, 0));
   };
 
   const handleComplete = async () => {
+    // A second press while the first save is still running does nothing.
+    if (savingRef.current) return;
+    savingRef.current = true;
+    setSaveError('');
     setIsLoading(true);
     try {
       const user = auth.currentUser;
@@ -422,14 +491,37 @@ const Onboarding = () => {
     } catch (error: any) {
       console.error('Error completing onboarding:', error);
       if (error?.message?.includes('already-exists')) {
-        toast.error(t('common.onboarding.usernameNoLongerAvailable', 'Username is no longer available. Please choose another one.'));
+        const message = t('common.onboarding.usernameNoLongerAvailable', 'Username is no longer available. Please choose another one.');
+        toast.error(message);
+        stepChangedRef.current = true;
+        setStepErrors({ username: message });
         setCurrentStep(0);
       } else {
-        toast.error(t('common.onboarding.onboardingFailed', 'Failed to complete onboarding. Please try again.'));
+        const message = t('common.onboarding.onboardingFailed', 'Failed to complete onboarding. Please try again.');
+        toast.error(message);
+        setSaveError(message);
       }
     } finally {
+      savingRef.current = false;
       setIsLoading(false);
     }
+  };
+
+  // Enter in any field continues (or finishes on the last step), the same as pressing the pill.
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (isLoading) return;
+    if (currentStep < steps.length - 1) handleNext();
+    else handleComplete();
+  };
+
+  // On the two list steps, Enter in a text field adds the entry once its required fields are filled.
+  const addOnEnter = (canAdd: boolean, add: () => void) => (e: React.KeyboardEvent) => {
+    const target = e.target as HTMLElement;
+    if (e.key !== 'Enter' || e.nativeEvent.isComposing || target.tagName !== 'INPUT' || (target as HTMLInputElement).type === 'checkbox') return;
+    if (!canAdd) return;
+    e.preventDefault();
+    add();
   };
 
   const fieldTypes = [
@@ -505,6 +597,12 @@ const Onboarding = () => {
 
   const reduceMotion = useReducedMotion();
   const usernameInvalid = usernameStatus === 'taken' || usernameStatus === 'invalid';
+  const usernameMessage = usernameError || stepErrors.username;
+  const stepLabel = `${t('common.onboarding.stepOf')} ${currentStep + 1} ${t('common.onboarding.of')} ${steps.length}`;
+  const canAddExperience =
+    !!formData.experienceForm.role.trim() && !!formData.experienceForm.company.trim() && !!formData.experienceForm.startDate;
+  const canAddEducation =
+    !!formData.educationForm.degree.trim() && !!formData.educationForm.institution.trim() && !!formData.educationForm.startDate;
 
   // Show loading state while fetching profile
   if (isLoadingProfile) {
@@ -517,7 +615,7 @@ const Onboarding = () => {
         <div role="status" aria-busy="true">
           <span className="sr-only">{t('common.onboarding.loadingProfile', 'Loading your profile...')}</span>
           <Shimmer className="h-1 w-full rounded-full" />
-          <div className="mt-8 space-y-6">
+          <div className="mt-8 space-y-6 lg:min-h-[22.5rem]">
             <div className="space-y-2">
               <Shimmer className="h-4 w-28" />
               <Shimmer className="h-11 w-full rounded-field" />
@@ -539,14 +637,17 @@ const Onboarding = () => {
   return (
     <AuthLayout
       wide
-      eyebrow={
-        <span className="tabular-nums">
-          {t('common.onboarding.stepOf')} {currentStep + 1} {t('common.onboarding.of')} {steps.length}
-        </span>
-      }
+      eyebrow={<span className="tabular-nums">{stepLabel}</span>}
       title={stepCopy[currentStep].title}
       subtitle={stepCopy[currentStep].subtitle}
     >
+      {/* Focus lands here after a step change; it is a waypoint, not a control, so it shows no ring. */}
+      <form ref={formRef} noValidate onSubmit={handleSubmit} tabIndex={-1} style={{ outline: 'none' }}>
+      {/* Announces the new step to screen readers when it changes. */}
+      <p className="sr-only" aria-live="polite" aria-atomic="true">
+        {stepLabel}: {stepCopy[currentStep].title}
+      </p>
+
       {/* Progress bar */}
       <div
         role="progressbar"
@@ -554,6 +655,7 @@ const Onboarding = () => {
         aria-valuenow={currentStep + 1}
         aria-valuemin={0}
         aria-valuemax={steps.length}
+        aria-valuetext={stepLabel}
         className="h-1 w-full overflow-hidden rounded-full bg-site-hairline"
       >
         <div
@@ -562,7 +664,8 @@ const Onboarding = () => {
         />
       </div>
 
-      <div className="mt-8">
+      {/* On desktop a short step keeps the same height, so the heading and the buttons do not jump between steps. */}
+      <div className="mt-8 lg:min-h-[22.5rem]">
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={currentStep}
@@ -578,7 +681,7 @@ const Onboarding = () => {
                   <Field
                     id="username"
                     label={t('common.site.onboarding.usernameLabel', 'Username')}
-                    error={usernameError}
+                    error={usernameMessage}
                   >
                     <div className="relative">
                       <SiteInput
@@ -588,12 +691,13 @@ const Onboarding = () => {
                         onChange={handleInputChange}
                         placeholder={t('common.onboarding.usernamePlaceholder', 'your_username')}
                         icon={<AtSign />}
-                        autoComplete="username"
+                        autoComplete="off"
                         autoCapitalize="none"
                         autoCorrect="off"
                         spellCheck={false}
-                        aria-invalid={usernameInvalid}
-                        aria-describedby={usernameError ? 'username-rules username-error' : 'username-rules'}
+                        aria-required="true"
+                        aria-invalid={usernameInvalid || !!stepErrors.username}
+                        aria-describedby={usernameMessage ? 'username-rules username-error' : 'username-rules'}
                         className="pr-10"
                       />
                       {usernameStatus === 'checking' && (
@@ -602,7 +706,7 @@ const Onboarding = () => {
                       {usernameStatus === 'available' && (
                         <CheckCircle2 className="absolute right-3.5 top-1/2 size-4 -translate-y-1/2 text-site-success" aria-hidden="true" />
                       )}
-                      {usernameStatus === 'taken' && (
+                      {usernameInvalid && (
                         <X className="absolute right-3.5 top-1/2 size-4 -translate-y-1/2 text-site-danger" aria-hidden="true" />
                       )}
                     </div>
@@ -633,8 +737,10 @@ const Onboarding = () => {
                             className={cn(pillToggleClass, selected ? pillToggleOn : pillToggleOff)}
                             onClick={() => {
                               setFormData(prev => ({ ...prev, username: suggestion }));
+                              setStepErrors(prev => ({ ...prev, username: undefined }));
                             }}
                           >
+                            {selected && <Check className="-ml-1 mr-1.5 size-4 shrink-0" aria-hidden="true" />}
                             <span className="truncate">@{suggestion}</span>
                           </button>
                         );
@@ -648,7 +754,7 @@ const Onboarding = () => {
             {/* Step 1: Basic Info */}
             {currentStep === 1 && (
               <div className="space-y-5">
-                <Field id="title" label={t('common.site.onboarding.titleLabel', 'Title or role')}>
+                <Field id="title" label={t('common.site.onboarding.titleLabel', 'Title or role')} error={stepErrors.title}>
                   <SiteInput
                     id="title"
                     name="title"
@@ -656,10 +762,13 @@ const Onboarding = () => {
                     onChange={handleInputChange}
                     placeholder={t('common.onboarding.titlePlaceholder', 'e.g., Full Stack Developer')}
                     autoComplete="organization-title"
+                    aria-required="true"
+                    aria-invalid={!!stepErrors.title}
+                    aria-describedby={fieldDescribedBy('title', { error: stepErrors.title })}
                   />
                 </Field>
 
-                <Field id="location" label={t('common.site.onboarding.locationLabel', 'Location')}>
+                <Field id="location" label={t('common.site.onboarding.locationLabel', 'Location')} error={stepErrors.location}>
                   <SiteInput
                     id="location"
                     name="location"
@@ -667,6 +776,9 @@ const Onboarding = () => {
                     onChange={handleInputChange}
                     placeholder={t('common.onboarding.locationPlaceholder', 'e.g., Kigali, Rwanda')}
                     icon={<MapPin />}
+                    aria-required="true"
+                    aria-invalid={!!stepErrors.location}
+                    aria-describedby={fieldDescribedBy('location', { error: stepErrors.location })}
                   />
                 </Field>
 
@@ -697,6 +809,7 @@ const Onboarding = () => {
                     </span>
                   }
                   hint={t('common.site.onboarding.aboutHint', 'At least 20 characters.')}
+                  error={stepErrors.about}
                 >
                   <SiteTextarea
                     id="about"
@@ -705,11 +818,13 @@ const Onboarding = () => {
                     onChange={handleInputChange}
                     placeholder={t('common.onboarding.aboutPlaceholder', "A brief description... e.g., I'm a developer passionate about building innovative solutions")}
                     maxLength={300}
-                    aria-describedby="about-hint"
+                    aria-required="true"
+                    aria-invalid={!!stepErrors.about}
+                    aria-describedby={fieldDescribedBy('about', { error: stepErrors.about, hint: true })}
                   />
                 </Field>
 
-                <fieldset className="min-w-0">
+                <fieldset className="min-w-0" aria-describedby={stepErrors.fieldType ? 'fieldType-error' : undefined}>
                   <legend className="text-sm font-medium text-site-ink">
                     {t('common.site.onboarding.fieldLabel', 'Your field')}
                   </legend>
@@ -748,6 +863,14 @@ const Onboarding = () => {
                       );
                     })}
                   </div>
+                  <p
+                    id="fieldType-error"
+                    role="alert"
+                    className={cn('mt-2 flex items-start gap-1.5 text-sm text-site-danger', !stepErrors.fieldType && 'sr-only')}
+                  >
+                    {stepErrors.fieldType && <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />}
+                    <span>{stepErrors.fieldType}</span>
+                  </p>
                 </fieldset>
               </div>
             )}
@@ -763,6 +886,7 @@ const Onboarding = () => {
                       ? t('common.onboarding.maxSkillsReached', 'Maximum 10 skills')
                       : t('common.onboarding.pressEnterToAdd', 'Press Enter or click Add to add each skill')
                   }
+                  error={stepErrors.skillInput}
                 >
                   <div className="flex gap-2">
                     <SiteInput
@@ -771,10 +895,13 @@ const Onboarding = () => {
                       value={formData.skillInput}
                       onChange={handleInputChange}
                       placeholder={t('common.onboarding.skillPlaceholder', 'e.g., React, Python, UI Design')}
-                      aria-describedby="skillInput-hint"
+                      aria-invalid={!!stepErrors.skillInput}
+                      aria-describedby={fieldDescribedBy('skillInput', { error: stepErrors.skillInput, hint: true })}
                       className="min-w-0 flex-1"
-                      onKeyPress={(e) => {
-                        if (e.key === 'Enter') {
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
+                          // An empty field falls through to the form, so Enter continues once the skills are in.
+                          if (!formData.skillInput.trim()) return;
                           e.preventDefault();
                           handleAddSkill();
                         }
@@ -822,7 +949,7 @@ const Onboarding = () => {
 
             {/* Step 4: Experience */}
             {currentStep === 4 && (
-              <div className="space-y-5">
+              <div className="space-y-5" onKeyDown={addOnEnter(canAddExperience, handleAddExperience)}>
                 <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-4">
                   <Field id="experienceForm.role" label={t('common.site.onboarding.roleLabel', 'Role')}>
                     <SiteInput
@@ -876,7 +1003,7 @@ const Onboarding = () => {
                   </Field>
                 </div>
 
-                <label htmlFor="experienceForm.current" className="flex min-h-10 cursor-pointer items-center gap-3 text-[15px] text-site-ink">
+                <label htmlFor="experienceForm.current" className="relative flex min-h-10 cursor-pointer items-center gap-3 text-[15px] text-site-ink">
                   <input
                     type="checkbox"
                     id="experienceForm.current"
@@ -889,8 +1016,11 @@ const Onboarding = () => {
                         endDate: e.target.checked ? '' : prev.experienceForm.endDate
                       }
                     }))}
-                    className="size-5 shrink-0 rounded accent-site-ink"
+                    className="peer sr-only"
                   />
+                  <span aria-hidden="true" className={checkBoxClass}>
+                    <Check strokeWidth={3} />
+                  </span>
                   {t('common.onboarding.currentlyWorkHere', 'I currently work here')}
                 </label>
 
@@ -909,7 +1039,7 @@ const Onboarding = () => {
                 <PillButton
                   variant="outline"
                   onClick={handleAddExperience}
-                  disabled={!formData.experienceForm.role.trim() || !formData.experienceForm.company.trim() || !formData.experienceForm.startDate}
+                  disabled={!canAddExperience}
                   className="h-11 w-full"
                 >
                   {t('common.site.onboarding.addExperience', 'Add experience')}
@@ -930,7 +1060,7 @@ const Onboarding = () => {
                             <p className="text-[15px] font-medium text-site-ink">{exp.role}</p>
                             <p className="text-sm text-site-body">{exp.company}</p>
                             <p className="mt-1 text-sm tabular-nums text-site-body">
-                              {exp.startDate} - {exp.current ? t('common.onboarding.present', 'Present') : exp.endDate}
+                              {formatMonth(exp.startDate, language)} – {exp.current ? t('common.onboarding.present', 'Present') : formatMonth(exp.endDate, language)}
                             </p>
                             {exp.description && (
                               <p className="mt-1 text-sm text-site-body">{exp.description}</p>
@@ -954,7 +1084,7 @@ const Onboarding = () => {
 
             {/* Step 5: Education */}
             {currentStep === 5 && (
-              <div className="space-y-5">
+              <div className="space-y-5" onKeyDown={addOnEnter(canAddEducation, handleAddEducation)}>
                 <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-4">
                   <Field id="educationForm.degree" label={t('common.onboarding.degree', 'Degree')}>
                     <SiteInput
@@ -966,7 +1096,7 @@ const Onboarding = () => {
                     />
                   </Field>
 
-                  <Field id="educationForm.field" label={t('common.site.onboarding.fieldOfStudy', 'Field of study')}>
+                  <Field id="educationForm.field" label={t('common.site.onboarding.fieldOfStudyOptional', 'Field of study (optional)')}>
                     <SiteInput
                       id="educationForm.field"
                       name="educationForm.field"
@@ -1018,7 +1148,7 @@ const Onboarding = () => {
                   </Field>
                 </div>
 
-                <label htmlFor="educationForm.current" className="flex min-h-10 cursor-pointer items-center gap-3 text-[15px] text-site-ink">
+                <label htmlFor="educationForm.current" className="relative flex min-h-10 cursor-pointer items-center gap-3 text-[15px] text-site-ink">
                   <input
                     type="checkbox"
                     id="educationForm.current"
@@ -1031,15 +1161,18 @@ const Onboarding = () => {
                         endDate: e.target.checked ? '' : prev.educationForm.endDate
                       }
                     }))}
-                    className="size-5 shrink-0 rounded accent-site-ink"
+                    className="peer sr-only"
                   />
+                  <span aria-hidden="true" className={checkBoxClass}>
+                    <Check strokeWidth={3} />
+                  </span>
                   {t('common.onboarding.currentlyStudyHere', 'I currently study here')}
                 </label>
 
                 <PillButton
                   variant="outline"
                   onClick={handleAddEducation}
-                  disabled={!formData.educationForm.degree.trim() || !formData.educationForm.institution.trim() || !formData.educationForm.startDate}
+                  disabled={!canAddEducation}
                   className="h-11 w-full"
                 >
                   {t('common.site.onboarding.addEducation', 'Add education')}
@@ -1061,7 +1194,7 @@ const Onboarding = () => {
                             {edu.field && <p className="text-sm text-site-body">{edu.field}</p>}
                             <p className="text-sm text-site-body">{edu.institution}</p>
                             <p className="mt-1 text-sm tabular-nums text-site-body">
-                              {edu.startDate} - {edu.current ? t('common.onboarding.present', 'Present') : edu.endDate}
+                              {formatMonth(edu.startDate, language)} – {edu.current ? t('common.onboarding.present', 'Present') : formatMonth(edu.endDate, language)}
                             </p>
                           </div>
                           <button
@@ -1130,8 +1263,16 @@ const Onboarding = () => {
         </AnimatePresence>
       </div>
 
+      <p
+        role="alert"
+        className={cn('mt-8 flex items-start gap-1.5 text-sm text-site-danger', !saveError && 'sr-only')}
+      >
+        {saveError && <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />}
+        <span>{saveError}</span>
+      </p>
+
       {/* Navigation buttons */}
-      <div className="mt-10 flex items-center justify-between gap-3 border-t border-site-hairline pt-6">
+      <div className={cn('flex items-center justify-between gap-3 border-t border-site-hairline pt-6', saveError ? 'mt-4' : 'mt-10')}>
         <PillButton
           variant="outline"
           size="lg"
@@ -1143,16 +1284,17 @@ const Onboarding = () => {
         </PillButton>
 
         {currentStep < steps.length - 1 ? (
-          <PillButton size="lg" onClick={handleNext} disabled={isLoading}>
+          <PillButton type="submit" size="lg" disabled={isLoading}>
             {t('common.site.onboarding.continue', 'Continue')}
             <ArrowRight aria-hidden="true" />
           </PillButton>
         ) : (
-          <PillButton size="lg" onClick={handleComplete} loading={isLoading}>
+          <PillButton type="submit" size="lg" loading={isLoading}>
             {t('common.site.onboarding.finish', 'Finish setup')}
           </PillButton>
         )}
       </div>
+      </form>
     </AuthLayout>
   );
 };
