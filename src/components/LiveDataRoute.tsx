@@ -2,9 +2,7 @@ import type { ReactNode } from 'react';
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
-import { Header } from '@/components/Header';
-import { Footer } from '@/components/Footer';
-import { Button } from '@/components/ui/button';
+import { Heading, MonoLabel, Panel, PillButton, Section, SitePage } from '@/components/site';
 import { useAuth } from '@/contexts/AuthContext';
 import { useI18n } from '@/contexts/I18nContext';
 import { SHOW_LIVE_DATA } from '@/config/features';
@@ -25,26 +23,27 @@ function ComingSoon() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-background flex flex-col">
-      <Header />
-      <main className="flex-1 flex items-center justify-center px-4 pt-32 pb-24">
-        <div className="max-w-xl text-center">
-          <h1 className="text-4xl md:text-5xl font-bold mb-4 text-balance">
-            <span className="gradient-text">{t('common.comingSoon.title', 'Coming soon')}</span>
-          </h1>
-          <p className="text-lg text-muted-foreground leading-relaxed mb-8 text-pretty">
+    <SitePage className="flex items-center">
+      <Section flush className="w-full py-24">
+        <Panel gradient="blossom" className="px-6 py-20 text-center md:py-28">
+          <MonoLabel as="p" className="text-[#131619]/70">
+            {t('common.site.comingSoon.eyebrow', 'Not open yet')}
+          </MonoLabel>
+          <Heading level={1} className="mt-5 text-[#131619]">
+            {t('common.comingSoon.title', 'Coming soon')}
+          </Heading>
+          <p className="site-lede mx-auto mt-5 max-w-md text-[#131619]/75">
             {t('common.comingSoon.subtitle', 'This part of GenLink is not open yet. Check back soon.')}
           </p>
-          <Link to="/">
-            <Button size="lg" className="gap-2">
+          <PillButton asChild variant="white" className="mt-8">
+            <Link to="/">
               {t('common.comingSoon.home', 'Back to home')}
-              <ArrowRight className="w-4 h-4" />
-            </Button>
-          </Link>
-        </div>
-      </main>
-      <Footer />
-    </div>
+              <ArrowRight aria-hidden="true" />
+            </Link>
+          </PillButton>
+        </Panel>
+      </Section>
+    </SitePage>
   );
 }
 

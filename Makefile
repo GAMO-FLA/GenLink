@@ -122,3 +122,6 @@ help: ## Show this help
 	@awk 'BEGIN {FS = ":.*##"} \
 		/^## —— / { sub(/^## /, ""); printf "\n\033[1m%s\033[0m\n", $$0; next } \
 		/^[a-zA-Z_-]+:.*##/ { sub(/^ +/, "", $$2); printf "  \033[36m%-18s\033[0m %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
+
+check-site: ## Check redesigned public and auth pages against the site craft rules
+	node scripts/check-site.mjs
