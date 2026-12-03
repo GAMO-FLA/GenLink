@@ -133,7 +133,7 @@ export const Footer = () => {
 
       {/* Decorative wordmark, cropped by the bottom edge. */}
       <div className="site-wordmark mt-16 select-none md:mt-24" aria-hidden="true">
-        GenLink
+        Genlink
       </div>
     </footer>
   );
