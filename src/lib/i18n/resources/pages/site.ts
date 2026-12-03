@@ -1400,7 +1400,7 @@ export const sitePageTranslations: Record<SupportedLanguage, Record<string, unkn
     },
     cookies: {
       bannerTitle: 'Vos choix de confidentialité',
-      bannerText: "Nous utilisons toujours le stockage nécessaire pour vous connecter et faire fonctionner le site. Avec votre accord, nous mémorisons aussi vos préférences et mesurons l'utilisation du site. Rien d'optionnel n'est utilisé sans votre accord.",
+      bannerText: "Nous utilisons des cookies essentiels pour faire fonctionner le site. Les cookies optionnels restent désactivés sans votre accord.",
       acceptAll: 'Tout accepter',
       customize: 'Personnaliser',
       policyLink: 'Politique de cookies',

@@ -101,7 +101,7 @@ export const CookieBanner = () => {
           <p id="cookie-banner-desc" className="mt-1.5 text-sm leading-5 text-site-body text-pretty">
             {t(
               'common.cookies.bannerText',
-              'We always use the storage needed to sign you in and keep the site working. With your permission we also remember your preferences and measure how the site is used. Nothing optional is used unless you accept.'
+              'We use essential cookies to run the site. Optional ones stay off unless you accept.'
             )}{' '}
             <Link to="/cookies" className="site-link whitespace-nowrap">
               {t('common.cookies.policyLink', 'Cookie Policy')}
