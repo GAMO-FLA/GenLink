@@ -1,4 +1,5 @@
 import { BrowserRouter as Router, Routes, Route, useNavigate } from 'react-router-dom';
+import { PageTitle } from '@/components/PageTitle';
 import { AuthProvider, useAuth } from '@/contexts/AuthContext';
 import { NotificationProvider } from '@/contexts/NotificationContext';
 import { ThemeProvider } from '@/contexts/ThemeContext';
@@ -141,6 +142,7 @@ function App() {
         <AuthProvider>
           <NotificationProvider>
             <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+              <PageTitle />
               <Routes>
                 <Route path="/" element={<Index />} />
                 <Route path="/signin" element={<SignIn />} />
