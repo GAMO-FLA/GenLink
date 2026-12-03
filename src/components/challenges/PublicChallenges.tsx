@@ -71,6 +71,8 @@ function ChallengeCard({ challenge }) {
   const hasDeadline = deadlineDate !== null && !Number.isNaN(deadlineDate.getTime());
   const hasPrize = challenge.total_prize > 0 || challenge.prize !== t('common.marketing.noPrize', 'No prize');
   const category = challenge.categories && challenge.categories.length > 0 ? challenge.categories[0] : null;
+  // One plain line for scanning: markdown marks and line breaks are dropped, the rest is clamped by CSS.
+  const summary = String(challenge.description || '').replace(/[#*_`>~]+/g, '').replace(/\s+/g, ' ').trim().slice(0, 200);
 
   return (
     <SiteCard as="article" padded={false} interactive className="group relative flex h-full flex-col overflow-hidden">
@@ -117,9 +119,13 @@ function ChallengeCard({ challenge }) {
           ) : (
             <StatusTag tone="success">{t('common.site.challenges.tagOpen', 'Open')}</StatusTag>
           )}
-          {!challenge.isEnded && challenge.daysLeft !== null && (
+          {!challenge.isEnded && (
             <MonoLabel className="text-[11px] tabular-nums">
-              {challenge.daysLeft} {t('common.challenges.daysLeft', 'days left')}
+              {challenge.daysLeft === null
+                ? t('common.challenges.noDeadline', 'No deadline')
+                : challenge.daysLeft === 1
+                  ? t('common.site.challenges.oneDayLeft', '1 day left')
+                  : `${challenge.daysLeft} ${t('common.challenges.daysLeft', 'days left')}`}
             </MonoLabel>
           )}
         </div>
@@ -146,6 +152,8 @@ function ChallengeCard({ challenge }) {
             <span className="truncate">{challenge.organizer}</span>
           </p>
         )}
+
+        {summary && <p className="mt-3 truncate text-sm leading-6 text-site-body">{summary}</p>}
 
         <div className="mt-auto pt-6">
           <dl className="grid grid-cols-[minmax(0,1fr)_auto_auto] gap-x-6 gap-y-3 border-t border-site-hairline pt-5">
@@ -198,6 +206,7 @@ export default function PublicChallenges() {
     const fetchChallenges = async () => {
       try {
         setIsLoading(true);
+        setLoadError(false);
         
         // Create a query for public challenges only
         const challengesRef = collection(db, 'challenges');
@@ -210,6 +219,8 @@ export default function PublicChallenges() {
         );
         
         const challengesSnapshot = await getDocs(challengesQuery);
+        // Offline, Firestore answers from its empty cache instead of throwing: show the error, not "nothing open".
+        if (challengesSnapshot.empty && challengesSnapshot.metadata.fromCache) setLoadError(true);
         const challengesList = [];
         const categoriesSet = new Set();
         
@@ -369,6 +380,9 @@ export default function PublicChallenges() {
   const hasActiveFilters =
     searchTerm !== '' || selectedCategory !== '' || sortBy !== 'newest' || activeStatus !== 'active' || activePrizeRange !== 'any';
 
+  // The category select keeps its place while loading so the controls do not jump when data arrives.
+  const showCategories = isLoading || availableCategories.length > 0;
+
   const count = filteredChallenges.length;
   const countLabel =
     activeStatus === 'active'
@@ -396,7 +410,12 @@ export default function PublicChallenges() {
       </Lede>
 
       {/* Search is inlined here so the input keeps focus across re-renders. */}
-      <div className="mt-10 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_200px_200px_180px]">
+      <div
+        className={cn(
+          'mt-10 grid grid-cols-1 gap-3 sm:grid-cols-2',
+          showCategories ? 'lg:grid-cols-[minmax(0,1fr)_200px_200px_180px]' : 'lg:grid-cols-[minmax(0,1fr)_200px_180px]',
+        )}
+      >
         <div className="sm:col-span-2 lg:col-span-1">
           <SiteInput
             type="search"
@@ -409,7 +428,7 @@ export default function PublicChallenges() {
             onChange={(e) => setSearchTerm(e.target.value)}
           />
         </div>
-        {availableCategories.length > 0 && (
+        {showCategories && (
           <FilterSelect
             label={t('common.projects.categories', 'Categories')}
             value={selectedCategory}
@@ -444,7 +463,7 @@ export default function PublicChallenges() {
           label={t('common.projects.sortBy', 'Sort By')}
           value={sortBy}
           onChange={(e) => setSortBy(e.target.value)}
-          className={availableCategories.length > 0 ? 'sm:col-span-2 lg:col-span-1' : undefined}
+          className={showCategories ? 'sm:col-span-2 lg:col-span-1' : undefined}
         >
           {['newest', 'prize', 'deadline'].map((option) => (
             <option key={option} value={option}>
