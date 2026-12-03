@@ -1,4 +1,7 @@
-import { Users, TrendingUp } from 'lucide-react';
+import { Users } from 'lucide-react';
+import { MonoLabel, StatusTag } from '@/components/site';
+import { useI18n } from '@/contexts/I18nContext';
+import { rowLink, rowClass } from './BrowseControls';
 
 interface TeamListItemProps {
   id: string;
@@ -11,43 +14,42 @@ interface TeamListItemProps {
   tags?: string[];
   createdAt?: Date;
   hasSubmitted?: boolean;
-  onClick?: () => void;
+  /** Team page; the whole row links to it. */
+  href?: string;
   index?: number;
 }
 
-export const TeamListItem = ({ 
-  name, 
+export const TeamListItem = ({
+  name,
   challengeTitle,
   currentMembers,
-  onClick,
-  index = 0
+  maxMembers,
+  href,
 }: TeamListItemProps) => {
+  const { t } = useI18n();
+  const isFull = !!maxMembers && currentMembers >= maxMembers;
+
   return (
-    <div className="group">
-      <div 
-        className="flex items-center gap-4 py-4 px-2 hover:bg-accent/5 transition-all duration-200 cursor-pointer rounded-md"
-        onClick={onClick}
-      >
-        {/* Main Content */}
-        <div className="flex-1 min-w-0">
-          <h3 className="text-base font-semibold group-hover:text-accent transition-colors truncate mb-1">
-            {name}
-          </h3>
-          {challengeTitle && (
-            <div className="flex items-center text-muted-foreground text-sm mb-1">
-              <TrendingUp className="w-3 h-3 mr-1 text-primary dark:text-foreground flex-shrink-0" />
-              <span className="truncate">{challengeTitle}</span>
-            </div>
-          )}
-        </div>
-        
-        {/* Members Count */}
-        <div className="flex items-center gap-1 flex-shrink-0 text-sm font-medium text-muted-foreground">
-          <Users className="w-4 h-4" />
-          <span>{currentMembers}</span>
-        </div>
+    <li className={rowClass}>
+      <div className="flex size-11 shrink-0 items-center justify-center rounded-field border border-site-hairline bg-site-sunken text-site-body" aria-hidden="true">
+        <Users className="size-5" />
       </div>
-    </div>
+      <div className="min-w-0 flex-1">
+        <h3 className="truncate text-base font-semibold text-site-ink">
+          <a href={href} className={rowLink}>
+            {name}
+          </a>
+        </h3>
+        {challengeTitle && <p className="truncate text-sm text-site-body">{challengeTitle}</p>}
+      </div>
+      <StatusTag tone={isFull ? 'neutral' : 'success'} className="hidden shrink-0 sm:inline-flex">
+        {isFull ? t('common.site.community.teamFull', 'Full') : t('common.site.community.teamOpen', 'Open')}
+      </StatusTag>
+      <MonoLabel className="w-20 shrink-0 text-right tabular-nums">
+        {currentMembers}
+        {maxMembers ? `/${maxMembers}` : ''}
+        <span className="sr-only"> {t('common.site.community.members', 'members')}</span>
+      </MonoLabel>
+    </li>
   );
 };
-

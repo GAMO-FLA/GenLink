@@ -1,6 +1,8 @@
-import { Calendar, MapPin, Users, Clock, ArrowRight } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { ArrowRight, Calendar } from 'lucide-react';
+import { MonoLabel, SiteCard, StatusTag, pillButtonVariants } from '@/components/site';
+import { useI18n } from '@/contexts/I18nContext';
+import { cn } from '@/lib/utils';
+import { cardClass, coverLink } from './BrowseControls';
 
 interface EventCardProps {
   id: string;
@@ -14,121 +16,119 @@ interface EventCardProps {
   maxAttendees?: number;
   category?: string;
   imageUrl?: string;
-  onClick?: () => void;
+  /** Event page; the whole card links to it. */
+  href?: string;
   index?: number;
 }
 
-export const EventCard = ({ 
-  title, 
-  description, 
-  date, 
-  time, 
-  location, 
-  type, 
-  attendees,
-  maxAttendees,
-  category,
-  imageUrl,
-  onClick,
-  index = 0
-}: EventCardProps) => {
+/** Month over a large day numeral. Falls back to a calendar mark when the date cannot be read. */
+export const DateBlock = ({ date, className }: { date: string; className?: string }) => {
+  const parsed = new Date(date);
+  const valid = !Number.isNaN(parsed.getTime());
   return (
     <div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: index * 0.05 }}
-      whileHover={{ y: -4, scale: 1.01 }}
-      className="group relative cursor-pointer"
-      onClick={onClick}
+      className={cn('flex size-16 shrink-0 flex-col items-center justify-center rounded-field border border-site-hairline bg-site-sunken', className)}
+      aria-hidden="true"
     >
-      <div className="h-full rounded-xl border border-border bg-card hover:bg-accent/5 transition-all duration-300 overflow-hidden shadow-sm hover:shadow-md">
-        {/* Event Image/Header */}
-        <div className="h-40 bg-gradient-to-br from-accent/20 via-primary/10 to-accent/30 relative overflow-hidden">
-          {imageUrl ? (
-            <img 
-              src={imageUrl} 
-              alt={title}
-              className="w-full h-full object-cover"
-            />
-          ) : (
-            <div className="absolute inset-0 bg-gradient-to-br from-transparent via-white/5 to-transparent"></div>
-          )}
-          
-          {/* Type Badge */}
-          <div className="absolute top-3 left-3">
-            <Badge 
-              className={`${
-                type === 'In-Person' 
-                  ? 'bg-green-100 text-green-700 dark:bg-green-900/20 dark:text-green-400 border-green-200 dark:border-green-800'
-                  : type === 'Online'
-                  ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/20 dark:text-blue-400 border-blue-200 dark:border-blue-800'
-                  : 'bg-purple-100 text-purple-700 dark:bg-purple-900/20 dark:text-purple-400 border-purple-200 dark:border-purple-800'
-              }`}
-            >
-              {type}
-            </Badge>
-          </div>
-          
-          {/* Category Badge */}
-          {category && (
-            <div className="absolute top-3 right-3">
-              <Badge variant="secondary" className="bg-background/80 backdrop-blur-sm">
-                {category}
-              </Badge>
-            </div>
-          )}
-          
-          {/* Calendar Icon */}
-          <div className="absolute bottom-3 right-3">
-            <div className="w-12 h-12 rounded-full bg-background/80 backdrop-blur-sm flex items-center justify-center shadow-lg">
-              <Calendar className="w-6 h-6 text-accent dark:text-accent-400" />
-            </div>
-          </div>
-        </div>
-        
-        {/* Content */}
-        <div className="p-5">
-          <h3 className="text-lg font-bold mb-2 group-hover:text-accent transition-colors line-clamp-1">
-            {title}
-          </h3>
-          <p className="text-muted-foreground text-sm mb-4 line-clamp-2 min-h-[2.5rem]">
-            {description}
-          </p>
-          
-          <div className="space-y-2 mb-4">
-            <div className="flex items-center text-muted-foreground">
-              <Calendar className="w-4 h-4 mr-3 text-accent dark:text-accent-400 flex-shrink-0" />
-              <span className="text-sm font-medium">{date}</span>
-            </div>
-            <div className="flex items-center text-muted-foreground">
-              <Clock className="w-4 h-4 mr-3 text-accent dark:text-accent-400 flex-shrink-0" />
-              <span className="text-sm">{time}</span>
-            </div>
-            <div className="flex items-center text-muted-foreground">
-              <MapPin className="w-4 h-4 mr-3 text-accent dark:text-accent-400 flex-shrink-0" />
-              <span className="text-sm line-clamp-1">{location}</span>
-            </div>
-            <div className="flex items-center text-muted-foreground">
-              <Users className="w-4 h-4 mr-3 text-accent dark:text-accent-400 flex-shrink-0" />
-              <span className="text-sm">
-                {attendees} {maxAttendees && `/ ${maxAttendees}`} Attendees
-              </span>
-            </div>
-          </div>
-          
-          <Button 
-            className="w-full group/btn bg-primary dark:bg-foreground hover:bg-primary/90 text-primary-foreground font-medium"
-            onClick={(e) => {
-              e.stopPropagation();
-              onClick?.();
-            }}
-          >
-            Register Now
-            <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover/btn:translate-x-1" />
-          </Button>
-        </div>
-      </div>
+      {valid ? (
+        <>
+          <span className="site-mono text-[11px] text-site-body">{parsed.toLocaleDateString('en-US', { month: 'short' })}</span>
+          <span className="text-2xl font-semibold leading-none tracking-[-0.03em] tabular-nums text-site-ink">{parsed.getDate()}</span>
+        </>
+      ) : (
+        <Calendar className="size-5 text-site-body" />
+      )}
     </div>
   );
 };
 
+/** In-person, online or hybrid, as a status tag. */
+export const EventTypeTag = ({ type, className }: { type: EventCardProps['type']; className?: string }) => {
+  const { t } = useI18n();
+  const label =
+    type === 'In-Person' ? t('common.events.inPerson', 'In-Person')
+    : type === 'Online' ? t('common.events.online', 'Online')
+    : type === 'Hybrid' ? t('common.events.hybrid', 'Hybrid')
+    : type;
+  return (
+    <StatusTag tone={type === 'Online' ? 'success' : type === 'Hybrid' ? 'warning' : 'neutral'} className={className}>
+      {label}
+    </StatusTag>
+  );
+};
+
+export const EventCard = ({
+  title,
+  description,
+  date,
+  time,
+  location,
+  type,
+  attendees,
+  maxAttendees,
+  category,
+  imageUrl,
+  href,
+}: EventCardProps) => {
+  const { t } = useI18n();
+  // Same display format as the list row; an unreadable date is shown as stored.
+  const parsed = new Date(date);
+  const formattedDate = Number.isNaN(parsed.getTime())
+    ? date
+    : parsed.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+
+  return (
+    <SiteCard as="article" padded={false} interactive className={cn(cardClass, 'overflow-hidden')}>
+      {imageUrl && (
+        <div className="relative -mx-6 -mt-6 mb-6 aspect-[16/9] bg-site-sunken">
+          <img src={imageUrl} alt="" loading="lazy" className="absolute inset-0 size-full object-cover" />
+        </div>
+      )}
+
+      <div className="flex items-start gap-4">
+        <DateBlock date={date} />
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <EventTypeTag type={type} />
+            {category && <StatusTag className="block max-w-full truncate">{category}</StatusTag>}
+          </div>
+          <h3 className="mt-3 line-clamp-2 break-words text-xl font-semibold leading-tight tracking-[-0.02em] text-site-ink">
+            <a href={href} className={coverLink}>
+              {title}
+            </a>
+          </h3>
+        </div>
+      </div>
+
+      {description && <p className="mt-4 line-clamp-2 break-words text-site-body">{description}</p>}
+
+      <dl className="mt-5 space-y-1.5 text-sm">
+        <div className="flex gap-3">
+          <MonoLabel as="dt" className="w-14 shrink-0 pt-0.5">{t('common.site.community.eventWhen', 'When')}</MonoLabel>
+          <dd className="min-w-0 break-words tabular-nums text-site-ink">
+            {formattedDate} · {time}
+          </dd>
+        </div>
+        <div className="flex gap-3">
+          <MonoLabel as="dt" className="w-14 shrink-0 pt-0.5">{t('common.site.community.eventWhere', 'Where')}</MonoLabel>
+          <dd className="min-w-0 truncate text-site-ink">{location}</dd>
+        </div>
+        <div className="flex gap-3">
+          <MonoLabel as="dt" className="w-14 shrink-0 pt-0.5">{t('common.site.community.eventGoing', 'Going')}</MonoLabel>
+          <dd className="min-w-0 tabular-nums text-site-ink">
+            {attendees}
+            {maxAttendees ? ` / ${maxAttendees}` : ''}
+          </dd>
+        </div>
+      </dl>
+
+      {/* The card's link already goes to the event page, where registration happens. */}
+      <div className="mt-auto pt-6" aria-hidden="true">
+        <span className={cn(pillButtonVariants({ variant: 'outline' }), 'w-full group-hover:bg-site-ink group-hover:text-site-canvas')}>
+          {t('common.site.community.registerNow', 'Register now')}
+          <ArrowRight />
+        </span>
+      </div>
+    </SiteCard>
+  );
+};

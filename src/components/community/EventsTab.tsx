@@ -4,21 +4,10 @@ import { functions } from '@/lib/firebase';
 import { useI18n } from '@/contexts/I18nContext';
 import { SearchBar } from './SearchBar';
 import { EventListItem } from './EventListItem';
-import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
-import { Filter, Loader2, SlidersHorizontal } from 'lucide-react';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from '@/components/ui/popover';
+import { EventCard } from './EventCard';
+import { ControlsRow, FilterSelect, LoadMore, RowSkeletons, rowListClass, type BrowseView } from './BrowseControls';
+import { EmptyState, ErrorState, PillButton, SkeletonGrid, siteGridColumns } from '@/components/site';
+import { Calendar } from 'lucide-react';
 import { useDebounce } from '@/hooks/useDebounce';
 import { toast } from 'sonner';
 
@@ -52,6 +41,9 @@ export const EventsTab = () => {
   const [dateFilter, setDateFilter] = useState<'All' | 'Upcoming' | 'This Week' | 'This Month'>('All');
   const [hasMore, setHasMore] = useState(true);
   const [cursor, setCursor] = useState<string | null>(null);
+  // Presentational only: layout choice and whether the first page failed to load
+  const [view, setView] = useState<BrowseView>('grid');
+  const [loadError, setLoadError] = useState(false);
 
   // Debounce search query for optimization
   const debouncedSearch = useDebounce(searchQuery, 500);
@@ -65,6 +57,7 @@ export const EventsTab = () => {
     try {
       if (reset) {
         setLoading(true);
+        setLoadError(false);
         setCursor(null);
       } else {
         setLoadingMore(true);
@@ -98,6 +91,7 @@ export const EventsTab = () => {
     } catch (error) {
       console.error('Error fetching events:', error);
       toast.error(t('common.events.failedToLoadEvents', 'Failed to load events. Please try again.'));
+      if (reset) setLoadError(true);
     } finally {
       setLoading(false);
       setLoadingMore(false);
@@ -110,227 +104,148 @@ export const EventsTab = () => {
     }
   };
 
+  const filtersActive = typeFilter !== 'All' || categoryFilter !== 'All' || dateFilter !== 'All';
+  const clearFilters = () => {
+    setTypeFilter('All');
+    setCategoryFilter('All');
+    setDateFilter('All');
+  };
+  const clearAll = () => {
+    setSearchQuery('');
+    clearFilters();
+  };
+  // Event details page
+  const eventHref = (event: Event) => `/e/${event.id}`;
+
   return (
-    <div className="space-y-6">
-      {/* Search and Filters */}
-      <div className="flex flex-col md:flex-row gap-3 w-full justify-center items-center">
-        <SearchBar
-          value={searchQuery}
-          onChange={setSearchQuery}
-          placeholder={t('common.events.searchPlaceholder', 'Search events by name, location, category...')}
-          className="w-full md:max-w-md"
-        />
-        
-        {/* Desktop Filters - Inline */}
-        <div className="hidden md:flex items-center gap-2 flex-wrap justify-center">
-          <Select value={typeFilter} onValueChange={(value) => setTypeFilter(value as EventType)}>
-            <SelectTrigger className="w-[140px] bg-background">
-              <SelectValue placeholder={t('common.events.type', 'Type')} />
-            </SelectTrigger>
-            <SelectContent className="bg-background/95 backdrop-blur-sm border shadow-lg">
-              <SelectItem value="All">{t('common.events.anyType', 'Any Type')}</SelectItem>
-              <SelectItem value="In-Person">{t('common.events.inPerson', 'In-Person')}</SelectItem>
-              <SelectItem value="Online">{t('common.events.online', 'Online')}</SelectItem>
-              <SelectItem value="Hybrid">{t('common.events.hybrid', 'Hybrid')}</SelectItem>
-            </SelectContent>
-          </Select>
-          
-          <Select value={categoryFilter} onValueChange={setCategoryFilter}>
-            <SelectTrigger className="w-[140px] bg-background">
-              <SelectValue placeholder={t('common.events.category', 'Category')} />
-            </SelectTrigger>
-            <SelectContent className="bg-background/95 backdrop-blur-sm border shadow-lg">
-              <SelectItem value="All">{t('common.events.anyCategory', 'Any Category')}</SelectItem>
-              <SelectItem value="Workshop">{t('common.events.workshop', 'Workshop')}</SelectItem>
-              <SelectItem value="Networking">{t('common.events.networking', 'Networking')}</SelectItem>
-              <SelectItem value="Hackathon">{t('common.events.hackathon', 'Hackathon')}</SelectItem>
-              <SelectItem value="Conference">{t('common.events.conference', 'Conference')}</SelectItem>
-              <SelectItem value="Meetup">{t('common.events.meetup', 'Meetup')}</SelectItem>
-            </SelectContent>
-          </Select>
-
-          <Select value={dateFilter} onValueChange={(value) => setDateFilter(value as typeof dateFilter)}>
-            <SelectTrigger className="w-[140px] bg-background">
-              <SelectValue placeholder={t('common.events.date', 'Date')} />
-            </SelectTrigger>
-            <SelectContent className="bg-background/95 backdrop-blur-sm border shadow-lg">
-              <SelectItem value="All">{t('common.events.anyTime', 'Any Time')}</SelectItem>
-              <SelectItem value="Upcoming">{t('common.events.upcoming', 'Upcoming')}</SelectItem>
-              <SelectItem value="This Week">{t('common.events.thisWeek', 'This Week')}</SelectItem>
-              <SelectItem value="This Month">{t('common.events.thisMonth', 'This Month')}</SelectItem>
-            </SelectContent>
-          </Select>
-
-          {(typeFilter !== 'All' || categoryFilter !== 'All' || dateFilter !== 'All') && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => {
-                setTypeFilter('All');
-                setCategoryFilter('All');
-                setDateFilter('All');
-              }}
-              className="text-muted-foreground hover:text-foreground"
+    <div className="space-y-8">
+      <ControlsRow
+        search={
+          <SearchBar
+            value={searchQuery}
+            onChange={setSearchQuery}
+            placeholder={t('common.site.community.searchEvents', 'Search events')}
+          />
+        }
+        filters={
+          <>
+            <FilterSelect label={t('common.events.type', 'Type')} value={typeFilter} onValueChange={(value) => setTypeFilter(value as EventType)}>
+              <option value="All">{t('common.site.community.anyType', 'Any type')}</option>
+              <option value="In-Person">{t('common.events.inPerson', 'In-Person')}</option>
+              <option value="Online">{t('common.events.online', 'Online')}</option>
+              <option value="Hybrid">{t('common.events.hybrid', 'Hybrid')}</option>
+            </FilterSelect>
+            <FilterSelect label={t('common.events.category', 'Category')} value={categoryFilter} onValueChange={setCategoryFilter}>
+              <option value="All">{t('common.site.community.anyCategory', 'Any category')}</option>
+              <option value="Workshop">{t('common.events.workshop', 'Workshop')}</option>
+              <option value="Networking">{t('common.events.networking', 'Networking')}</option>
+              <option value="Hackathon">{t('common.events.hackathon', 'Hackathon')}</option>
+              <option value="Conference">{t('common.events.conference', 'Conference')}</option>
+              <option value="Meetup">{t('common.events.meetup', 'Meetup')}</option>
+            </FilterSelect>
+            <FilterSelect
+              label={t('common.events.date', 'Date')}
+              value={dateFilter}
+              onValueChange={(value) => setDateFilter(value as typeof dateFilter)}
+              className="col-span-2 sm:col-span-1"
             >
-              {t('common.actions.clear', 'Clear')}
-            </Button>
-          )}
-        </div>
+              <option value="All">{t('common.site.community.anyTime', 'Any time')}</option>
+              <option value="Upcoming">{t('common.events.upcoming', 'Upcoming')}</option>
+              <option value="This Week">{t('common.site.community.thisWeek', 'This week')}</option>
+              <option value="This Month">{t('common.site.community.thisMonth', 'This month')}</option>
+            </FilterSelect>
+            {filtersActive && (
+              <PillButton variant="ghost" size="md" onClick={clearFilters} className="col-span-2 justify-self-start">
+                {t('common.actions.clear', 'Clear')}
+              </PillButton>
+            )}
+          </>
+        }
+        count={loading || loadError ? null : events.length}
+        hasMore={hasMore}
+        one={t('common.site.community.eventOne', 'event')}
+        many={t('common.site.community.eventMany', 'events')}
+        view={view}
+        onViewChange={setView}
+      />
 
-        {/* Mobile Filters - Popover */}
-        <Popover>
-          <PopoverTrigger asChild>
-            <Button variant="outline" className="w-full md:hidden">
-              <SlidersHorizontal className="h-4 w-4 mr-2" />
-              {t('common.community.filters', 'Filters')}
-              {(typeFilter !== 'All' || categoryFilter !== 'All' || dateFilter !== 'All') && (
-                <span className="ml-2 flex h-2 w-2 rounded-full bg-primary dark:bg-foreground" />
-              )}
-            </Button>
-          </PopoverTrigger>
-          <PopoverContent className="w-80 bg-card border-border shadow-lg" align="center">
-            <div className="space-y-4">
-              <div className="space-y-2">
-                <h4 className="font-semibold text-sm text-foreground">{t('common.events.eventType', 'Event Type')}</h4>
-                <Select value={typeFilter} onValueChange={(value) => setTypeFilter(value as EventType)}>
-                  <SelectTrigger className="bg-background">
-                    <SelectValue placeholder={t('common.events.selectType', 'Select type')} />
-                  </SelectTrigger>
-                  <SelectContent className="bg-background/95 backdrop-blur-sm border shadow-lg">
-                    <SelectItem value="All">{t('common.events.anyType', 'Any Type')}</SelectItem>
-                    <SelectItem value="In-Person">{t('common.events.inPerson', 'In-Person')}</SelectItem>
-                    <SelectItem value="Online">{t('common.events.online', 'Online')}</SelectItem>
-                    <SelectItem value="Hybrid">{t('common.events.hybrid', 'Hybrid')}</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              
-              <div className="space-y-2">
-                <h4 className="font-semibold text-sm text-foreground">{t('common.events.category', 'Category')}</h4>
-                <Select value={categoryFilter} onValueChange={setCategoryFilter}>
-                  <SelectTrigger className="bg-background">
-                    <SelectValue placeholder={t('common.events.selectCategory', 'Select category')} />
-                  </SelectTrigger>
-                  <SelectContent className="bg-background/95 backdrop-blur-sm border shadow-lg">
-                    <SelectItem value="All">{t('common.events.anyCategory', 'Any Category')}</SelectItem>
-                    <SelectItem value="Workshop">{t('common.events.workshop', 'Workshop')}</SelectItem>
-                    <SelectItem value="Networking">{t('common.events.networking', 'Networking')}</SelectItem>
-                    <SelectItem value="Hackathon">{t('common.events.hackathon', 'Hackathon')}</SelectItem>
-                    <SelectItem value="Conference">{t('common.events.conference', 'Conference')}</SelectItem>
-                    <SelectItem value="Meetup">{t('common.events.meetup', 'Meetup')}</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <div className="space-y-2">
-                <h4 className="font-semibold text-sm text-foreground">{t('common.events.dateRange', 'Date Range')}</h4>
-                <Select value={dateFilter} onValueChange={(value) => setDateFilter(value as typeof dateFilter)}>
-                  <SelectTrigger className="bg-background">
-                    <SelectValue placeholder={t('common.events.selectDateRange', 'Select date range')} />
-                  </SelectTrigger>
-                  <SelectContent className="bg-background/95 backdrop-blur-sm border shadow-lg">
-                    <SelectItem value="All">{t('common.events.anyTime', 'Any Time')}</SelectItem>
-                    <SelectItem value="Upcoming">{t('common.events.upcoming', 'Upcoming')}</SelectItem>
-                    <SelectItem value="This Week">{t('common.events.thisWeek', 'This Week')}</SelectItem>
-                    <SelectItem value="This Month">{t('common.events.thisMonth', 'This Month')}</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <div className="pt-2 border-t">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => {
-                    setTypeFilter('All');
-                    setCategoryFilter('All');
-                    setDateFilter('All');
-                  }}
-                  className="w-full"
-                >
-                  {t('common.community.clearFilters', 'Clear Filters')}
-                </Button>
-              </div>
-            </div>
-          </PopoverContent>
-        </Popover>
-      </div>
-
-      {/* Events Display */}
       {loading ? (
-        /* Loading Skeletons */
-        <div className="space-y-0 divide-y divide-border">
-          {[...Array(10)].map((_, index) => (
-            <div key={index} className="flex items-center gap-4 py-4 px-2">
-              <Skeleton className="h-14 w-14 rounded-lg flex-shrink-0" />
-              <div className="flex-1 space-y-2">
-                <Skeleton className="h-5 w-56" />
-                <Skeleton className="h-4 w-40" />
-                <div className="flex gap-2">
-                  <Skeleton className="h-6 w-24 rounded-full" />
-                  <Skeleton className="h-6 w-32 rounded-full" />
-                </div>
-              </div>
-              <Skeleton className="h-9 w-24" />
-            </div>
-          ))}
-        </div>
+        view === 'grid' ? <SkeletonGrid count={6} columns={3} lines={3} /> : <RowSkeletons square />
+      ) : loadError && events.length === 0 ? (
+        <ErrorState
+          title={t('common.site.community.eventsErrorTitle', 'Events did not load')}
+          onRetry={() => fetchEvents(true)}
+        />
       ) : events.length > 0 ? (
         <>
-          <div className="space-y-0 divide-y divide-border">
-            {events.map((event, index) => (
-              <EventListItem
-                key={event.id}
-                id={event.id}
-                title={event.title}
-                description={event.description}
-                date={event.date}
-                time={event.time}
-                location={event.location}
-                type={event.type}
-                attendees={event.attendees}
-                maxAttendees={event.maxAttendees}
-                category={event.category}
-                thumbnail={event.thumbnail}
-                onClick={() => window.location.href = `/e/${event.id}`}
-                index={index}
-              />
-            ))}
-          </div>
-
-          {/* Load More */}
-          {hasMore && (
-            <div className="flex justify-center pt-8">
-              <Button
-                onClick={handleLoadMore}
-                variant="outline"
-                size="lg"
-                disabled={loadingMore}
-                className="min-w-[200px]"
-              >
-                {loadingMore ? (
-                  <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    {t('common.loading', 'Loading...')}
-                  </>
-                ) : (
-                  t('common.events.loadMoreEvents', 'Load More Events')
-                )}
-              </Button>
+          {view === 'grid' ? (
+            <div className={`grid gap-6 ${siteGridColumns[3]}`}>
+              {events.map((event, index) => (
+                <EventCard
+                  key={event.id}
+                  id={event.id}
+                  title={event.title}
+                  description={event.description}
+                  date={event.date}
+                  time={event.time}
+                  location={event.location}
+                  type={event.type}
+                  attendees={event.attendees}
+                  maxAttendees={event.maxAttendees}
+                  category={event.category}
+                  imageUrl={event.thumbnail && event.thumbnail.trim() ? event.thumbnail : undefined}
+                  href={eventHref(event)}
+                  index={index}
+                />
+              ))}
             </div>
+          ) : (
+            <ul className={rowListClass}>
+              {events.map((event, index) => (
+                <EventListItem
+                  key={event.id}
+                  id={event.id}
+                  title={event.title}
+                  description={event.description}
+                  date={event.date}
+                  time={event.time}
+                  location={event.location}
+                  type={event.type}
+                  attendees={event.attendees}
+                  maxAttendees={event.maxAttendees}
+                  category={event.category}
+                  thumbnail={event.thumbnail}
+                  href={eventHref(event)}
+                  index={index}
+                />
+              ))}
+            </ul>
+          )}
+
+          {hasMore && (
+            <LoadMore loading={loadingMore} onClick={handleLoadMore}>
+              {t('common.site.community.loadMore', 'Load more')}
+            </LoadMore>
           )}
         </>
+      ) : searchQuery || filtersActive ? (
+        <EmptyState
+          icon={<Calendar />}
+          title={t('common.site.community.noEventsMatch', 'No events match')}
+          description={t('common.site.community.tryOtherEventFilters', 'Try a different search, or clear the filters to see every event.')}
+          action={
+            <PillButton variant="outline" onClick={clearAll}>
+              {t('common.site.community.clearFilters', 'Clear filters')}
+            </PillButton>
+          }
+        />
       ) : (
-        <div className="text-center py-20">
-          <h3 className="text-xl font-semibold mb-2">{t('common.events.noEventsFound', 'No events found')}</h3>
-          <p className="text-muted-foreground">
-            {searchQuery || typeFilter !== 'All' 
-              ? t('common.events.tryAdjustingFilters', 'Try adjusting your search or filters') 
-              : t('common.events.noUpcomingEvents', 'No upcoming events at the moment')}
-          </p>
-        </div>
+        <EmptyState
+          icon={<Calendar />}
+          title={t('common.site.community.noEventsYet', 'No events right now')}
+          description={t('common.site.community.noEventsYetBody', 'Workshops, meetups and hackathons appear here when organizers publish them.')}
+        />
       )}
     </div>
   );
 };
-
