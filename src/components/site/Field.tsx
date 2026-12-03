@@ -18,20 +18,19 @@ interface FieldProps {
 /** Label above, control, then hint or error below. Pass `aria-describedby={fieldDescribedBy(id, …)}` to the control. */
 export function Field({ id, label, error, hint, aside, className, children }: FieldProps) {
   return (
-    <div className={cn('space-y-2', className)}>
-      <div className="flex items-baseline justify-between gap-4">
-        <label htmlFor={id} className="text-sm font-medium text-site-ink">
-          {label}
-        </label>
-        {aside && <div className="text-sm">{aside}</div>}
-      </div>
-      {children}
+    <div className={cn('grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 gap-y-2', className)}>
+      <label htmlFor={id} className="col-start-1 row-start-1 text-sm font-medium text-site-ink">
+        {label}
+      </label>
+      <div className="col-span-2 row-start-2 min-w-0">{children}</div>
+      {/* After the control in the document so Tab reaches the field first; placed in the label row by the grid. */}
+      {aside && <div className="col-start-2 row-start-1 text-sm">{aside}</div>}
       {hint && !error && (
-        <p id={`${id}-hint`} className="text-sm text-site-body">
+        <p id={`${id}-hint`} className="col-span-2 text-sm text-site-body">
           {hint}
         </p>
       )}
-      <p id={`${id}-error`} role="alert" aria-live="polite" className={cn('flex items-start gap-1.5 text-sm text-site-danger', !error && 'sr-only')}>
+      <p id={`${id}-error`} role="alert" aria-live="polite" className={cn('col-span-2 flex items-start gap-1.5 text-sm text-site-danger', !error && 'sr-only')}>
         {error && <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />}
         <span>{error}</span>
       </p>

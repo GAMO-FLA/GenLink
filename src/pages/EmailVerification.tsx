@@ -10,11 +10,11 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useI18n } from '@/contexts/I18nContext';
 import { AuthLayout, PillButton } from '@/components/site';
 
-/** 56px status circle that sits above the heading. */
+/** 56px status circle. Passed as the layout's eyebrow so it sits above the heading, outside the h1. */
 const StatusIcon = ({ children }: { children: ReactNode }) => (
   <span
     aria-hidden="true"
-    className="mx-auto mb-6 flex size-14 items-center justify-center rounded-full bg-site-sunken text-site-ink [&_svg]:size-6"
+    className="mx-auto mb-2 flex size-14 items-center justify-center rounded-full bg-site-sunken text-site-ink [&_svg]:size-6"
   >
     {children}
   </span>
@@ -133,14 +133,12 @@ const EmailVerification = () => {
   if (loading || !auth.currentUser) {
     return (
       <AuthLayout
-        title={
-          <>
-            <StatusIcon>
-              <Loader2 className="animate-spin motion-reduce:animate-none" />
-            </StatusIcon>
-            {t('common.site.verify.loadingTitle', 'One moment.')}
-          </>
+        eyebrow={
+          <StatusIcon>
+            <Loader2 className="animate-spin motion-reduce:animate-none" />
+          </StatusIcon>
         }
+        title={t('common.site.verify.loadingTitle', 'One moment.')}
       >
         <p role="status" className="text-center text-site-body">
           {loading
@@ -155,14 +153,12 @@ const EmailVerification = () => {
 
   return (
     <AuthLayout
-      title={
-        <>
-          <StatusIcon>
-            <Mail />
-          </StatusIcon>
-          {t('common.site.verify.inboxTitle', 'Check your inbox.')}
-        </>
+      eyebrow={
+        <StatusIcon>
+          <Mail />
+        </StatusIcon>
       }
+      title={t('common.site.verify.inboxTitle', 'Check your inbox.')}
       subtitle={
         <>
           {t('common.site.verify.inboxSentTo', 'We sent a verification link to')}{' '}
@@ -176,9 +172,9 @@ const EmailVerification = () => {
         </>
       }
       footer={
-        <p className="text-site-body">
+        <p>
           {t('common.site.verify.wrongAddress', 'Wrong address?')}{' '}
-          <button type="button" onClick={handleSignOut} className="site-link -my-2 py-2 font-medium">
+          <button type="button" onClick={handleSignOut} className="site-link -my-2 py-2">
             {t('common.site.verify.signOut', 'Sign out')}
           </button>
         </p>

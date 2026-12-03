@@ -38,22 +38,22 @@ const PartnerPending = () => {
       status: 'upcoming',
       label: t('common.site.pending.stepNext', 'Next'),
       title: t('common.site.pending.step3', 'Decision by email'),
+      detail: t('common.site.pending.step3Detail', 'Within 2-3 business days'),
     },
   ];
 
   return (
     <AuthLayout
-      title={
-        <>
-          <span
-            aria-hidden="true"
-            className="mx-auto mb-6 flex size-14 items-center justify-center rounded-full bg-site-sunken text-site-ink [&_svg]:size-6"
-          >
-            <Clock />
-          </span>
-          {t('common.site.pending.title', 'Application received.')}
-        </>
+      // The status circle goes in the eyebrow slot so it sits above the heading, outside the h1.
+      eyebrow={
+        <span
+          aria-hidden="true"
+          className="mx-auto mb-2 flex size-14 items-center justify-center rounded-full bg-site-sunken text-site-ink [&_svg]:size-6"
+        >
+          <Clock />
+        </span>
       }
+      title={t('common.site.pending.title', 'Application received.')}
       subtitle={
         <>
           {t('common.site.pending.body', 'Our team is reviewing your partner application. We will email')}{' '}
@@ -66,10 +66,10 @@ const PartnerPending = () => {
         </>
       }
       footer={
-        <p className="text-site-body">
+        <p>
           {t('common.site.pending.question', 'Have a question?')}{' '}
-          <a href="mailto:info@genlink.africa" className="site-link -my-2 py-2 font-medium">
-            {t('common.site.pending.contact', 'Email support')}
+          <a href="mailto:info@genlink.africa" className="site-link -my-2 inline-block break-all py-2">
+            info@genlink.africa
           </a>
         </p>
       }
@@ -92,13 +92,16 @@ const PartnerPending = () => {
             >
               <step.icon />
             </span>
-            <span
-              className={cn(
-                'min-w-0 flex-1 text-[15px] leading-6',
-                step.status === 'upcoming' ? 'text-site-body' : 'font-medium text-site-ink',
-              )}
-            >
-              {step.title}
+            <span className="min-w-0 flex-1">
+              <span
+                className={cn(
+                  'block text-[15px] leading-6',
+                  step.status === 'upcoming' ? 'text-site-body' : 'font-medium text-site-ink',
+                )}
+              >
+                {step.title}
+              </span>
+              {step.detail && <span className="block text-sm leading-5 text-site-body tabular-nums">{step.detail}</span>}
             </span>
             <MonoLabel className="shrink-0">{step.label}</MonoLabel>
           </li>
@@ -107,7 +110,7 @@ const PartnerPending = () => {
 
       <PillButton asChild variant="primary" size="lg" className="mt-8 w-full">
         <Link to="/" onClick={() => handleLogOut()}>
-          {t('common.site.pending.signOut', 'Sign out')}
+          {t('common.site.pending.home', 'Back to home')}
         </Link>
       </PillButton>
     </AuthLayout>

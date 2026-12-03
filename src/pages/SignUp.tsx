@@ -143,7 +143,14 @@ const SignUp = () => {
     setFieldErrors(invalid);
 
     try {
-      validateForm();
+      // Stop here when a check fails; validateForm has already shown the reason.
+      if (!validateForm()) {
+        const firstInvalid = FIELD_ORDER.find((name) => invalid[name]);
+        if (firstInvalid) {
+          document.getElementById(firstInvalid)?.focus();
+        }
+        return;
+      }
 
       const credentials: SignUpCredentials = {
         email: formData.email.trim(),
@@ -222,12 +229,12 @@ const SignUp = () => {
       title={t('common.site.signup.title', 'Create your account.')}
       subtitle={t('common.site.signup.subtitle', 'Join challenges or run your own.')}
       footer={
-        <>
+        <p>
           {t('common.auth.alreadyHaveAccount', 'Already have an account?')}{' '}
           <Link to="/signin" className="site-link">
-            {t('common.site.signup.logIn', 'Log in')}
+            {t('common.site.signIn.submit', 'Sign in')}
           </Link>
-        </>
+        </p>
       }
     >
       <form onSubmit={handleSubmit} className="space-y-8">

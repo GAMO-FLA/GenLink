@@ -26,11 +26,11 @@ const toneClass: Record<Tone, string> = {
   danger: 'bg-site-danger/10 text-site-danger',
 };
 
-/** 56px status circle that sits above the heading. */
+/** 56px status circle. Passed as the layout's eyebrow so it sits above the heading, outside the h1. */
 const StatusIcon = ({ tone = 'neutral', children }: { tone?: Tone; children: ReactNode }) => (
   <span
     aria-hidden="true"
-    className={cn('mx-auto mb-6 flex size-14 items-center justify-center rounded-full [&_svg]:size-6', toneClass[tone])}
+    className={cn('mx-auto mb-2 flex size-14 items-center justify-center rounded-full [&_svg]:size-6', toneClass[tone])}
   >
     {children}
   </span>
@@ -159,14 +159,12 @@ const VerifyAction = () => {
   if (viewState === 'loading') {
     return (
       <AuthLayout
-        title={
-          <>
-            <StatusIcon>
-              <Loader2 className="animate-spin motion-reduce:animate-none" />
-            </StatusIcon>
-            {t('common.site.action.loadingTitle', 'Checking your link.')}
-          </>
+        eyebrow={
+          <StatusIcon>
+            <Loader2 className="animate-spin motion-reduce:animate-none" />
+          </StatusIcon>
         }
+        title={t('common.site.action.loadingTitle', 'Checking your link.')}
       >
         <p role="status" className="text-center text-site-body">
           {t('common.site.action.loadingBody', 'This takes a few seconds…')}
@@ -205,14 +203,12 @@ const VerifyAction = () => {
 
     return (
       <AuthLayout
-        title={
-          <>
-            <StatusIcon tone="danger">
-              <Link2Off />
-            </StatusIcon>
-            {title}
-          </>
+        eyebrow={
+          <StatusIcon tone="danger">
+            <Link2Off />
+          </StatusIcon>
         }
+        title={title}
         subtitle={
           <span role="alert">
             {detail}
@@ -266,14 +262,12 @@ const VerifyAction = () => {
 
     return (
       <AuthLayout
-        title={
-          <>
-            <StatusIcon tone="success">
-              <Check />
-            </StatusIcon>
-            {title}
-          </>
+        eyebrow={
+          <StatusIcon tone="success">
+            <Check />
+          </StatusIcon>
         }
+        title={title}
         subtitle={<span role="status">{subtitle}</span>}
       >
         <PillButton size="lg" className="w-full" onClick={() => navigate(toDashboard ? '/dashboard' : '/signin')}>
@@ -292,14 +286,12 @@ const VerifyAction = () => {
 
   return (
     <AuthLayout
-      title={
-        <>
-          <StatusIcon>
-            <KeyRound />
-          </StatusIcon>
-          {t('common.site.action.resetTitle', 'Choose a new password.')}
-        </>
+      eyebrow={
+        <StatusIcon>
+          <KeyRound />
+        </StatusIcon>
       }
+      title={t('common.site.action.resetTitle', 'Choose a new password.')}
       subtitle={
         email ? (
           <>
@@ -310,7 +302,7 @@ const VerifyAction = () => {
         )
       }
       footer={
-        <Link to="/signin" className="site-link font-medium">
+        <Link to="/signin" className="site-link">
           {t('common.site.action.backToSignIn', 'Back to sign in')}
         </Link>
       }

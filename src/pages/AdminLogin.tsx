@@ -95,19 +95,16 @@ const AdminLogin = () => {
           </Field>
         </div>
 
-        {/* Fixed-height slot so the button does not move when a message appears. */}
-        <div className="flex min-h-[72px] items-center py-2">
-          <div id="admin-login-error" role="alert" className="w-full">
-            {error && (
-              <p className="flex items-start gap-2 rounded-field bg-site-danger/10 px-3.5 py-2 text-sm text-site-danger">
-                <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-                <span className="min-w-0 break-words">{error}</span>
-              </p>
-            )}
-          </div>
+        <div id="admin-login-error" role="alert">
+          {error && (
+            <p className="mt-5 flex items-start gap-2 rounded-field bg-site-danger/10 px-3.5 py-3 text-sm text-site-danger">
+              <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+              <span className="min-w-0 break-words">{error}</span>
+            </p>
+          )}
         </div>
 
-        <PillButton type="submit" size="lg" loading={isLoading} className="w-full">
+        <PillButton type="submit" size="lg" loading={isLoading} className="mt-8 w-full">
           {t('common.site.signIn.submit', 'Sign in')}
         </PillButton>
       </form>

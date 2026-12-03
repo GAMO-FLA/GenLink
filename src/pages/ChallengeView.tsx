@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
@@ -18,7 +18,7 @@ import { formatCurrency } from '@/lib/currency';
 import { cn, copyToClipboard } from '@/lib/utils';
 import {
   SitePage, Section, Panel, SiteCard, Heading, MonoLabel, StatusTag, PillButton, PillTabs,
-  EmptyState, Shimmer, SiteFAQ,
+  EmptyState, Shimmer, SiteFAQ, openExternal, safeExternalUrl,
 } from '@/components/site';
 
 const pointsFunction = httpsCallable(functions, 'points');
@@ -478,11 +478,15 @@ const handleJoinAsTeam = async (teamId: string) => {
     challenge.total_prize > 0
       ? formatCurrency(challenge.total_prize, challenge.currency)
       : challenge.prize || t('common.marketing.noPrize', 'No prize');
+  const daysLeftWord =
+    challenge.daysLeft === 1
+      ? t('common.site.challenge.dayLeft', 'day left')
+      : t('common.site.challenge.daysLeft', 'days left');
   const countdownLabel =
     challenge.daysLeft === null
       ? t('common.challengeView.noDeadline', 'No deadline')
       : challenge.daysLeft > 0
-        ? `${challenge.daysLeft} ${t('common.challengeView.daysLeft', 'days left')}`
+        ? `${challenge.daysLeft} ${daysLeftWord}`
         : t('common.challengeView.challengeEnded', 'Challenge ended');
 
   const statusTag: { tone: 'neutral' | 'success' | 'warning'; label: string } =
@@ -923,7 +927,7 @@ const handleJoinAsTeam = async (teamId: string) => {
                                 </div>
                               </div>
                               {resource.type === 'link' && (
-                                <PillButton variant="outline" size="sm" className="h-10" onClick={() => window.open(resource.link, '_blank')}>
+                                <PillButton variant="outline" size="sm" className="h-10" onClick={() => openExternal(resource.link)}>
                                   {t('common.challengeView.visit', 'Visit')}
                                 </PillButton>
                               )}
@@ -969,8 +973,8 @@ const handleJoinAsTeam = async (teamId: string) => {
                       <div className="mt-6 flex flex-col gap-3 sm:flex-row">
                         <PillButton
                           variant="outline"
-                          onClick={() => challenge.organizerWebsite && window.open(challenge.organizerWebsite, '_blank')}
-                          disabled={!challenge.organizerWebsite}
+                          onClick={() => openExternal(challenge.organizerWebsite)}
+                          disabled={!safeExternalUrl(challenge.organizerWebsite)}
                         >
                           <Globe aria-hidden="true" />
                           {t('common.site.challenge.organizerSite', 'Organizer website')}
@@ -1151,7 +1155,7 @@ const handleJoinAsTeam = async (teamId: string) => {
                 {challenge.daysLeft !== null && challenge.daysLeft > 0 ? (
                   <p className="mt-2 flex items-baseline gap-2">
                     <span className="site-h2 tabular-nums">{challenge.daysLeft}</span>
-                    <span className="text-site-body">{t('common.challengeView.daysLeft', 'days left')}</span>
+                    <span className="text-site-body">{daysLeftWord}</span>
                   </p>
                 ) : (
                   <p className="site-h3 mt-2">{countdownLabel}</p>
@@ -1239,12 +1243,7 @@ const handleJoinAsTeam = async (teamId: string) => {
       {showTeamJoinModal && (
         // check-site-ignore: fixed dark scrim behind the dialog in both themes
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0e1012]/70 p-4">
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="team-join-title"
-            className="max-h-[calc(100vh-2rem)] w-full max-w-md overflow-y-auto rounded-card border border-site-hairline bg-site-card p-6 text-site-ink shadow-site-lg md:p-8"
-          >
+          <DialogBox labelledBy="team-join-title" onClose={() => setShowTeamJoinModal(false)}>
             <h2 id="team-join-title" className="site-h4">
               {t('common.site.challenge.teamDialogTitle', 'Join as a team')}
             </h2>
@@ -1283,10 +1282,63 @@ const handleJoinAsTeam = async (teamId: string) => {
             <PillButton variant="outline" className="mt-6 w-full" onClick={() => setShowTeamJoinModal(false)}>
               {t('common.challengeView.cancel', 'Cancel')}
             </PillButton>
-          </div>
+          </DialogBox>
         </div>
       )}
     </SitePage>
+  );
+}
+
+/**
+ * The dialog surface: takes focus when it opens, keeps Tab inside, closes on Escape and hands
+ * focus back to the control that opened it.
+ */
+function DialogBox({ labelledBy, onClose, children }: { labelledBy: string; onClose: () => void; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
+  useEffect(() => {
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    ref.current?.focus();
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.stopPropagation();
+        onCloseRef.current();
+        return;
+      }
+      if (event.key !== 'Tab' || !ref.current) return;
+      const focusable = ref.current.querySelectorAll<HTMLElement>('button:not([disabled]), a[href], input, select, textarea');
+      if (focusable.length === 0) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const active = document.activeElement;
+      if (event.shiftKey && (active === first || active === ref.current)) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && active === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      opener?.focus();
+    };
+  }, []);
+
+  return (
+    <div
+      ref={ref}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby={labelledBy}
+      tabIndex={-1}
+      className="max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-card border border-site-hairline bg-site-card p-6 text-site-ink shadow-site-lg md:p-8"
+    >
+      {children}
+    </div>
   );
 }
 

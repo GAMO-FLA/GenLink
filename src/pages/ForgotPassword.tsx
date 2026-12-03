@@ -53,7 +53,7 @@ const ForgotPassword = () => {
             <p className="mt-0.5 break-all font-medium text-site-ink">{email}</p>
           </div>
         </div>
-        <PillButton asChild size="lg" className="mt-6 w-full">
+        <PillButton asChild size="lg" className="mt-8 w-full">
           <Link to="/signin">{t('common.site.forgot.backToSignIn', 'Back to sign in')}</Link>
         </PillButton>
       </AuthLayout>
@@ -89,7 +89,7 @@ const ForgotPassword = () => {
             onChange={(e) => setEmail(e.target.value)}
           />
         </Field>
-        <PillButton type="submit" size="lg" loading={isLoading} className="mt-6 w-full">
+        <PillButton type="submit" size="lg" loading={isLoading} className="mt-8 w-full">
           {t('common.site.forgot.submit', 'Send reset link')}
         </PillButton>
       </form>
