@@ -21,6 +21,7 @@
   },
   "hosting": {
     "public": "dist",
+    "cleanUrls": true,
     "ignore": [
       "firebase.json",
       "**/.*",
@@ -50,9 +51,15 @@
         ]
       },
       {
-        "source": "/index.html",
+        "source": "**/*.html",
         "headers": [
           { "key": "Cache-Control", "value": "no-cache" }
+        ]
+      },
+      {
+        "source": "/og/**",
+        "headers": [
+          { "key": "Cache-Control", "value": "public, max-age=86400" }
         ]
       },
       {

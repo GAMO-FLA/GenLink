@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
+import { SHARE_PREVIEWS, SITE_ORIGIN } from '@/lib/sharePreview';
 
 const BRAND = 'GenLink';
 
@@ -37,20 +38,13 @@ export function titleForPath(pathname: string): string {
   return match ? `${match[1]} | ${BRAND}` : BRAND;
 }
 
-const ORIGIN = 'https://genlink.africa';
-const DEFAULT_DESCRIPTION =
-  'GenLink connects innovators with organizations that have real challenges to solve: join challenges, form teams, build and ship solutions.';
+const ORIGIN = SITE_ORIGIN;
+const DEFAULT_DESCRIPTION = SHARE_PREVIEWS.find((p) => p.path === '/')!.description;
 
-// Only these routes are indexable today; every other route is noindex.
-const INDEXABLE: Record<string, string> = {
-  '/': DEFAULT_DESCRIPTION,
-  '/organizers':
-    'Post real challenges on GenLink, reach innovators and teams, and review the solutions they build.',
-  '/help': 'Answers to common questions about using GenLink: accounts, challenges, teams and projects.',
-  '/terms': 'The terms of service for using GenLink.',
-  '/privacy': 'How GenLink collects, uses and protects your personal information.',
-  '/cookies': 'How GenLink uses cookies and similar storage, and how to manage your choices.',
-};
+// Only these routes are indexable today (the same list the link previews use); every other route is noindex.
+const INDEXABLE: Record<string, string> = Object.fromEntries(
+  SHARE_PREVIEWS.filter((p) => p.index).map((p) => [p.path, p.description]),
+);
 
 export function metaForPath(pathname: string): { description: string; canonical: string | null; robots: string } {
   const clean = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
