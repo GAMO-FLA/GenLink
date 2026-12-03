@@ -156,13 +156,15 @@ interface RevealProps {
   className?: string;
 }
 
-/** Reveals content once as it scrolls into view. Opacity only when reduced motion is requested. */
+/** Reveals content once as it scrolls into view. Static under reduced motion and in print. */
 export function Reveal({ children, delay = 0, className }: RevealProps) {
   const reduce = useReducedMotion();
+  // No hidden starting state when motion is reduced: the content is simply there.
+  if (reduce) return <div className={className}>{children}</div>;
   return (
     <motion.div
-      className={className}
-      initial={{ opacity: 0, y: reduce ? 0 : 12 }}
+      className={cn('site-reveal', className)}
+      initial={{ opacity: 0, y: 12 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '0px 0px -80px 0px' }}
       transition={{ duration: 0.25, ease: 'easeOut', delay }}
