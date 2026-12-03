@@ -159,6 +159,11 @@ export const PeopleTab = () => {
               <option value="Burundi">Burundi</option>
               <option value="South Sudan">South Sudan</option>
               <option value="Ethiopia">Ethiopia</option>
+              {/* The phone filter used to offer these four; kept so no choice is lost. */}
+              <option value="South Africa">South Africa</option>
+              <option value="Nigeria">Nigeria</option>
+              <option value="Ghana">Ghana</option>
+              <option value="Egypt">Egypt</option>
               <option value="Other">{t('common.site.community.otherLocation', 'Other')}</option>
             </FilterSelect>
             <FilterSelect label={t('common.community.skill', 'Skill')} value={skillFilter} onValueChange={setSkillFilter}>
@@ -190,6 +195,7 @@ export const PeopleTab = () => {
       ) : loadError && profiles.length === 0 ? (
         <ErrorState
           title={t('common.site.community.peopleErrorTitle', 'People did not load')}
+          description={t('common.site.community.peopleErrorBody', 'The member list is not responding right now. Try again in a moment; teams and events are still available.')}
           onRetry={() => fetchProfiles(true)}
         />
       ) : profiles.length > 0 ? (

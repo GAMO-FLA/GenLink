@@ -13,6 +13,16 @@ const cover =
 export const coverLink = `${cover} after:rounded-card`;
 export const rowLink = `${cover} after:rounded-field`;
 
+/**
+ * The detail pages used to open with a full page load, which starts at the top. Router links keep
+ * the scroll position, so a plain click resets it; modified clicks (new tab) are left alone.
+ */
+export const startAtTop = (event: React.MouseEvent) => {
+  if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+    window.scrollTo(0, 0);
+  }
+};
+
 /** Card that hosts a cover link. */
 export const cardClass = 'group relative flex h-full flex-col p-6';
 

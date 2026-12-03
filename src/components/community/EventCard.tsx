@@ -1,8 +1,9 @@
+import { Link } from 'react-router-dom';
 import { ArrowRight, Calendar } from 'lucide-react';
 import { MonoLabel, SiteCard, StatusTag, pillButtonVariants } from '@/components/site';
 import { useI18n } from '@/contexts/I18nContext';
 import { cn } from '@/lib/utils';
-import { cardClass, coverLink } from './BrowseControls';
+import { cardClass, coverLink, startAtTop } from './BrowseControls';
 
 interface EventCardProps {
   id: string;
@@ -93,9 +94,9 @@ export const EventCard = ({
             {category && <StatusTag className="block max-w-full truncate">{category}</StatusTag>}
           </div>
           <h3 className="mt-3 line-clamp-2 break-words text-xl font-semibold leading-tight tracking-[-0.02em] text-site-ink">
-            <a href={href} className={coverLink}>
+            <Link to={href ?? '#'} onClick={startAtTop} className={coverLink}>
               {title}
-            </a>
+            </Link>
           </h3>
         </div>
       </div>

@@ -1,7 +1,8 @@
+import { Link } from 'react-router-dom';
 import { Users } from 'lucide-react';
 import { MonoLabel, StatusTag } from '@/components/site';
 import { useI18n } from '@/contexts/I18nContext';
-import { rowLink, rowClass } from './BrowseControls';
+import { rowLink, rowClass, startAtTop } from './BrowseControls';
 
 interface TeamListItemProps {
   id: string;
@@ -27,7 +28,8 @@ export const TeamListItem = ({
   href,
 }: TeamListItemProps) => {
   const { t } = useI18n();
-  const isFull = !!maxMembers && currentMembers >= maxMembers;
+  const hasLimit = typeof maxMembers === 'number' && maxMembers > 0;
+  const isFull = hasLimit && currentMembers >= maxMembers;
 
   return (
     <li className={rowClass}>
@@ -36,15 +38,17 @@ export const TeamListItem = ({
       </div>
       <div className="min-w-0 flex-1">
         <h3 className="truncate text-base font-semibold text-site-ink">
-          <a href={href} className={rowLink}>
+          <Link to={href ?? '#'} onClick={startAtTop} className={rowLink}>
             {name}
-          </a>
+          </Link>
         </h3>
         {challengeTitle && <p className="truncate text-sm text-site-body">{challengeTitle}</p>}
       </div>
-      <StatusTag tone={isFull ? 'neutral' : 'success'} className="hidden shrink-0 sm:inline-flex">
-        {isFull ? t('common.site.community.teamFull', 'Full') : t('common.site.community.teamOpen', 'Open')}
-      </StatusTag>
+      {hasLimit && (
+        <StatusTag tone={isFull ? 'neutral' : 'success'} className="hidden shrink-0 sm:inline-flex">
+          {isFull ? t('common.site.community.teamFull', 'Full') : t('common.site.community.teamOpen', 'Open')}
+        </StatusTag>
+      )}
       <MonoLabel className="w-20 shrink-0 text-right tabular-nums">
         {currentMembers}
         {maxMembers ? `/${maxMembers}` : ''}

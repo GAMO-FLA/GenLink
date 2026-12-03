@@ -1,5 +1,6 @@
+import { Link } from 'react-router-dom';
 import { MonoLabel } from '@/components/site';
-import { Avatar, rowLink, rowClass } from './BrowseControls';
+import { Avatar, rowLink, rowClass, startAtTop } from './BrowseControls';
 
 interface PersonListItemProps {
   id: string;
@@ -37,9 +38,9 @@ export const PersonListItem = ({
       <Avatar name={name} photo={photo} />
       <div className="min-w-0 flex-1">
         <h3 className="truncate text-base font-semibold text-site-ink">
-          <a href={href} className={rowLink}>
+          <Link to={href ?? '#'} onClick={startAtTop} className={rowLink}>
             {name}
-          </a>
+          </Link>
         </h3>
         {title && <p className="truncate text-sm text-site-body">{title}</p>}
         {location && <MonoLabel as="p" className="mt-1 truncate md:hidden">{location}</MonoLabel>}

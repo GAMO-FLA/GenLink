@@ -1,6 +1,7 @@
+import { Link } from 'react-router-dom';
 import { Github, Twitter, Linkedin } from 'lucide-react';
 import { MonoLabel, SiteCard, StatusTag, safeExternalUrl } from '@/components/site';
-import { Avatar, cardClass, coverLink } from './BrowseControls';
+import { Avatar, cardClass, coverLink, startAtTop } from './BrowseControls';
 
 interface PersonCardProps {
   id: string;
@@ -52,9 +53,9 @@ export const PersonCard = ({
       </div>
 
       <h3 className="mt-5 line-clamp-1 break-words text-xl font-semibold leading-tight tracking-[-0.02em] text-site-ink">
-        <a href={href} className={coverLink}>
+        <Link to={href ?? '#'} onClick={startAtTop} className={coverLink}>
           {name}
-        </a>
+        </Link>
       </h3>
       {title && <p className="mt-1 line-clamp-1 break-words text-site-body">{title}</p>}
       {location && <MonoLabel as="p" className="mt-3 truncate">{location}</MonoLabel>}

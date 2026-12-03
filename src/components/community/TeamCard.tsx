@@ -1,7 +1,8 @@
+import { Link } from 'react-router-dom';
 import { MonoLabel, SiteCard, StatusTag } from '@/components/site';
 import { useI18n } from '@/contexts/I18nContext';
 import { cn } from '@/lib/utils';
-import { cardClass, coverLink } from './BrowseControls';
+import { cardClass, coverLink, startAtTop } from './BrowseControls';
 
 interface TeamCardProps {
   id: string;
@@ -59,22 +60,27 @@ export const TeamCard = ({
   href,
 }: TeamCardProps) => {
   const { t } = useI18n();
-  const isFull = !!maxMembers && currentMembers >= maxMembers;
+  // Same rule the team dashboard and the "Open to join" filter use; no tag without a seat limit.
+  const hasLimit = typeof maxMembers === 'number' && maxMembers > 0;
+  const isFull = hasLimit && currentMembers >= maxMembers;
+  const hasTags = hasLimit || visibility === 'invite-only' || !!hasSubmitted;
 
   return (
     <SiteCard as="article" padded={false} interactive className={cardClass}>
-      <div className="flex flex-wrap items-center gap-1.5">
-        <StatusTag tone={isFull ? 'neutral' : 'success'}>
-          {isFull ? t('common.site.community.teamFull', 'Full') : t('common.site.community.teamOpen', 'Open')}
-        </StatusTag>
+      <div className={cn('flex min-h-6 flex-wrap items-center gap-1.5', !hasTags && 'hidden')}>
+        {hasLimit && (
+          <StatusTag tone={isFull ? 'neutral' : 'success'}>
+            {isFull ? t('common.site.community.teamFull', 'Full') : t('common.site.community.teamOpen', 'Open')}
+          </StatusTag>
+        )}
         {visibility === 'invite-only' && <StatusTag>{t('common.site.community.inviteOnly', 'Invite only')}</StatusTag>}
         {hasSubmitted && <StatusTag tone="accent">{t('common.site.community.submitted', 'Submitted')}</StatusTag>}
       </div>
 
-      <h3 className="mt-5 line-clamp-1 break-words text-xl font-semibold leading-tight tracking-[-0.02em] text-site-ink">
-        <a href={href} className={coverLink}>
+      <h3 className={cn(hasTags && 'mt-5', 'line-clamp-1 break-words text-xl font-semibold leading-tight tracking-[-0.02em] text-site-ink')}>
+        <Link to={href ?? '#'} onClick={startAtTop} className={coverLink}>
           {name}
-        </a>
+        </Link>
       </h3>
       {challengeTitle && <MonoLabel as="p" className="mt-2 truncate">{challengeTitle}</MonoLabel>}
       {description && <p className="mt-3 line-clamp-1 break-words text-site-body">{description}</p>}

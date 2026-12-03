@@ -1,7 +1,8 @@
+import { Link } from 'react-router-dom';
 import { Users } from 'lucide-react';
 import { StatusTag } from '@/components/site';
 import { DateBlock, EventTypeTag } from './EventCard';
-import { rowClass, rowLink } from './BrowseControls';
+import { rowClass, rowLink, startAtTop } from './BrowseControls';
 
 interface EventListItemProps {
   id: string;
@@ -49,9 +50,9 @@ export const EventListItem = ({
       )}
       <div className="min-w-0 flex-1">
         <h3 className="line-clamp-2 break-words text-base font-semibold text-site-ink">
-          <a href={href} className={rowLink}>
+          <Link to={href ?? '#'} onClick={startAtTop} className={rowLink}>
             {title}
-          </a>
+          </Link>
         </h3>
         <p className="mt-0.5 flex flex-wrap gap-x-2 text-sm tabular-nums text-site-body">
           <span>{formattedDate}</span>
