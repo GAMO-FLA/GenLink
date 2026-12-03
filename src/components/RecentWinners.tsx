@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { Trophy, Users, User } from 'lucide-react';
+import { Trophy } from 'lucide-react';
 import { collection, getDocs, query, where, limit } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { formatCurrency } from '@/lib/currency';
-import { Skeleton } from '@/components/ui/skeleton';
+import { CardFacts, LiveBlock, LiveCard, LiveCardTitle, type CardFact } from '@/components/HackathonCard';
+import { MonoLabel, StatusTag } from '@/components/site';
 import { useI18n } from '@/contexts/I18nContext';
 
 interface AwardEntry {
@@ -85,55 +85,38 @@ export default function RecentWinners() {
   }
 
   return (
-    <section className="relative py-24 overflow-hidden">
-      <div className="absolute inset-0">
-        <div className="absolute inset-0 bg-tech-grid opacity-[0.01]" />
-        <div className="absolute top-1/2 left-1/2 w-96 h-96 bg-primary/5 rounded-full blur-3xl transform -translate-x-1/2 -translate-y-1/2" />
-      </div>
-      <div className="container mx-auto px-4 relative z-10">
-        <div className="max-w-3xl mx-auto text-center mb-12">
-          <h2 className="text-3xl md:text-4xl font-bold mb-4 text-balance gradient-text">
-            {t('common.landing.winnersTitle', 'Recent Winners')}
-          </h2>
-          <p className="text-lg text-muted-foreground">
-            {t('common.landing.winnersSubtitle', 'Innovators building solutions that shape the future')}
-          </p>
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto">
-          {loading
-            ? [...Array(3)].map((_, i) => (
-                <div key={i} className="rounded-xl border border-border bg-card shadow-sm p-6">
-                  <Skeleton className="w-16 h-16 rounded-full mx-auto mb-4 bg-muted" />
-                  <Skeleton className="h-4 w-1/2 mx-auto mb-2 bg-muted" />
-                  <Skeleton className="h-4 w-3/4 mx-auto bg-muted" />
-                </div>
-              ))
-            : winners.map((winner) => (
-                <Link
-                  key={winner.key}
-                  to={`/challenge/${winner.challengeId}`}
-                  className="block rounded-xl border border-border bg-card shadow-sm backdrop-blur-sm p-6 text-center hover:border-accent/30 hover:shadow-lg transition-all duration-200"
-                >
-                  <div className="w-16 h-16 rounded-full bg-accent/10 mx-auto mb-4 flex items-center justify-center">
-                    {winner.isTeam ? (
-                      <Users className="w-7 h-7 text-accent dark:text-accent-400" />
-                    ) : (
-                      <User className="w-7 h-7 text-accent dark:text-accent-400" />
-                    )}
-                  </div>
-                  <div className="text-xs font-medium text-accent dark:text-accent-400 uppercase tracking-wider mb-1">
-                    {t('common.landing.grandPrizeWinner', 'Grand Prize Winner')}
-                  </div>
-                  {winner.winnerName && (
-                    <h3 className="font-semibold text-foreground mb-1">{winner.winnerName}</h3>
-                  )}
-                  <p className="text-sm text-muted-foreground line-clamp-2 mb-2">{winner.projectTitle}</p>
-                  <p className="text-xs text-muted-foreground/80">{winner.challengeTitle}</p>
-                  {winner.prize && <p className="text-sm font-medium text-accent dark:text-accent-400 mt-2">{winner.prize}</p>}
-                </Link>
-              ))}
-        </div>
-      </div>
-    </section>
+    <LiveBlock title={t('common.site.live.winnersTitle', 'Latest winners')} loading={loading}>
+      {winners.map((winner) => {
+        const facts: CardFact[] = [];
+        if (winner.winnerName) {
+          facts.push({
+            label: winner.isTeam ? t('common.site.live.team', 'Team') : t('common.site.live.builder', 'Builder'),
+            value: winner.winnerName,
+          });
+        }
+        if (winner.prize) facts.push({ label: t('common.site.live.prize', 'Prize'), value: winner.prize });
+
+        return (
+          <LiveCard key={winner.key} to={`/challenge/${winner.challengeId}`}>
+            <div className="flex min-w-0 flex-1 flex-col px-1 pb-1 pt-1 sm:px-2 sm:pt-2">
+              <div className="mb-5">
+                <StatusTag tone="accent">
+                  <Trophy className="size-3" aria-hidden="true" />
+                  {t('common.site.live.firstPlace', 'First place')}
+                </StatusTag>
+              </div>
+              <LiveCardTitle>{winner.projectTitle}</LiveCardTitle>
+              {winner.challengeTitle && (
+                <MonoLabel as="p" className="mt-3 line-clamp-2 [overflow-wrap:anywhere]">
+                  {winner.challengeTitle}
+                </MonoLabel>
+              )}
+              <div className="min-h-6 flex-1" />
+              <CardFacts facts={facts} />
+            </div>
+          </LiveCard>
+        );
+      })}
+    </LiveBlock>
   );
 }
