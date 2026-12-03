@@ -1,206 +1,43 @@
-import React, { useEffect, useState } from 'react';
-import { Button } from './ui/button';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Code, Terminal, Zap } from 'lucide-react';
-import { motion, useInView } from 'framer-motion';
-import { HeroBackground } from './ui/hero-background';
-import { doc, getDoc } from 'firebase/firestore';
-import { db } from '@/lib/firebase';
-import { PublicStats } from '@/types/stats';
+import { Heading, Panel, PillButton, Section } from '@/components/site';
+import { HeroCollage } from '@/components/landing/HeroCollage';
 import { useI18n } from '@/contexts/I18nContext';
-import { SHOW_LIVE_DATA } from '@/config/features';
 
-const CountUpAnimation = ({ end, duration = 2, suffix = "" }) => {
-  const [count, setCount] = useState(0);
-  const ref = React.useRef(null);
-  const isInView = useInView(ref, { once: true });
-
-  useEffect(() => {
-    if (!isInView) return;
-
-    let startTime: number;
-    let animationFrame: number;
-
-    const animate = (timestamp: number) => {
-      if (!startTime) startTime = timestamp;
-      const progress = (timestamp - startTime) / (duration * 1000);
-
-      if (progress < 1) {
-        setCount(Math.floor(end * progress));
-        animationFrame = requestAnimationFrame(animate);
-      } else {
-        setCount(end);
-      }
-    };
-
-    animationFrame = requestAnimationFrame(animate);
-
-    return () => cancelAnimationFrame(animationFrame);
-  }, [end, duration, isInView]);
-
-  return <span ref={ref}>{count}{suffix}</span>;
-};
-
+/** Landing hero: one inset pastel panel with the headline on the left and the collage on the right. */
 export const Hero = () => {
   const { t } = useI18n();
-  const [publicStats, setPublicStats] = useState<PublicStats>({});
-  const [statsLoading, setStatsLoading] = useState(true);
-
-  useEffect(() => {
-    const fetchPublicStats = async () => {
-      try {
-        const statsDocRef = doc(db, 'stats', 'public');
-        const statsSnapshot = await getDoc(statsDocRef);
-        
-        if (statsSnapshot.exists()) {
-          setPublicStats(statsSnapshot.data() as PublicStats);
-        }
-      } catch (err) {
-        console.error('Error fetching public stats:', err);
-      } finally {
-        setStatsLoading(false);
-      }
-    };
-
-    if (SHOW_LIVE_DATA) fetchPublicStats();
-  }, []);
-
-  // Get stat values with fallbacks
-  const challengesCount = publicStats.challenges?.value ?? 0;
-  const developersCount = publicStats.developers?.value ?? 0;
-  const prizesCount = publicStats.prizes?.value ?? 0;
-
-  // Format large numbers for display
-  const formatDevelopers = (num: number) => {
-    if (num >= 1000) return { value: Math.floor(num / 1000), suffix: 'K+' };
-    return { value: num, suffix: '+' };
-  };
-
-  const formatPrizes = (num: number) => {
-    if (num >= 1000000) return { value: Math.floor(num / 1000000), suffix: 'M+' };
-    if (num >= 1000) return { value: Math.floor(num / 1000), suffix: 'K+' };
-    return { value: num, suffix: '+' };
-  };
-
-  const devStats = formatDevelopers(developersCount);
-  const prizeStats = formatPrizes(prizesCount);
 
   return (
-    <div className="relative min-h-screen w-full overflow-hidden bg-background flex items-center justify-center">
-      <HeroBackground />
-      
-      {/* Content */}
-      <div className="absolute inset-0 z-20 flex items-center justify-center pt-16 pointer-events-none">
-        <div className="container mx-auto px-4 pointer-events-auto">
-          <div className="max-w-5xl mx-auto text-center relative">
-            <div
-              className="space-y-12"
+    <Section flush width="wide" className="pt-4 md:pt-6">
+      <Panel
+        gradient="blossom"
+        className="grid items-center gap-10 overflow-visible px-6 pb-8 pt-12 sm:px-10 md:pt-16 lg:min-h-[640px] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-6 lg:py-0 lg:pl-14 lg:pr-4 xl:pl-20 xl:pr-8"
+      >
+        <div className="max-w-[600px] text-[#131619]">
+          <Heading level={1} className="text-[#131619]">
+            {t('common.site.home.heroTitle', 'Real problems, solved together')}
+          </Heading>
+          <p className="site-lede mt-6 max-w-[30rem] text-[#131619]/75">
+            {t(
+              'common.site.home.heroLede',
+              'GenLink is where organizations post innovation challenges and builders team up, submit projects and win prizes.',
+            )}
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <PillButton asChild>
+              <Link to="/signup">{t('common.site.home.heroPrimary', 'Get started')}</Link>
+            </PillButton>
+            <PillButton
+              asChild
+              variant="outline"
+              className="border-[#131619] text-[#131619] hover:bg-[#131619] hover:text-[#fff]"
             >
-              {/* Main Heading */}
-              <h1
-                className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-bold text-balance leading-[0.9] tracking-tight"
-                style={{ filter: 'drop-shadow(0 0 3px hsl(var(--background))) drop-shadow(0 0 10px hsl(var(--background) / 0.9))' }}
-              >
-                <span className="gradient-text">{t('common.marketing.heroTitleLine1', 'Build the')}</span>
-                <br />
-                <span className="gradient-text-primary dark:from-accent-400 dark:to-accent-300">{t('common.marketing.heroTitleLine2', 'future')}</span>
-              </h1>
-
-              {/* Subtitle */}
-              <p
-                className="text-xl md:text-2xl text-foreground font-medium max-w-3xl mx-auto leading-relaxed text-pretty"
-                style={{ textShadow: '0 0 2px hsl(var(--background)), 0 0 6px hsl(var(--background)), 0 0 12px hsl(var(--background))' }}
-              >
-                {t('common.marketing.heroSubtitle', "Connect with the most innovative minds and tackle real-world challenges.")}
-              </p>
-
-              {/* CTA Buttons */}
-              <div
-                className="flex flex-col sm:flex-row gap-4 justify-center items-center"
-              >
-                <Link to="/signup">
-                  <Button 
-                    size="lg" 
-                    className="bg-primary hover:bg-primary/90 text-primary-foreground font-medium px-8 py-4 text-lg rounded-lg shadow-modern hover:shadow-lg transition-all duration-200"
-                  >
-                    {t('common.actions.getStarted', 'Get Started')}
-                    <ArrowRight className="ml-2 h-5 w-5" />
-                  </Button>
-                </Link>
-                <Link to="/challenges">
-                  <Button 
-                    size="lg" 
-                    variant="outline"
-                    className="border-border hover:bg-accent/5 text-foreground font-medium px-8 py-4 text-lg rounded-lg transition-all duration-200"
-                  >
-                    <Code className="mr-2 h-5 w-5" />
-                    {t('common.actions.viewChallenges', 'View Challenges')}
-                  </Button>
-                </Link>
-              </div>
-
-              {/* Stats (only with live data) */}
-              {SHOW_LIVE_DATA && (
-              <div
-                className="flex flex-col sm:flex-row gap-8 justify-center items-center pt-12"
-              >
-                <motion.div 
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: 0.1 }}
-                  className="flex items-center gap-3 px-6 py-3 rounded-lg bg-card/50 border border-border/50 backdrop-blur-sm hover:bg-card/80 transition-all duration-200"
-                >
-                  <div className="p-2 rounded-lg bg-accent/10">
-                    <Terminal className="w-5 h-5 text-accent dark:text-accent-400" />
-                  </div>
-                  <div className="text-left">
-                    <div className="text-2xl font-bold text-foreground">
-                      <CountUpAnimation end={challengesCount} duration={2} suffix="+" />
-                    </div>
-                    <div className="text-sm text-muted-foreground font-medium">{t('common.challenges.title', 'Challenges')}</div>
-                  </div>
-                </motion.div>
-                <motion.div 
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: 0.2 }}
-                  className="flex items-center gap-3 px-6 py-3 rounded-lg bg-card/50 border border-border/50 backdrop-blur-sm hover:bg-card/80 transition-all duration-200"
-                >
-                  <div className="p-2 rounded-lg bg-accent/10">
-                    <Code className="w-5 h-5 text-accent dark:text-accent-400" />
-                  </div>
-                  <div className="text-left">
-                    <div className="text-2xl font-bold text-foreground">
-                      <CountUpAnimation end={devStats.value} duration={2} suffix={devStats.suffix} />
-                    </div>
-                    <div className="text-sm text-muted-foreground font-medium">{t('common.marketing.heroDevelopersLabel', 'Developers')}</div>
-                  </div>
-                </motion.div>
-                <motion.div 
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: 0.3 }}
-                  className="flex items-center gap-3 px-6 py-3 rounded-lg bg-card/50 border border-border/50 backdrop-blur-sm hover:bg-card/80 transition-all duration-200"
-                >
-                  <div className="p-2 rounded-lg bg-accent/10">
-                    <Zap className="w-5 h-5 text-accent dark:text-accent-400" />
-                  </div>
-                  <div className="text-left">
-                    <div className="text-2xl font-bold text-foreground">
-                      $<CountUpAnimation end={prizeStats.value} duration={2} suffix={prizeStats.suffix} />
-                    </div>
-                    <div className="text-sm text-muted-foreground font-medium">{t('common.challenges.rewards', 'Prizes')}</div>
-                  </div>
-                </motion.div>
-              </div>
-              )}
-            </div>
+              <Link to="/challenges">{t('common.site.home.heroSecondary', 'View challenges')}</Link>
+            </PillButton>
           </div>
         </div>
-      </div>
-    </div>
+        <HeroCollage className="mx-auto max-w-[400px] lg:-my-6 lg:max-w-[660px]" />
+      </Panel>
+    </Section>
   );
 };
