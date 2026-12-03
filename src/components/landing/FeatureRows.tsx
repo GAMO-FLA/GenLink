@@ -253,17 +253,17 @@ export function FeatureRows() {
           </PillButton>
         </div>
 
-        <div className="mx-auto mt-14 max-w-[1184px] space-y-14 md:mt-24 md:space-y-24">
+        <div className="mx-auto mt-14 max-w-[1184px] space-y-8 md:mt-24 md:space-y-24">
           {rows.map((row, index) => (
-            <div key={row.name}>
-              <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-16">
+            <div key={row.name} className="max-lg:rounded-[28px] max-lg:bg-site-canvas max-lg:p-2.5 max-lg:pb-7">
+              <div className="grid items-center gap-6 lg:grid-cols-12 lg:gap-16">
                 <Panel
                   gradient={row.gradient}
                   className={cn('px-3 py-6 min-[380px]:px-4 min-[380px]:py-8 sm:p-12 lg:col-span-7 lg:px-16 lg:py-20', index % 2 === 0 && 'lg:order-2')}
                 >
                   {row.mock}
                 </Panel>
-                <div className="px-1 lg:col-span-5 lg:px-0">
+                <div className="px-3 lg:col-span-5 lg:px-0">
                   <MonoLabel className="tabular-nums">{String(index + 1).padStart(2, '0')}</MonoLabel>
                   <Heading level={3} className="mt-4">
                     {row.name}

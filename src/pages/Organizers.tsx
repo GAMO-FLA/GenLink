@@ -52,8 +52,8 @@ interface FeatureRowProps {
 /** Gradient panel with a product mock on one side, name, paragraph and three hairline items on the other. */
 function FeatureRow({ step, name, body, items, gradient, flip = false, children }: FeatureRowProps) {
   return (
-      <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-16">
-        <div className={cn('lg:col-span-4', flip ? 'lg:order-2' : 'lg:order-1')}>
+      <div className="max-lg:rounded-[28px] max-lg:bg-site-canvas max-lg:p-2.5 max-lg:pb-7 grid items-center gap-6 lg:grid-cols-12 lg:gap-16">
+        <div className={cn('px-3 lg:col-span-4 lg:px-0', flip ? 'lg:order-2' : 'lg:order-1')}>
           <MonoLabel>{step}</MonoLabel>
           <Heading level={3} className="mt-4">{name}</Heading>
           <p className="mt-4 leading-7 text-site-body text-pretty">{body}</p>
@@ -160,7 +160,7 @@ const Organizers = () => {
               </Lede>
             </div>
 
-            <div className="mt-16 space-y-20 md:mt-24 md:space-y-28">
+            <div className="mt-16 space-y-8 md:mt-24 md:space-y-28">
               <FeatureRow
                 step="01"
                 gradient="sunrise"
