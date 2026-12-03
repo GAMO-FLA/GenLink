@@ -1,5 +1,6 @@
 import { BrowserRouter as Router, Routes, Route, useNavigate } from 'react-router-dom';
 import { PageTitle } from '@/components/PageTitle';
+import { LiveDataRoute } from '@/components/LiveDataRoute';
 import { AuthProvider, useAuth } from '@/contexts/AuthContext';
 import { NotificationProvider } from '@/contexts/NotificationContext';
 import { ThemeProvider } from '@/contexts/ThemeContext';
@@ -149,18 +150,18 @@ function App() {
                 <Route path="/admin/login" element={<AdminLogin />} />
                 <Route path="/signup" element={<SignUp />} />
                 <Route path="/forgot-password" element={<ForgotPassword />} />
-                <Route path="/challenges" element={<Challenges />} />
-                <Route path="/challenge/:id" element={<ChallengeView />} />
-                <Route path="/projects" element={<Projects />} />
-                <Route path="/p/:id" element={<ProjectShowcase />} />
+                <Route path="/challenges" element={<LiveDataRoute><Challenges /></LiveDataRoute>} />
+                <Route path="/challenge/:id" element={<LiveDataRoute><ChallengeView /></LiveDataRoute>} />
+                <Route path="/projects" element={<LiveDataRoute><Projects /></LiveDataRoute>} />
+                <Route path="/p/:id" element={<LiveDataRoute><ProjectShowcase /></LiveDataRoute>} />
                 <Route path="/project/:id" element={<ProjectViewWrapper />} />
-                <Route path="/community" element={<Community />} />
-                <Route path="/community/people" element={<Community />} />
-                <Route path="/community/teams" element={<Community />} />
-                <Route path="/community/events" element={<Community />} />
-                <Route path="/u/:id" element={<UserProfile />} />
-                <Route path="/t/:id" element={<TeamDetails />} />
-                <Route path="/e/:id" element={<EventDetails />} />
+                <Route path="/community" element={<LiveDataRoute><Community /></LiveDataRoute>} />
+                <Route path="/community/people" element={<LiveDataRoute><Community /></LiveDataRoute>} />
+                <Route path="/community/teams" element={<LiveDataRoute><Community /></LiveDataRoute>} />
+                <Route path="/community/events" element={<LiveDataRoute><Community /></LiveDataRoute>} />
+                <Route path="/u/:id" element={<LiveDataRoute><UserProfile /></LiveDataRoute>} />
+                <Route path="/t/:id" element={<LiveDataRoute><TeamDetails /></LiveDataRoute>} />
+                <Route path="/e/:id" element={<LiveDataRoute><EventDetails /></LiveDataRoute>} />
                 <Route path="/organizers" element={<Organizers />} />
                 <Route path="/help" element={<HelpCenter />} />
                 <Route path="/terms" element={<TermsOfService />} />

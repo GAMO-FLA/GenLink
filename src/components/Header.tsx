@@ -16,6 +16,7 @@ import Logo from './Logo';
 import NotificationsDropdown from './dashboard/NotificationsDropdown';
 import ThemeSwitcher from './ThemeSwitcher';
 import { useI18n } from '@/contexts/I18nContext';
+import { SHOW_LIVE_DATA } from '@/config/features';
 
 export const Header = () => {
   const navigate = useNavigate();
@@ -25,13 +26,15 @@ export const Header = () => {
   const [scrolled, setScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
+  // Pages that only make sense once there is real data are muted (not clickable) until SHOW_LIVE_DATA is on.
   const navItems = [
-    { label: t('common.nav.challenges', 'Challenges'), path: '/challenges', icon: Code },
-    { label: t('common.nav.projects', 'Projects'), path: '/projects', icon: Folder },
-    { label: t('common.nav.community', 'Community'), path: '/community', icon: User },
-    { label: t('common.nav.organizers', 'For Organizers'), path: '/organizers', icon: Building2 },
-    { label: t('common.nav.help', 'Help Center'), path: '/help', icon: HelpCircle },
+    { label: t('common.nav.challenges', 'Challenges'), path: '/challenges', icon: Code, muted: !SHOW_LIVE_DATA },
+    { label: t('common.nav.projects', 'Projects'), path: '/projects', icon: Folder, muted: !SHOW_LIVE_DATA },
+    { label: t('common.nav.community', 'Community'), path: '/community', icon: User, muted: !SHOW_LIVE_DATA },
+    { label: t('common.nav.organizers', 'Organizers'), path: '/organizers', icon: Building2, muted: false },
+    { label: t('common.nav.help', 'Help Center'), path: '/help', icon: HelpCircle, muted: false },
   ];
+  const comingSoon = t('common.nav.comingSoon', 'Coming soon');
 
 
   useEffect(() => {
@@ -133,9 +136,22 @@ export const Header = () => {
               {navItems.map((item) => {
                 const Icon = item.icon;
                 const isActive = location.pathname === item.path;
+                if (item.muted) {
+                  return (
+                    <div
+                      key={item.label}
+                      aria-disabled="true"
+                      title={comingSoon}
+                      className="px-3 py-2 text-sm font-medium rounded-md flex items-center space-x-2 text-muted-foreground/50 cursor-not-allowed select-none"
+                    >
+                      <Icon className="w-4 h-4" />
+                      <span>{item.label}</span>
+                    </div>
+                  );
+                }
                 return (
-                  <Link 
-                    key={item.label} 
+                  <Link
+                    key={item.label}
                     to={item.path}
                   >
                     <div
@@ -207,9 +223,22 @@ export const Header = () => {
               {navItems.map((item) => {
                 const Icon = item.icon;
                 const isActive = location.pathname === item.path;
+                if (item.muted) {
+                  return (
+                    <div
+                      key={item.label}
+                      aria-disabled="true"
+                      className="px-4 py-3 rounded-md flex items-center space-x-3 text-muted-foreground/50 cursor-not-allowed select-none"
+                    >
+                      <Icon className="w-5 h-5" />
+                      <span>{item.label}</span>
+                      <span className="text-xs">{comingSoon}</span>
+                    </div>
+                  );
+                }
                 return (
-                  <Link 
-                    key={item.label} 
+                  <Link
+                    key={item.label}
                     to={item.path}
                     onClick={() => setIsMobileMenuOpen(false)}
                   >
