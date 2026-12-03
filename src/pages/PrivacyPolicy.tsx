@@ -1,6 +1,6 @@
 import React from 'react';
 import { Database, Bell, Lock } from 'lucide-react';
-import { LegalLayout, legalBodyClass } from './TermsOfService';
+import { LegalLayout, legalBodyClass } from '@/components/legal/LegalLayout';
 
 const effectiveDate = 'April 5, 2026';
 

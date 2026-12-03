@@ -55,11 +55,31 @@ export const CookieBanner = () => {
 
   const showBanner = ready && !hasDecided;
 
+  // Layout only: on phones the card spans the width, so reserve its height at the end of the page.
+  // That lets whatever sits at the bottom (a sign-in button, the footer) be scrolled clear of it.
+  const bannerRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    const banner = bannerRef.current;
+    if (!showBanner || !banner) return;
+    const phone = window.matchMedia('(max-width: 639px)');
+    const previous = document.body.style.paddingBottom;
+    const reserve = () => {
+      document.body.style.paddingBottom = phone.matches ? `${banner.offsetHeight + 32}px` : previous;
+    };
+    reserve();
+    window.addEventListener('resize', reserve);
+    return () => {
+      window.removeEventListener('resize', reserve);
+      document.body.style.paddingBottom = previous;
+    };
+  }, [showBanner]);
+
   return (
     <>
       {showBanner && (
         // `site` on the root: the banner is mounted outside any page shell, so it carries the theme itself.
         <div
+          ref={bannerRef}
           role="dialog"
           aria-modal="false"
           aria-labelledby="cookie-banner-title"
@@ -71,31 +91,30 @@ export const CookieBanner = () => {
           </h2>
           <p id="cookie-banner-desc" className="mt-1.5 text-sm leading-5 text-site-body text-pretty">
             {t(
-              'common.site.cookies.bannerText',
-              'We store what is needed to sign you in. With your permission we also remember your preferences and measure how the site is used.'
-            )}
-          </p>
-          <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm leading-5">
-            <Link to="/cookies" className="site-link">
+              'common.cookies.bannerText',
+              'We always use the storage needed to sign you in and keep the site working. With your permission we also remember your preferences and measure how the site is used. Nothing optional is used unless you accept.'
+            )}{' '}
+            <Link to="/cookies" className="site-link whitespace-nowrap">
               {t('common.cookies.policyLink', 'Cookie Policy')}
             </Link>
-            <Link to="/privacy" className="site-link">
+            {' · '}
+            <Link to="/privacy" className="site-link whitespace-nowrap">
               {t('common.cookies.privacyLink', 'Privacy Policy')}
             </Link>
           </p>
 
-          {/* Accept and reject are the same size and sit side by side: neither is the easier choice. */}
+          {/* Accept and reject share one style and one size, side by side: neither is the easier choice. */}
           <div className="mt-3 grid grid-cols-2 gap-2 sm:mt-4">
             <PillButton
               variant="outline"
-              className="h-auto min-h-10 w-full whitespace-normal px-3 py-2 text-center text-sm leading-4"
+              className="h-auto min-h-10 w-full whitespace-normal px-2 py-2 text-center text-[13px] leading-4 sm:px-3 sm:text-sm"
               onClick={rejectNonEssential}
             >
               {t('common.site.cookies.reject', 'Reject optional')}
             </PillButton>
             <PillButton
-              variant="primary"
-              className="h-auto min-h-10 w-full whitespace-normal px-3 py-2 text-center text-sm leading-4"
+              variant="outline"
+              className="h-auto min-h-10 w-full whitespace-normal px-2 py-2 text-center text-[13px] leading-4 sm:px-3 sm:text-sm"
               onClick={acceptAll}
             >
               {t('common.cookies.acceptAll', 'Accept all')}

@@ -4,7 +4,7 @@ import { PillButton } from '@/components/site';
 import { useI18n } from '@/contexts/I18nContext';
 import { openCookieSettings } from '@/components/cookies/consent';
 import { COOKIE_ITEMS } from '@/components/cookies/inventory';
-import { LegalLayout, legalBodyClass, type LegalSection } from './TermsOfService';
+import { LegalLayout, legalBodyClass, type LegalSection } from '@/components/legal/LegalLayout';
 
 const lastUpdated = 'December 2, 2026';
 
