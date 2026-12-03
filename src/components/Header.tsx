@@ -72,6 +72,7 @@ export const Header = () => {
 
   // Pages that only make sense once there is real data stay out of the menu until SHOW_LIVE_DATA is on.
   const navItems = [
+    { label: t('common.nav.home', 'Home'), path: '/', needsData: false },
     { label: t('common.nav.challenges', 'Challenges'), path: '/challenges', needsData: true },
     { label: t('common.nav.projects', 'Projects'), path: '/projects', needsData: true },
     { label: t('common.nav.community', 'Community'), path: '/community', needsData: true },
@@ -128,6 +129,7 @@ export const Header = () => {
             <NavLink
               key={item.path}
               to={item.path}
+              end={item.path === '/'}
               className={({ isActive }) =>
                 cn(
                   'whitespace-nowrap rounded-field px-3 py-2 text-[15px] transition-colors duration-150 hover:bg-site-ink/[0.06]',
@@ -206,6 +208,7 @@ export const Header = () => {
                   <NavLink
                     key={item.path}
                     to={item.path}
+                    end={item.path === '/'}
                     onClick={() => setMenuOpen(false)}
                     className="border-b border-site-hairline py-4 text-2xl font-semibold tracking-[-0.02em] text-site-ink"
                   >
