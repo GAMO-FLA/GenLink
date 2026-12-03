@@ -114,8 +114,6 @@ export const Hero = () => {
                 <span className="gradient-text">{t('common.marketing.heroTitleLine1', 'Build the')}</span>
                 <br />
                 <span className="gradient-text-primary">{t('common.marketing.heroTitleLine2', 'future')}</span>
-                <br />
-                <span className="gradient-text">{t('common.marketing.heroTitleLine3', 'of tech')}</span>
               </h1>
 
               {/* Subtitle */}
