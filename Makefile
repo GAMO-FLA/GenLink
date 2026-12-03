@@ -21,7 +21,7 @@ BRANCH        := $(shell git rev-parse --abbrev-ref HEAD 2>/dev/null)
 .DEFAULT_GOAL := help
 .PHONY: help install deps deps-functions dev dev-emulators emulators build build-functions preview lint \
         lint-functions typecheck check deploy deploy-preview deploy-functions deploy-rules deploy-indexes \
-        deploy-all logs clean confirm
+        deploy-all logs clean confirm og-images
 
 ## —— Setup ————————————————————————————————————————————————
 install: ## Install dependencies locally (replaces linked node_modules in a worktree)
@@ -81,6 +81,10 @@ build-functions: deps-functions ## Compile Cloud Functions (functions/lib)
 
 preview: build ## Serve the production build locally
 	npm run preview
+
+og-images: ## Retake the link-preview images in public/og/ (needs `make dev` running with live data off; BASE=, ONLY="home organizers")
+	npm exec --yes --package=playwright@1 -- playwright install chromium
+	BASE="$(BASE)" ONLY="$(ONLY)" npm exec --yes --package=playwright@1 -- node scripts/og-images.mjs
 
 ## —— Deploy ———————————————————————————————————————————————
 # Note: pushes to main already deploy the frontend via GitHub Actions
