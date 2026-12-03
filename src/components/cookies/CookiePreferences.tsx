@@ -1,16 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Switch } from '@/components/ui/switch';
-import { Button } from '@/components/ui/button';
+import { PillButton } from '@/components/site';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { useI18n } from '@/contexts/I18nContext';
 import { useCookieConsent } from './consent';
@@ -42,13 +35,13 @@ const CategoryRow = ({
   const items = itemsByCategory(category);
 
   return (
-    <div className="rounded-lg border border-border bg-card p-4">
+    <div className="py-5">
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
-          <label htmlFor={id} className="text-sm font-semibold text-foreground">
+          <label htmlFor={id} className="text-base font-medium text-site-ink">
             {title}
           </label>
-          <p id={`${id}-desc`} className="mt-1 text-sm text-muted-foreground leading-relaxed">
+          <p id={`${id}-desc`} className="mt-1 text-sm leading-5 text-site-body text-pretty">
             {description}
           </p>
         </div>
@@ -58,23 +51,25 @@ const CategoryRow = ({
           disabled={disabled}
           onCheckedChange={onChange}
           aria-describedby={`${id}-desc`}
+          className="mt-0.5 data-[state=checked]:bg-site-ink data-[state=unchecked]:bg-site-body/70"
         />
       </div>
 
-      <Collapsible className="mt-3">
-        <CollapsibleTrigger className="group inline-flex items-center gap-1 rounded text-xs font-medium text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+      <Collapsible className="mt-1">
+        <CollapsibleTrigger className="group -mb-2 inline-flex min-h-10 items-center gap-1 rounded-field text-sm font-medium text-site-body transition-colors duration-150 hover:text-site-ink">
           {t('common.cookies.showDetails', 'Show details')}
-          <ChevronDown className="h-3.5 w-3.5 transition-transform group-data-[state=open]:rotate-180" />
+          <ChevronDown
+            className="h-4 w-4 transition-transform duration-150 group-data-[state=open]:rotate-180"
+            aria-hidden="true"
+          />
         </CollapsibleTrigger>
         <CollapsibleContent>
-          <ul className="mt-2 space-y-2">
+          <ul className="mt-3 space-y-2">
             {items.map((item) => (
-              <li key={item.id} className="rounded-md bg-muted/50 p-2.5 text-xs">
-                <code className="break-all font-mono text-foreground">{item.name}</code>
-                <p className="mt-1 text-muted-foreground">
-                  {t(`common.cookies.items.${item.id}.purpose`, item.purpose)}
-                </p>
-                <p className="mt-0.5 text-muted-foreground">
+              <li key={item.id} className="rounded-field bg-site-sunken p-3 text-xs leading-5">
+                <code className="break-all font-mono text-site-ink">{item.name}</code>
+                <p className="mt-1 text-site-body">{t(`common.cookies.items.${item.id}.purpose`, item.purpose)}</p>
+                <p className="mt-0.5 text-site-body">
                   {item.provider} · {item.type} · {item.duration}
                 </p>
               </li>
@@ -105,21 +100,22 @@ export const CookiePreferences = ({ open, onOpenChange }: CookiePreferencesProps
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl bg-card border-border">
-        <DialogHeader>
-          <DialogTitle>{t('common.cookies.prefsTitle', 'Cookie preferences')}</DialogTitle>
-          <DialogDescription>
+      {/* `site` on the content: the dialog is portalled to <body>, which only carries the theme on public pages. */}
+      <DialogContent className="site max-h-[90vh] w-[calc(100%-2rem)] gap-0 overflow-y-auto rounded-card border border-site-hairline bg-site-card p-6 text-site-ink shadow-site-lg sm:max-w-xl sm:rounded-card sm:p-8">
+        <DialogHeader className="space-y-2 pr-6 text-left">
+          <DialogTitle className="site-h4">{t('common.cookies.prefsTitle', 'Cookie preferences')}</DialogTitle>
+          <DialogDescription className="text-sm leading-5 text-site-body text-pretty">
             {t(
               'common.cookies.prefsDescription',
               'Choose which optional storage GenLink may use on this device. You can change this at any time.'
             )}{' '}
-            <Link to="/cookies" onClick={close} className="underline underline-offset-2 hover:text-foreground">
+            <Link to="/cookies" onClick={close} className="site-link">
               {t('common.cookies.policyLink', 'Cookie Policy')}
             </Link>
           </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-3">
+        <div className="mt-5 divide-y divide-site-hairline border-y border-site-hairline">
           <CategoryRow
             id="cookie-necessary"
             category="necessary"
@@ -155,17 +151,17 @@ export const CookiePreferences = ({ open, onOpenChange }: CookiePreferencesProps
           />
         </div>
 
-        <DialogFooter className="gap-2 sm:gap-2 sm:space-x-0 flex-col sm:flex-row">
-          <Button
+        <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:justify-end">
+          <PillButton
             variant="outline"
             onClick={() => {
               rejectNonEssential();
               close();
             }}
           >
-            {t('common.cookies.rejectNonEssential', 'Reject non-essential')}
-          </Button>
-          <Button
+            {t('common.site.cookies.reject', 'Reject optional')}
+          </PillButton>
+          <PillButton
             variant="outline"
             onClick={() => {
               acceptAll();
@@ -173,16 +169,16 @@ export const CookiePreferences = ({ open, onOpenChange }: CookiePreferencesProps
             }}
           >
             {t('common.cookies.acceptAll', 'Accept all')}
-          </Button>
-          <Button
+          </PillButton>
+          <PillButton
             onClick={() => {
               save({ preferences, analytics });
               close();
             }}
           >
             {t('common.cookies.savePreferences', 'Save preferences')}
-          </Button>
-        </DialogFooter>
+          </PillButton>
+        </div>
       </DialogContent>
     </Dialog>
   );

@@ -1,41 +1,183 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Scale, ShieldCheck, Users, Trophy, FileText, AlertTriangle } from 'lucide-react';
-import { Header } from '@/components/Header';
-import { Footer } from '@/components/Footer';
+import { Users, Trophy, ShieldCheck, ChevronDown, type LucideIcon } from 'lucide-react';
+import { Heading, Lede, MonoLabel, PillButton, Section, SiteCard, SitePage } from '@/components/site';
+import { useI18n } from '@/contexts/I18nContext';
+
+export interface LegalSection {
+  /** Anchor id on the heading; the contents list links to it. */
+  id: string;
+  title: string;
+  content: React.ReactNode;
+}
+
+interface LegalHighlight {
+  icon: LucideIcon;
+  title: string;
+  text: string;
+}
+
+interface LegalLayoutProps {
+  label: string;
+  title: string;
+  intro: string;
+  /** Effective or last-updated line, wording unchanged. */
+  dateLine: string;
+  highlights?: LegalHighlight[];
+  sections: LegalSection[];
+  closing: {
+    /** When set, the closing block is a numbered section and appears in the contents list. */
+    id?: string;
+    title: string;
+    body: React.ReactNode;
+    actionLabel: string;
+    note: string;
+  };
+}
+
+export const legalBodyClass = 'max-w-[65ch] text-base leading-7 text-site-body text-pretty';
+
+/** Shared shell for the legal pages: page head, sticky contents list, one prose column. */
+export const LegalLayout = ({ label, title, intro, dateLine, highlights, sections, closing }: LegalLayoutProps) => {
+  const { t } = useI18n();
+  const contents = [...sections, ...(closing.id ? [{ id: closing.id, title: closing.title }] : [])];
+  const contentsLabel = t('common.site.legal.onThisPage', 'On this page');
+
+  const contentsList = (
+    <ol className="space-y-0.5">
+      {contents.map((item) => (
+        <li key={item.id}>
+          <a
+            href={`#${item.id}`}
+            className="-mx-3 flex min-h-10 items-center rounded-field px-3 py-2 text-sm leading-5 text-site-body transition-colors duration-150 hover:bg-site-ink/[0.06] hover:text-site-ink"
+          >
+            {item.title}
+          </a>
+        </li>
+      ))}
+    </ol>
+  );
+
+  return (
+    <SitePage>
+      <Section flush className="pt-12 md:pt-20">
+        <MonoLabel as="p">{label}</MonoLabel>
+        <Heading level={1} className="mt-4 max-w-[18ch] !text-[clamp(2.25rem,1.5rem+3vw,3.75rem)]">
+          {title}
+        </Heading>
+        <Lede className="mt-5 max-w-[60ch]">{intro}</Lede>
+        <MonoLabel as="p" className="mt-6 tabular-nums">
+          {dateLine}
+        </MonoLabel>
+      </Section>
+
+      <Section flush className="pb-20 pt-10 md:pb-28 md:pt-14">
+        <div className="border-t border-site-hairline pt-8 lg:grid lg:grid-cols-[232px_minmax(0,760px)] lg:gap-x-16 lg:pt-12 xl:gap-x-24">
+          <nav aria-label={contentsLabel} className="hidden lg:sticky lg:top-24 lg:block lg:self-start">
+            <MonoLabel as="p" className="mb-3">
+              {contentsLabel}
+            </MonoLabel>
+            {contentsList}
+          </nav>
+
+          <div className="min-w-0">
+            <details className="group mb-8 rounded-field border border-site-hairline bg-site-card lg:hidden">
+              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-field px-4 [&::-webkit-details-marker]:hidden">
+                <MonoLabel>{contentsLabel}</MonoLabel>
+                <ChevronDown
+                  className="h-4 w-4 text-site-body transition-transform duration-150 group-open:rotate-180"
+                  aria-hidden="true"
+                />
+              </summary>
+              <nav aria-label={contentsLabel} className="border-t border-site-hairline px-4 py-2">
+                {contentsList}
+              </nav>
+            </details>
+
+            {highlights && (
+              <dl className="mb-2 divide-y divide-site-hairline border-b border-site-hairline lg:-mt-5">
+                {highlights.map((item) => (
+                  <div key={item.title} className="grid gap-x-6 gap-y-1 py-5 sm:grid-cols-[220px_minmax(0,1fr)]">
+                    <dt className="flex items-center gap-2.5 self-start font-medium text-site-ink">
+                      <item.icon className="h-4 w-4 shrink-0 text-site-body" aria-hidden="true" />
+                      {item.title}
+                    </dt>
+                    <dd className="text-[15px] leading-6 text-site-body text-pretty">{item.text}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+
+            <div className="divide-y divide-site-hairline">
+              {sections.map((section) => (
+                <section key={section.id} aria-labelledby={section.id} className="py-10 first:pt-8 lg:first:pt-6">
+                  <h2 id={section.id} className="site-h4 max-w-[65ch]">
+                    {section.title}
+                  </h2>
+                  <div className="mt-4">{section.content}</div>
+                </section>
+              ))}
+            </div>
+
+            <SiteCard as="section" aria-labelledby={closing.id ?? 'legal-contact'} className="mt-4">
+              <h2 id={closing.id ?? 'legal-contact'} className="site-h4">
+                {closing.title}
+              </h2>
+              <p className={`mt-3 ${legalBodyClass}`}>{closing.body}</p>
+              <PillButton asChild variant="outline" className="mt-6">
+                <Link to="/help">{closing.actionLabel}</Link>
+              </PillButton>
+              <p className="mt-6 border-t border-site-hairline pt-4 text-sm leading-6 text-site-body text-pretty tabular-nums">
+                {closing.note}
+              </p>
+            </SiteCard>
+          </div>
+        </div>
+      </Section>
+    </SitePage>
+  );
+};
 
 const effectiveDate = 'April 5, 2026';
 
 const termsSections = [
   {
+    id: 'who-can-use',
     title: '1. Who Can Use GenLink',
     body: 'GenLink is built for participants and partners in the innovation ecosystem. By creating an account, you confirm that your information is accurate and that you can lawfully use this service under your local laws.',
   },
   {
+    id: 'account-security',
     title: '2. Your Account & Security',
     body: 'You are responsible for keeping your account credentials safe and for activity performed through your account. If you suspect unauthorized access, please update your credentials immediately and contact support through the Help Center.',
   },
   {
+    id: 'acceptable-use',
     title: '3. Acceptable Use',
     body: 'Do not use GenLink to harass users, impersonate others, distribute harmful code, or manipulate competitions and community processes. Attempts to abuse invitations, notifications, challenges, or support systems may lead to account restrictions.',
   },
   {
+    id: 'challenges-teams-submissions',
     title: '4. Challenges, Teams & Submissions',
     body: 'Challenge participation, team formation, and submissions must follow challenge-specific rules. Organizers may set eligibility, deadlines, judging criteria, and award terms. GenLink can enforce platform rules and moderator decisions to protect fair participation.',
   },
   {
+    id: 'user-content-license',
     title: '5. User Content & Platform License',
     body: 'You retain ownership of content you upload, including profile details, project content, and team materials. You grant GenLink a limited license to host, process, display, and moderate that content so the platform can operate and improve your experience.',
   },
   {
+    id: 'suspension-termination',
     title: '6. Suspension & Termination',
     body: 'We may suspend or terminate access if there is policy abuse, security risk, fraud, legal non-compliance, or harm to the community. Where practical, we will provide notice and an opportunity to address issues before permanent action.',
   },
   {
+    id: 'service-availability',
     title: '7. Service Availability',
     body: 'We work to keep GenLink available and reliable, but we cannot guarantee uninterrupted service. Features may evolve over time, and we may update, pause, or retire functions to maintain quality and security.',
   },
   {
+    id: 'liability-legal-scope',
     title: '8. Liability & Legal Scope',
     body: 'GenLink is provided as-is to the extent permitted by applicable law. We are not responsible for indirect damages, third-party services, or outcomes of external opportunities posted by users or partners. These terms are intended to support safe and fair platform use.',
   },
@@ -61,96 +203,24 @@ const highlights = [
 
 const TermsOfService = () => {
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col">
-      <Header />
-
-      <main className="flex-1">
-        <section className="relative pt-24 pb-14 overflow-hidden border-b border-border/50 bg-section-muted">
-          <div className="absolute inset-0">
-            <div className="absolute -top-16 left-1/4 w-80 h-80 rounded-full bg-primary/10 blur-3xl" />
-            <div className="absolute bottom-0 right-1/4 w-72 h-72 rounded-full bg-accent/10 blur-3xl" />
-          </div>
-
-          <div className="container mx-auto px-4 relative z-10">
-            <div className="max-w-4xl">
-              <div className="inline-flex items-center gap-2 rounded-full border border-border/60 bg-card/60 px-4 py-2 text-sm text-muted-foreground mb-5 backdrop-blur-sm">
-                <Scale className="h-4 w-4 text-primary" />
-                Terms of Service
-              </div>
-              <h1 className="text-4xl md:text-5xl font-bold tracking-tight mb-4">
-                Clear Rules For Building Together
-              </h1>
-              <p className="text-muted-foreground text-lg leading-relaxed max-w-3xl">
-                These terms define how GenLink should be used across challenges, community participation,
-                project sharing, support channels, and team collaboration.
-              </p>
-              <p className="text-sm text-muted-foreground mt-4">
-                Effective date: {effectiveDate}
-              </p>
-            </div>
-          </div>
-        </section>
-
-        <section className="container mx-auto px-4 py-10">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {highlights.map((item) => (
-              <div
-                key={item.title}
-                className="rounded-2xl border border-border/60 dark:border-foreground/15 bg-card p-5 shadow-sm"
-              >
-                <item.icon className="h-5 w-5 text-accent dark:text-accent-400 mb-3" />
-                <h2 className="font-semibold mb-2">{item.title}</h2>
-                <p className="text-sm text-muted-foreground leading-relaxed">{item.text}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section className="container mx-auto px-4 pb-14">
-          <div className="max-w-4xl space-y-4">
-            {termsSections.map((section) => (
-              <article
-                key={section.title}
-                className="rounded-2xl border border-border dark:border-foreground/15 bg-card shadow-sm p-6 md:p-7"
-              >
-                <h2 className="text-lg md:text-xl font-semibold mb-3">{section.title}</h2>
-                <p className="text-muted-foreground leading-relaxed">{section.body}</p>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        <section className="bg-section-muted border-t border-border">
-          <div className="container mx-auto px-4 py-12">
-          <div className="max-w-4xl rounded-2xl border border-border dark:border-foreground/15 bg-card shadow-sm p-6 md:p-7">
-            <div className="flex items-start gap-3 mb-3">
-              <FileText className="h-5 w-5 text-primary mt-0.5" />
-              <div>
-                <h2 className="font-semibold text-lg">Questions About These Terms?</h2>
-                <p className="text-muted-foreground mt-2 leading-relaxed">
-                  If you need clarification, visit our Help Center and open a support request. We will guide you through policy questions and account-specific concerns.
-                </p>
-              </div>
-            </div>
-            <div className="flex flex-wrap items-center gap-4 mt-5">
-              <Link
-                to="/help"
-                className="inline-flex items-center rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors"
-              >
-                Go To Help Center
-              </Link>
-              <div className="inline-flex items-center gap-2 text-sm text-muted-foreground">
-                <AlertTriangle className="h-4 w-4" />
-                Policy summaries are provided for clarity and may be updated as features evolve.
-              </div>
-            </div>
-          </div>
-          </div>
-        </section>
-      </main>
-
-      <Footer />
-    </div>
+    <LegalLayout
+      label="Terms of Service"
+      title="Clear Rules For Building Together"
+      intro="These terms define how GenLink should be used across challenges, community participation, project sharing, support channels, and team collaboration."
+      dateLine={`Effective date: ${effectiveDate}`}
+      highlights={highlights}
+      sections={termsSections.map((section) => ({
+        id: section.id,
+        title: section.title,
+        content: <p className={legalBodyClass}>{section.body}</p>,
+      }))}
+      closing={{
+        title: 'Questions About These Terms?',
+        body: 'If you need clarification, visit our Help Center and open a support request. We will guide you through policy questions and account-specific concerns.',
+        actionLabel: 'Go To Help Center',
+        note: 'Policy summaries are provided for clarity and may be updated as features evolve.',
+      }}
+    />
   );
 };
 
