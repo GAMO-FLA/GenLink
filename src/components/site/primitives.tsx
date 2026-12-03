@@ -61,6 +61,10 @@ export function MonoLabel({ as: Tag = 'span', className, ...props }: MonoLabelPr
 
 interface SiteCardProps extends React.HTMLAttributes<HTMLElement> {
   as?: React.ElementType;
+  /** Passed through when `as` is a button, anchor or router Link. */
+  type?: 'button' | 'submit' | 'reset';
+  href?: string;
+  to?: string;
   padded?: boolean;
   /** Adds hover lift; use only when the whole card is a link or button. */
   interactive?: boolean;

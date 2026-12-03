@@ -1,26 +1,25 @@
 import { useState, useEffect } from 'react';
+import type { ReactNode } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { 
-  ArrowLeft, ArrowRight, Trophy, Calendar, Users, Timer, Award, Clock, Link2, Download, Globe, Copy,
- BarChart2, Share2, BriefcaseBusiness, CalendarDays, Tag, UserPlus, User, Star
+import {
+  ArrowLeft, ArrowRight, Trophy, Users, Award, Link2, Download, Globe, Copy,
+  Share2, UserPlus, User, Star, Lock, SearchX, Check
 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { db, functions } from '@/lib/firebase';
 import { doc, getDoc, collection, query, where, setDoc, getDocs, updateDoc, increment, arrayUnion } from 'firebase/firestore';
 import { httpsCallable } from 'firebase/functions';
 import { format, isValid } from 'date-fns';
-import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from 'sonner';
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Header } from '@/components/Header';
 import { useAuth } from '@/contexts/AuthContext';
 import { useI18n } from '@/contexts/I18nContext';
 import { TeamService } from '@/services/teamService';
 import { Team } from '@/types/team';
 import { formatCurrency } from '@/lib/currency';
-import { copyToClipboard } from '@/lib/utils';
+import { cn, copyToClipboard } from '@/lib/utils';
+import {
+  SitePage, Section, Panel, SiteCard, Heading, MonoLabel, StatusTag, PillButton, PillTabs,
+  EmptyState, Shimmer, SiteFAQ,
+} from '@/components/site';
 
 const pointsFunction = httpsCallable(functions, 'points');
 
@@ -406,1168 +405,1012 @@ const handleJoinAsTeam = async (teamId: string) => {
 };
 
   if (isLoading) {
-  return (
-    <div className="min-h-screen bg-background">
-      <Header />
-      <ChallengeSkeleton />
-    </div>
-  );
+    return (
+      <SitePage>
+        <ChallengeSkeleton />
+      </SitePage>
+    );
   }
 
   if (accessDenied) {
     return (
-      <div className="min-h-screen bg-background">
-        <Header />
-        <div className="container mx-auto px-4 py-24 text-center max-w-lg">
-          <div className="mx-auto w-16 h-16 bg-muted rounded-full flex items-center justify-center mb-6">
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8 text-muted-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>
-          </div>
-          <h2 className="text-2xl font-bold text-slate-900 dark:text-white">
-            {t('common.challengeView.privateChallenge', 'Private Challenge')}
-          </h2>
-          <p className="mt-3 text-slate-600 dark:text-slate-400">
-            {user
-              ? t('common.challengeView.privateChallengeNoAccess', 'This challenge is private and requires an invitation to access. Contact the organizer to request access.')
-              : t('common.challengeView.privateChallengeSignIn', 'This challenge is private. Please sign in to check if you have access.')}
-          </p>
-          <div className="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
-            {!user && (
-              <Button
-                className="bg-slate-900 dark:bg-slate-100 text-slate-100 dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-slate-200"
-                onClick={() => navigate(`/signin?redirect=${encodeURIComponent(`/challenge/${id}`)}`)}
-              >
-                {t('common.actions.signIn', 'Sign In')}
-              </Button>
-            )}
-            <Button
-              variant="outline"
-              onClick={() => navigate('/challenges')}
-            >
-              <ArrowLeft className="mr-2 h-4 w-4" />
-              {t('common.challengeView.backToChallenges', 'Back to Challenges')}
-            </Button>
-          </div>
-        </div>
-      </div>
+      <SitePage>
+        <Section width="narrow" className="pb-16 md:pb-24">
+          <EmptyState
+            icon={<Lock />}
+            title={t('common.site.challenge.privateTitle', 'This challenge is private')}
+            description={
+              user
+                ? t('common.challengeView.privateChallengeNoAccess', 'This challenge is private and requires an invitation to access. Contact the organizer to request access.')
+                : t('common.challengeView.privateChallengeSignIn', 'This challenge is private. Please sign in to check if you have access.')
+            }
+            action={
+              <div className="flex flex-col justify-center gap-3 sm:flex-row">
+                {!user && (
+                  <PillButton onClick={() => navigate(`/signin?redirect=${encodeURIComponent(`/challenge/${id}`)}`)}>
+                    {t('common.site.challenge.signIn', 'Sign in')}
+                  </PillButton>
+                )}
+                <PillButton variant="outline" onClick={() => navigate('/challenges')}>
+                  <ArrowLeft aria-hidden="true" />
+                  {t('common.site.challenge.back', 'All challenges')}
+                </PillButton>
+              </div>
+            }
+          />
+        </Section>
+      </SitePage>
     );
   }
 
   if (!challenge) {
     return (
-      <div className="min-h-screen bg-background">
-        <Header />
-        <div className="container mx-auto px-4 py-24 text-center max-w-lg">
-          <div className="mx-auto w-16 h-16 bg-muted rounded-full flex items-center justify-center mb-6">
-            <Trophy className="h-8 w-8 text-muted-foreground" />
-          </div>
-          <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">{t('common.challengeView.challengeNotFound', 'Challenge not found')}</h2>
-          <p className="mt-3 text-sm sm:text-base text-slate-600 dark:text-slate-400">{t('common.challengeView.challengeNotFoundDesc', "The challenge you're looking for doesn't exist or has been removed.")}</p>
-          <Button 
-            className="mt-8 bg-slate-900 dark:bg-slate-100 text-slate-100 dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-slate-200"
-            onClick={() => navigate('/challenges')}
-          >
-            <ArrowLeft className="mr-2 h-4 w-4" />
-            {t('common.challengeView.backToChallenges', 'Back to Challenges')}
-          </Button>
-        </div>
-      </div>
+      <SitePage>
+        <Section width="narrow" className="pb-16 md:pb-24">
+          <EmptyState
+            icon={<SearchX />}
+            title={t('common.challengeView.challengeNotFound', 'Challenge not found')}
+            description={t('common.challengeView.challengeNotFoundDesc', "The challenge you're looking for doesn't exist or has been removed.")}
+            action={
+              <PillButton variant="outline" onClick={() => navigate('/challenges')}>
+                <ArrowLeft aria-hidden="true" />
+                {t('common.site.challenge.back', 'All challenges')}
+              </PillButton>
+            }
+          />
+        </Section>
+      </SitePage>
     );
   }
 
+  // Presentation-only values derived from the loaded record. The conditions are the ones the
+  // buttons have always used; they are named here so the side card and the phone bar share them.
+  const hasCover = Boolean(challenge.image) && challenge.image !== '/placeholder.svg';
+  const deadlineDate = challenge.deadline && isValid(new Date(challenge.deadline)) ? new Date(challenge.deadline) : null;
+  const canJoin =
+    !alreadyJoined &&
+    (!user || user.userType === 'participant') &&
+    challenge.status !== 'completed' &&
+    challenge.status !== 'archived' &&
+    (challenge.daysLeft === null || challenge.daysLeft > 0);
+  const canJoinAsTeam = canJoin && user && userTeams.length > 0 && challenge.allowTeams;
+  const prizeLabel =
+    challenge.total_prize > 0
+      ? formatCurrency(challenge.total_prize, challenge.currency)
+      : challenge.prize || t('common.marketing.noPrize', 'No prize');
+  const countdownLabel =
+    challenge.daysLeft === null
+      ? t('common.challengeView.noDeadline', 'No deadline')
+      : challenge.daysLeft > 0
+        ? `${challenge.daysLeft} ${t('common.challengeView.daysLeft', 'days left')}`
+        : t('common.challengeView.challengeEnded', 'Challenge ended');
+
+  const statusTag: { tone: 'neutral' | 'success' | 'warning'; label: string } =
+    challenge.status === 'active'
+      ? challenge.daysLeft !== null && challenge.daysLeft <= 0
+        ? { tone: 'neutral', label: t('common.site.challenge.statusClosed', 'Closed') }
+        : { tone: 'success', label: t('common.site.challenge.statusOpen', 'Open') }
+      : challenge.status === 'judging'
+        ? { tone: 'warning', label: t('common.site.challenge.statusJudging', 'Judging') }
+        : challenge.status === 'completed'
+          ? { tone: 'neutral', label: t('common.site.challenge.statusCompleted', 'Completed') }
+          : challenge.status === 'archived'
+            ? { tone: 'neutral', label: t('common.site.challenge.statusArchived', 'Archived') }
+            : { tone: 'neutral', label: String(challenge.status) };
+
+  const tabs = [
+    { value: 'overview', label: t('common.challengeView.overview', 'Overview'), controls: 'challenge-panel' },
+    { value: 'details', label: t('common.challengeView.details', 'Details'), controls: 'challenge-panel' },
+    { value: 'timeline', label: t('common.challengeView.timeline', 'Timeline'), controls: 'challenge-panel' },
+    { value: 'prizes', label: t('common.challengeView.prizes', 'Prizes'), controls: 'challenge-panel' },
+    { value: 'resources', label: t('common.challengeView.resources', 'Resources'), controls: 'challenge-panel' },
+    ...(challenge.scoresReleased
+      ? [{
+          value: 'winners',
+          label: (
+            <>
+              <Trophy aria-hidden="true" />
+              {t('common.challengeView.winners', 'Winners')}
+            </>
+          ),
+          controls: 'challenge-panel',
+        }]
+      : []),
+  ];
+
+  const podium = challenge.awards
+    ? [
+        { place: 1, rank: t('common.site.challenge.rank1', '1st'), award: challenge.awards.first },
+        { place: 2, rank: t('common.site.challenge.rank2', '2nd'), award: challenge.awards.second },
+        { place: 3, rank: t('common.site.challenge.rank3', '3rd'), award: challenge.awards.third },
+      ].filter((entry) => entry.award)
+    : [];
+
+  const prizeTiers = [
+    { label: t('common.site.challenge.firstPlace', '1st place'), amount: challenge.prizeDistribution?.first, first: true },
+    { label: t('common.site.challenge.secondPlace', '2nd place'), amount: challenge.prizeDistribution?.second, first: false },
+    { label: t('common.site.challenge.thirdPlace', '3rd place'), amount: challenge.prizeDistribution?.third, first: false },
+  ].filter((tier) => tier.amount > 0);
+
+  const lastPhaseEnd =
+    challenge.timeline.length > 0 &&
+    challenge.timeline[challenge.timeline.length - 1].endDate &&
+    isValid(new Date(challenge.timeline[challenge.timeline.length - 1].endDate))
+      ? new Date(challenge.timeline[challenge.timeline.length - 1].endDate)
+      : null;
+
+  const hasDetails =
+    Boolean(challenge.requirements) ||
+    Boolean(challenge.evaluationCriteria) ||
+    (challenge.judges && challenge.judges.length > 0) ||
+    Boolean(challenge.termsAndConditions);
+
   return (
-    <div className="min-h-screen bg-background">
-      <Header />
-      <div className="pt-16">
-        <div
-          className="min-h-screen pb-20"
-        >
-          {/* Challenge Header */}
-          <div 
-            className="w-full bg-cover bg-center h-48 sm:h-56 md:h-72 relative"
-            style={{ 
-              backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.7)), url(${challenge.image})` 
-            }}
-          >
-            <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-              <div className="container mx-auto px-4 text-center text-white">
-                <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold mb-4 max-w-4xl mx-auto leading-tight">
-                  {challenge.title}
-                </h1>
-                <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 mb-4 sm:mb-6">
-                  {challenge.categories.map(category => (
-                    <Badge key={category} className="bg-white/20 text-white hover:bg-white/30 text-xs sm:text-sm">
-                      {category}
-                    </Badge>
-                  ))}
-                </div>
-                <div className="flex flex-wrap justify-center gap-3 sm:gap-6 text-xs sm:text-sm">
-                  <div className="flex items-center">
-                    <Timer className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-2" />
-                    <span className="hidden sm:inline">{challenge.daysLeft === null ? t('common.challengeView.noDeadline', 'No deadline') : challenge.daysLeft > 0 ? `${challenge.daysLeft} ${t('common.challengeView.daysLeft', 'days left')}` : t('common.challengeView.challengeEnded', 'Challenge ended')}</span>
-                    <span className="sm:hidden">{challenge.daysLeft === null ? t('common.challengeView.open', 'Open') : challenge.daysLeft > 0 ? `${challenge.daysLeft}${t('common.challengeView.daysLeftShort', 'd left')}` : t('common.challengeView.ended', 'Ended')}</span>
+    <SitePage>
+      <div className="relative">
+        {/* Header */}
+        <Section flush className="pt-4 md:pt-6">
+          <PillButton variant="ghost" size="sm" className="-ml-3 mb-3 h-10" onClick={() => navigate('/challenges')}>
+            <ArrowLeft aria-hidden="true" />
+            {t('common.site.challenge.back', 'All challenges')}
+          </PillButton>
+
+          <Panel>
+            <div className="p-6 md:p-10">
+              <div className={cn(hasCover && 'grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,460px)] lg:items-center lg:gap-10')}>
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <StatusTag tone={statusTag.tone}>{statusTag.label}</StatusTag>
+                    {challenge.featured && <StatusTag tone="accent">{t('common.site.challenge.featured', 'Featured')}</StatusTag>}
+                    {challenge.categories.map((category) => (
+                      <StatusTag key={category} className="max-w-full">
+                        <span className="truncate">{category}</span>
+                      </StatusTag>
+                    ))}
                   </div>
-                  <div className="flex items-center">
-                    <Users className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-2" />
-                    <span className="hidden sm:inline">{challenge.participants} {t('common.challengeView.participants', 'participants')}</span>
-                    <span className="sm:hidden">{challenge.participants}</span>
-                  </div>
-                  <div className="flex items-center">
-                    <Trophy className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-2" />
-                    <span className="hidden sm:inline">
-                      {challenge.total_prize > 0 
-                        ? `${formatCurrency(challenge.total_prize, challenge.currency)} ${t('common.challengeView.inPrizes', 'in prizes')}` 
-                        : (challenge.prize || t('common.marketing.noPrize', 'No prize'))}
-                    </span>
-                    <span className="sm:hidden">
-                      {challenge.total_prize > 0 
-                        ? formatCurrency(challenge.total_prize, challenge.currency) 
-                        : (challenge.prize || t('common.marketing.noPrize', 'No prize'))}
-                    </span>
-                  </div>
-                  {challenge.deadline && isValid(new Date(challenge.deadline)) && (
-                    <div className="flex items-center">
-                      <Calendar className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-2" />
-                      <span className="hidden sm:inline">{t('common.challengeView.deadline', 'Deadline')}: {format(new Date(challenge.deadline), 'MMM d, yyyy')}</span>
-                      <span className="sm:hidden">{format(new Date(challenge.deadline), 'MMM d')}</span>
+
+                  <Heading level={1} className="mt-5 max-w-4xl !text-[clamp(2rem,1.4rem+2.6vw,3.25rem)] [overflow-wrap:anywhere]">
+                    {challenge.title}
+                  </Heading>
+
+                  <div className="mt-6 flex items-center gap-3">
+                    <div className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-site-hairline bg-site-sunken text-sm font-semibold text-site-ink">
+                      {challenge.organizerLogo ? (
+                        <img src={challenge.organizerLogo} alt="" className="size-full object-contain" />
+                      ) : (
+                        <span aria-hidden="true">{challenge.organizer.charAt(0)}</span>
+                      )}
                     </div>
-                  )}
+                    <p className="min-w-0 text-[15px] leading-6 text-site-body [overflow-wrap:anywhere]">
+                      {t('common.challengeView.organizedBy', 'Organized by')}{' '}
+                      <span className="font-medium text-site-ink">{challenge.organizer}</span>
+                    </p>
+                  </div>
                 </div>
+                {hasCover && (
+                  <div className="order-first aspect-[16/9] overflow-hidden rounded-field border border-site-hairline bg-site-sunken lg:order-none lg:rounded-card">
+                    <img src={challenge.image} alt="" className="size-full object-cover" />
+                  </div>
+                )}
               </div>
+
+              <dl className="mt-8 grid grid-cols-2 gap-x-6 gap-y-6 border-t border-site-hairline pt-6 md:grid-cols-4 md:pt-8">
+                <Fact label={t('common.challengeView.prize', 'Prize')}>{prizeLabel}</Fact>
+                <Fact label={t('common.challengeView.deadline', 'Deadline')}>
+                  {deadlineDate ? format(deadlineDate, 'MMM d, yyyy') : t('common.challengeView.noDeadline', 'No deadline')}
+                </Fact>
+                <Fact label={t('common.site.challenge.participants', 'Participants')}>{challenge.participants}</Fact>
+                <Fact label={t('common.site.challenge.teamSize', 'Team size')}>
+                  {challenge.allowTeams
+                    ? `${t('common.site.challenge.upTo', 'Up to')} ${challenge.maxTeamSize}`
+                    : t('common.site.challenge.individual', 'Individual')}
+                </Fact>
+              </dl>
             </div>
-            
-            <Button 
-              variant="ghost" 
-              className="top-4 left-4 text-white hover:bg-white/20 z-10 pointer-events-auto"
-              onClick={() => navigate('/challenges')}
-            >
-              <ArrowLeft className="mr-2 h-4 w-4" />
-              {t('common.challengeView.backToChallenges', 'Back to Challenges')}
-            </Button>
-          </div>
-          
-          {/* Winners Announcement Banner */}
-          {challenge.scoresReleased && challenge.awards && (
-            <div className="container mx-auto px-4 mt-6">
-              <div className="bg-gradient-to-r from-amber-50 via-amber-100 to-orange-50 dark:from-amber-900/30 dark:via-amber-800/30 dark:to-orange-900/30 rounded-xl p-4 sm:p-6 border border-amber-200 dark:border-amber-800/40 shadow-lg">
-                <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-                  <div className="flex items-center gap-3">
-                    <div className="p-3 bg-amber-500 rounded-full">
-                      <Trophy className="h-6 w-6 text-white" />
-                    </div>
-                    <div>
-                      <h3 className="text-lg font-bold text-slate-900 dark:text-white">{t('common.challengeView.winnersAnnounced', 'Winners Announced!')}</h3>
-                      <p className="text-sm text-amber-800 dark:text-amber-300">{t('common.challengeView.resultsAvailable', 'Results are now available for this challenge')}</p>
-                    </div>
+          </Panel>
+        </Section>
+
+        {/* Winners announcement */}
+        {challenge.scoresReleased && challenge.awards && (
+          <Section flush className="mt-6">
+            <SiteCard>
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex items-center gap-4">
+                  <div className="flex size-12 shrink-0 items-center justify-center rounded-full bg-site-accent text-site-on-accent" aria-hidden="true">
+                    <Trophy className="size-5" />
                   </div>
-                  <Button 
-                    onClick={() => setActiveTab('winners')}
-                    className="bg-amber-500 hover:bg-amber-600 text-white font-medium"
-                  >
-                    <Trophy className="h-4 w-4 mr-2" />
-                    {t('common.challengeView.viewWinners', 'View Winners')}
-                  </Button>
+                  <div className="min-w-0">
+                    <h2 className="site-h4">{t('common.site.challenge.winnersAnnounced', 'Winners announced')}</h2>
+                    <p className="mt-1 text-sm text-site-body">{t('common.challengeView.resultsAvailable', 'Results are now available for this challenge')}</p>
+                  </div>
                 </div>
-                
-                {/* Quick Winners Preview */}
-                <div className="mt-4 pt-4 border-t border-amber-200 dark:border-amber-800/40 flex flex-wrap gap-3">
-                  {challenge.awards.first && (
-                    <div
-                      className={`flex items-center gap-2 px-3 py-2 bg-white/60 dark:bg-slate-800/60 rounded-lg ${challenge.awards.first.projectId ? 'cursor-pointer hover:bg-white/80 dark:hover:bg-slate-700/60 transition-colors' : ''}`}
-                      onClick={() => challenge.awards.first.projectId && navigate(`/p/${challenge.awards.first.projectId}`)}
-                    >
-                      <span className="w-6 h-6 bg-amber-400 text-white rounded-full flex items-center justify-center text-xs font-bold">1</span>
-                      <span className="text-sm font-medium text-slate-900 dark:text-white">{challenge.awards.first.projectTitle}</span>
-                      {challenge.awards.first.projectId && <ArrowRight className="h-3 w-3 text-amber-600 dark:text-amber-400" />}
-                    </div>
-                  )}
-                  {challenge.awards.second && (
-                    <div
-                      className={`flex items-center gap-2 px-3 py-2 bg-white/60 dark:bg-slate-800/60 rounded-lg ${challenge.awards.second.projectId ? 'cursor-pointer hover:bg-white/80 dark:hover:bg-slate-700/60 transition-colors' : ''}`}
-                      onClick={() => challenge.awards.second.projectId && navigate(`/p/${challenge.awards.second.projectId}`)}
-                    >
-                      <span className="w-6 h-6 bg-slate-400 text-white rounded-full flex items-center justify-center text-xs font-bold">2</span>
-                      <span className="text-sm font-medium text-slate-900 dark:text-white">{challenge.awards.second.projectTitle}</span>
-                      {challenge.awards.second.projectId && <ArrowRight className="h-3 w-3 text-slate-500 dark:text-slate-400" />}
-                    </div>
-                  )}
-                  {challenge.awards.third && (
-                    <div
-                      className={`flex items-center gap-2 px-3 py-2 bg-white/60 dark:bg-slate-800/60 rounded-lg ${challenge.awards.third.projectId ? 'cursor-pointer hover:bg-white/80 dark:hover:bg-slate-700/60 transition-colors' : ''}`}
-                      onClick={() => challenge.awards.third.projectId && navigate(`/p/${challenge.awards.third.projectId}`)}
-                    >
-                      <span className="w-6 h-6 bg-orange-400 text-white rounded-full flex items-center justify-center text-xs font-bold">3</span>
-                      <span className="text-sm font-medium text-slate-900 dark:text-white">{challenge.awards.third.projectTitle}</span>
-                      {challenge.awards.third.projectId && <ArrowRight className="h-3 w-3 text-orange-500 dark:text-orange-400" />}
-                    </div>
-                  )}
-                </div>
+                <PillButton variant="outline" className="shrink-0" onClick={() => setActiveTab('winners')}>
+                  {t('common.site.challenge.viewWinners', 'View winners')}
+                </PillButton>
               </div>
-            </div>
-          )}
-          
-          {/* Main Content */}
-          <div className="container mx-auto px-4 mt-10">
-            <div className="bg-card rounded-t-xl border border-border shadow-sm">
-              {/* Organizer and Action Row */}
-              <div className="p-4 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-200 dark:border-slate-700 gap-4">
-                <div className="flex items-center">
-                  <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-muted flex-shrink-0 mr-3 sm:mr-4 overflow-hidden">
-                    {challenge.organizerLogo ? (
-                      <img 
-                        src={challenge.organizerLogo} 
-                        alt={challenge.organizer}
-                        className="w-full h-full object-contain"
-                      />
+
+              {podium.length > 0 && (
+                <div className="mt-6 flex flex-wrap gap-2 border-t border-site-hairline pt-6">
+                  {podium.map(({ place, award }) => {
+                    const chipClass =
+                      'inline-flex min-h-10 max-w-full items-center gap-2 rounded-full border border-site-hairline bg-site-sunken py-1 pl-1.5 pr-4 text-left text-sm font-medium text-site-ink';
+                    const inner = (
+                      <>
+                        <span className="site-mono flex size-7 shrink-0 items-center justify-center rounded-full bg-site-card text-[11px] text-site-ink">{place}</span>
+                        <span className="min-w-0 truncate">{award.projectTitle}</span>
+                        {award.projectId && <ArrowRight className="size-3.5 shrink-0" aria-hidden="true" />}
+                      </>
+                    );
+                    return award.projectId ? (
+                      <button
+                        key={place}
+                        type="button"
+                        className={cn(chipClass, 'transition-colors duration-150 hover:border-site-ink/30')}
+                        onClick={() => award.projectId && navigate(`/p/${award.projectId}`)}
+                      >
+                        {inner}
+                      </button>
                     ) : (
-                      <div className="w-full h-full flex items-center justify-center bg-muted text-muted-foreground font-bold text-sm sm:text-base">
-                        {challenge.organizer.charAt(0)}
+                      <div key={place} className={chipClass}>
+                        {inner}
                       </div>
-                    )}
-                  </div>
-                  <div>
-                    <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">{t('common.challengeView.organizedBy', 'Organized by')}</p>
-                    <h2 className="font-semibold text-slate-900 dark:text-white text-sm sm:text-base">{challenge.organizer}</h2>
-                  </div>
+                    );
+                  })}
                 </div>
-                
-                <div className="flex flex-col sm:flex-row gap-2 sm:gap-3 w-full sm:w-auto">
-                  <Button 
-                    variant="outline" 
-                    size="sm" 
-                    className="gap-1.5 border-border hover:bg-muted text-foreground hover:text-slate-900 dark:hover:text-white flex-1 sm:flex-none"
+              )}
+            </SiteCard>
+          </Section>
+        )}
+
+        {/* Main content */}
+        <Section flush className="mt-6 pb-16 md:mt-8 md:pb-24">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-8">
+            <div className="min-w-0 space-y-6">
+              <PillTabs
+                label={t('common.site.challenge.sections', 'Challenge sections')}
+                tabs={tabs}
+                value={activeTab}
+                onChange={setActiveTab}
+              />
+
+              <div id="challenge-panel" role="tabpanel" className="space-y-6">
+                {activeTab === 'overview' && (
+                  <>
+                    <SiteCard as="section">
+                      <h2 className="site-h4">{t('common.challengeView.overview', 'Overview')}</h2>
+                      <Prose text={challenge.description} className="mt-5" />
+                    </SiteCard>
+
+                    {challenge.skills.length > 0 && (
+                      <SiteCard as="section">
+                        <h2 className="site-h4">{t('common.site.challenge.skills', 'Skills needed')}</h2>
+                        <ul className="mt-5 flex flex-wrap gap-2">
+                          {challenge.skills.map((skill) => (
+                            <li
+                              key={skill}
+                              className="max-w-full truncate rounded-full border border-site-hairline bg-site-sunken px-3.5 py-1.5 text-sm text-site-ink"
+                            >
+                              {skill}
+                            </li>
+                          ))}
+                        </ul>
+                      </SiteCard>
+                    )}
+                  </>
+                )}
+
+                {activeTab === 'details' && (
+                  <>
+                    {challenge.requirements && (
+                      <SiteCard as="section">
+                        <h2 className="site-h4">{t('common.challengeView.requirements', 'Requirements')}</h2>
+                        <Prose text={challenge.requirements} className="mt-5" />
+                      </SiteCard>
+                    )}
+
+                    {challenge.evaluationCriteria && (
+                      <SiteCard as="section">
+                        <h2 className="site-h4">{t('common.site.challenge.criteria', 'Evaluation criteria')}</h2>
+                        <Prose text={challenge.evaluationCriteria} className="mt-5" />
+                      </SiteCard>
+                    )}
+
+                    {challenge.judges && challenge.judges.length > 0 && (
+                      <SiteCard as="section">
+                        <h2 className="site-h4">{t('common.challengeView.judges', 'Judges')}</h2>
+                        <ul className="mt-5 grid grid-cols-1 gap-x-8 sm:grid-cols-2">
+                          {challenge.judges.map((judge, index) => (
+                            <li key={index} className="flex items-start gap-3 border-t border-site-hairline py-4">
+                              <span
+                                className="flex size-10 shrink-0 items-center justify-center rounded-full bg-site-sunken text-sm font-semibold text-site-ink"
+                                aria-hidden="true"
+                              >
+                                {judge.name ? judge.name.charAt(0) : '?'}
+                              </span>
+                              <div className="min-w-0 break-words">
+                                <p className="font-medium text-site-ink">{judge.name || t('common.site.challenge.unknownJudge', 'Unnamed judge')}</p>
+                                {judge.title && <p className="text-sm text-site-body">{judge.title}</p>}
+                                {judge.organization && <p className="mt-0.5 text-sm text-site-body">{judge.organization}</p>}
+                              </div>
+                            </li>
+                          ))}
+                        </ul>
+                      </SiteCard>
+                    )}
+
+                    {challenge.termsAndConditions && (
+                      <SiteCard as="section">
+                        <h2 className="site-h4">{t('common.site.challenge.terms', 'Terms and conditions')}</h2>
+                        <Prose text={challenge.termsAndConditions} className="mt-5" />
+                      </SiteCard>
+                    )}
+
+                    {!hasDetails && (
+                      <SiteCard as="section">
+                        <p className="text-site-body">{t('common.site.challenge.noDetails', 'The organizer has not added requirements or criteria yet.')}</p>
+                      </SiteCard>
+                    )}
+                  </>
+                )}
+
+                {activeTab === 'timeline' && (
+                  <>
+                    <SiteCard as="section">
+                      <h2 className="site-h4">{t('common.challengeView.timeline', 'Timeline')}</h2>
+
+                      {challenge.timeline && challenge.timeline.length > 0 ? (
+                        <ol className="ml-1.5 mt-6 border-l border-site-hairline">
+                          <TimelineItem
+                            strong
+                            date={
+                              challenge.createdAt && isValid(challenge.createdAt)
+                                ? format(challenge.createdAt, 'MMMM d, yyyy')
+                                : t('common.challengeView.dateNotAvailable', 'Date not available')
+                            }
+                            title={t('common.site.challenge.launch', 'Challenge launch')}
+                          />
+                          {challenge.timeline.map((phase, index) => (
+                            <TimelineItem
+                              key={index}
+                              date={
+                                phase.startDate && phase.endDate
+                                  ? isValid(new Date(phase.startDate)) && isValid(new Date(phase.endDate))
+                                    ? `${format(new Date(phase.startDate), 'MMM d')} - ${format(new Date(phase.endDate), 'MMM d, yyyy')}`
+                                    : t('common.challengeView.dateRangeNotAvailable', 'Date range not available')
+                                  : null
+                              }
+                              title={phase.phase}
+                            />
+                          ))}
+                          <TimelineItem
+                            strong
+                            date={
+                              lastPhaseEnd
+                                ? `${t('common.site.challenge.after', 'After')} ${format(lastPhaseEnd, 'MMMM d, yyyy')}`
+                                : t('common.challengeView.dateTbd', 'Date to be determined')
+                            }
+                            title={t('common.site.challenge.winnersStep', 'Winners announced')}
+                          />
+                        </ol>
+                      ) : (
+                        <p className="mt-5 text-site-body">{t('common.challengeView.noTimeline', 'No detailed timeline provided for this challenge.')}</p>
+                      )}
+                    </SiteCard>
+
+                    <SiteCard as="section">
+                      <h2 className="site-h4">{t('common.site.challenge.importantDates', 'Important dates')}</h2>
+                      <dl className="mt-5">
+                        <DateRow label={t('common.site.challenge.submissionDeadline', 'Submission deadline')}>
+                          {deadlineDate ? format(deadlineDate, 'MMMM d, yyyy') : t('common.challengeView.notSpecified', 'Not specified')}
+                        </DateRow>
+                        {challenge.timeline && challenge.timeline.map((phase, index) => (
+                          <DateRow key={index} label={phase.phase}>
+                            {phase.startDate && phase.endDate && isValid(new Date(phase.startDate)) && isValid(new Date(phase.endDate))
+                              ? `${format(new Date(phase.startDate), 'MMM d')} - ${format(new Date(phase.endDate), 'MMM d, yyyy')}`
+                              : t('common.challengeView.dateTbdShort', 'Date TBD')}
+                          </DateRow>
+                        ))}
+                      </dl>
+                    </SiteCard>
+                  </>
+                )}
+
+                {activeTab === 'prizes' && (
+                  <>
+                    <SiteCard as="section">
+                      <h2 className="site-h4">{t('common.challengeView.prizes', 'Prizes')}</h2>
+                      <MonoLabel as="p" className="mt-6">{t('common.site.challenge.prizePool', 'Total prize pool')}</MonoLabel>
+                      <p className="site-h2 mt-2 tabular-nums [overflow-wrap:anywhere]">
+                        {challenge.total_prize > 0
+                          ? formatCurrency(challenge.total_prize, challenge.currency)
+                          : t('common.site.challenge.noCashPrize', 'No cash prize')}
+                      </p>
+
+                      {/* Prize tiers (only tiers with a configured amount) */}
+                      {prizeTiers.length > 0 && (
+                        <ul className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                          {prizeTiers.map((tier) => (
+                            <li key={tier.label} className="rounded-field bg-site-sunken p-5">
+                              <div
+                                className={cn(
+                                  'flex size-10 items-center justify-center rounded-full',
+                                  tier.first ? 'bg-site-accent text-site-on-accent' : 'bg-site-card text-site-ink',
+                                )}
+                                aria-hidden="true"
+                              >
+                                {tier.first ? <Trophy className="size-4" /> : <Award className="size-4" />}
+                              </div>
+                              <MonoLabel as="p" className="mt-5">{tier.label}</MonoLabel>
+                              <p className="mt-1.5 text-2xl font-semibold tracking-tight tabular-nums text-site-ink [overflow-wrap:anywhere]">
+                                {formatCurrency(tier.amount, challenge.currency)}
+                              </p>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+
+                      <div className="mt-8 border-t border-site-hairline pt-6">
+                        <h3 className="font-semibold text-site-ink">{t('common.challengeView.howPrizesAwarded', 'How prizes are awarded')}</h3>
+                        <p className="mt-2 max-w-[65ch] leading-7 text-site-body text-pretty">
+                          {t('common.challengeView.prizesDistributed', 'Winners will be selected based on the evaluation criteria. Prizes will be distributed within 30 days of the winners announcement.')}
+                        </p>
+                      </div>
+                    </SiteCard>
+
+                    {/* Additional prizes */}
+                    {challenge.prizeDistribution?.additional && challenge.prizeDistribution.additional.length > 0 && (
+                      <SiteCard as="section">
+                        <h2 className="site-h4">{t('common.site.challenge.specialPrizes', 'Special prizes')}</h2>
+                        <ul className="mt-5">
+                          {challenge.prizeDistribution.additional.map((prize, index) => (
+                            <li key={index} className="flex items-center justify-between gap-4 border-t border-site-hairline py-4">
+                              <span className="flex min-w-0 items-center gap-3">
+                                <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-site-sunken text-site-ink" aria-hidden="true">
+                                  <Award className="size-4" />
+                                </span>
+                                <span className="min-w-0 break-words font-medium text-site-ink">
+                                  {prize.name || t('common.site.challenge.specialPrize', 'Special prize')}
+                                </span>
+                              </span>
+                              <span className="shrink-0 text-lg font-semibold tabular-nums text-site-ink">
+                                {formatCurrency(Number(prize.amount || 0), challenge.currency)}
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                      </SiteCard>
+                    )}
+
+                    {/* Non-monetary benefits */}
+                    {challenge.prize && (
+                      <SiteCard as="section">
+                        <h2 className="site-h4">{t('common.site.challenge.opportunities', 'Additional opportunities')}</h2>
+                        <div className="mt-5 flex items-start gap-3">
+                          <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-site-success/10 text-site-success" aria-hidden="true">
+                            <Check className="size-3.5" />
+                          </span>
+                          <p className="min-w-0 max-w-[65ch] break-words leading-7 text-site-body text-pretty">{challenge.prize}</p>
+                        </div>
+                      </SiteCard>
+                    )}
+                  </>
+                )}
+
+                {activeTab === 'resources' && (
+                  <>
+                    <SiteCard as="section">
+                      <h2 className="site-h4">{t('common.challengeView.resources', 'Resources')}</h2>
+
+                      {challenge.resources && challenge.resources.length > 0 ? (
+                        <ul className="mt-5">
+                          {challenge.resources.map((resource, index) => (
+                            <li key={index} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-t border-site-hairline py-4">
+                              <div className="flex min-w-0 items-center gap-3">
+                                <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-site-sunken text-site-ink" aria-hidden="true">
+                                  {resource.type === 'link' ? (
+                                    <Link2 className="size-4" />
+                                  ) : resource.type === 'api' ? (
+                                    <Copy className="size-4" />
+                                  ) : (
+                                    <Download className="size-4" />
+                                  )}
+                                </span>
+                                <div className="min-w-0">
+                                  <p className="break-words font-medium text-site-ink">{resource.title}</p>
+                                  <p className="text-sm text-site-body">
+                                    {resource.type === 'link' ? t('common.challengeView.externalLink', 'External link') : t('common.challengeView.apiKey', 'API key')}
+                                  </p>
+                                </div>
+                              </div>
+                              {resource.type === 'link' && (
+                                <PillButton variant="outline" size="sm" className="h-10" onClick={() => window.open(resource.link, '_blank')}>
+                                  {t('common.challengeView.visit', 'Visit')}
+                                </PillButton>
+                              )}
+                              {resource.type === 'api' && (
+                                <PillButton
+                                  variant="outline"
+                                  size="sm"
+                                  className="h-10"
+                                  onClick={() => {
+                                    copyToClipboard(resource.link);
+                                    toast.success(t('common.challengeView.apiKeyCopied', 'API Key copied to clipboard'));
+                                  }}
+                                >
+                                  {t('common.site.challenge.copyKey', 'Copy key')}
+                                </PillButton>
+                              )}
+                            </li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <p className="mt-5 text-site-body">{t('common.challengeView.noResources', 'No resources have been provided for this challenge.')}</p>
+                      )}
+                    </SiteCard>
+
+                    {challenge.faq && challenge.faq.length > 0 && (
+                      <SiteCard as="section">
+                        <h2 className="site-h4">{t('common.site.challenge.faq', 'Questions and answers')}</h2>
+                        <SiteFAQ
+                          className="mt-5 [overflow-wrap:anywhere]"
+                          items={challenge.faq.map((item) => ({
+                            q: item.question,
+                            a: <span className="whitespace-pre-line">{item.answer}</span>,
+                          }))}
+                        />
+                      </SiteCard>
+                    )}
+
+                    <SiteCard as="section">
+                      <h2 className="site-h4">{t('common.site.challenge.needHelp', 'Need help?')}</h2>
+                      <p className="mt-3 max-w-[65ch] leading-7 text-site-body text-pretty">
+                        {t('common.site.challenge.needHelpBody', 'Ask the organizer about the brief, or contact GenLink support for help with your account.')}
+                      </p>
+                      <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+                        <PillButton
+                          variant="outline"
+                          onClick={() => challenge.organizerWebsite && window.open(challenge.organizerWebsite, '_blank')}
+                          disabled={!challenge.organizerWebsite}
+                        >
+                          <Globe aria-hidden="true" />
+                          {t('common.site.challenge.organizerSite', 'Organizer website')}
+                        </PillButton>
+                        <PillButton variant="subtle" onClick={() => navigate('/help')}>
+                          {t('common.site.challenge.contactSupport', 'Contact support')}
+                        </PillButton>
+                      </div>
+                    </SiteCard>
+
+                    {relatedChallenges.length > 0 && (
+                      <section>
+                        <h2 className="site-h4">{t('common.site.challenge.similar', 'Similar challenges')}</h2>
+                        <ul className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-3">
+                          {relatedChallenges.map((related) => (
+                            <li key={related.id} className="min-w-0">
+                              <button
+                                type="button"
+                                className="block w-full overflow-hidden rounded-card border border-site-hairline bg-site-card text-left text-site-ink shadow-site transition-[transform,box-shadow,border-color] duration-200 ease-out hover:-translate-y-0.5 hover:border-site-ink/20 hover:shadow-site-lg motion-reduce:hover:translate-y-0"
+                                onClick={() => navigate(`/challenge/${related.id}`)}
+                              >
+                                <span className="block aspect-[16/9] bg-site-sunken">
+                                  <img src={related.image} alt="" className="size-full object-cover" />
+                                </span>
+                                <span className="block p-4">
+                                  <span className="line-clamp-2 block font-medium leading-5 text-site-ink [overflow-wrap:anywhere]">{related.title}</span>
+                                  <span className="mt-1.5 block truncate text-sm text-site-body">{related.organizer}</span>
+                                  <span className="mt-2 block truncate text-sm font-medium tabular-nums text-site-ink">{related.prize}</span>
+                                </span>
+                              </button>
+                            </li>
+                          ))}
+                        </ul>
+                      </section>
+                    )}
+                  </>
+                )}
+
+                {/* Winners: only shown when scores are released */}
+                {activeTab === 'winners' && challenge.scoresReleased && challenge.awards && (
+                  <>
+                    <SiteCard as="section">
+                      <h2 className="site-h4">{t('common.site.challenge.winnersTitle', 'Challenge winners')}</h2>
+
+                      <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-6 sm:grid-cols-3">
+                        {challenge.scoresReleasedAt && (
+                          <Fact label={t('common.site.challenge.resultsDate', 'Results announced')}>
+                            {format(challenge.scoresReleasedAt, 'MMM d, yyyy')}
+                          </Fact>
+                        )}
+                        <Fact label={t('common.site.challenge.prizePool', 'Total prize pool')}>
+                          {formatCurrency(challenge.total_prize || 0, challenge.currency)}
+                        </Fact>
+                        <Fact label={t('common.site.challenge.participants', 'Participants')}>{challenge.participants}</Fact>
+                      </dl>
+
+                      {podium.length > 0 && (
+                        <ul className="mt-8">
+                          {podium.map(({ place, rank, award }) => {
+                            const rowClass = 'flex w-full items-center gap-4 border-t border-site-hairline py-5 text-left';
+                            const inner = (
+                              <>
+                                <span
+                                  className={cn(
+                                    'site-mono flex size-12 shrink-0 items-center justify-center rounded-full',
+                                    place === 1 ? 'bg-site-accent text-site-on-accent' : 'bg-site-sunken text-site-ink',
+                                  )}
+                                >
+                                  {rank}
+                                </span>
+                                <span className="min-w-0 flex-1">
+                                  <span className="block font-semibold text-site-ink [overflow-wrap:anywhere]">{award.projectTitle}</span>
+                                  <span className="mt-1 flex items-center gap-1.5 text-sm text-site-body">
+                                    {award.participantType === 'team' ? (
+                                      <Users className="size-4 shrink-0" aria-hidden="true" />
+                                    ) : (
+                                      <User className="size-4 shrink-0" aria-hidden="true" />
+                                    )}
+                                    <span className="min-w-0 truncate">{award.participantName || t('common.site.challenge.anonymous', 'Anonymous')}</span>
+                                  </span>
+                                </span>
+                                <span className="flex shrink-0 flex-col items-end gap-1.5">
+                                  {award.score != null && (
+                                    <StatusTag>
+                                      <Star className="size-3 fill-current" aria-hidden="true" />
+                                      {award.score}/100
+                                    </StatusTag>
+                                  )}
+                                  <span className="text-lg font-semibold tabular-nums text-site-ink">
+                                    {formatCurrency(award.prize || 0, challenge.currency)}
+                                  </span>
+                                </span>
+                                {award.projectId && <ArrowRight className="size-4 shrink-0 text-site-body" aria-hidden="true" />}
+                              </>
+                            );
+                            return (
+                              <li key={place}>
+                                {award.projectId ? (
+                                  <button
+                                    type="button"
+                                    className={cn(rowClass, 'transition-colors duration-150 hover:bg-site-ink/[0.03]')}
+                                    onClick={() => award.projectId && navigate(`/p/${award.projectId}`)}
+                                  >
+                                    {inner}
+                                  </button>
+                                ) : (
+                                  <div className={rowClass}>{inner}</div>
+                                )}
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      )}
+
+                      <p className="mt-2 border-t border-site-hairline pt-6 text-sm leading-6 text-site-body text-pretty">
+                        {t('common.challengeView.congratulations', 'Congratulations to all winners! Prize distribution will be completed within 30 days.')}
+                      </p>
+                    </SiteCard>
+
+                    {/* Special awards */}
+                    {challenge.awards.specialAwards && challenge.awards.specialAwards.length > 0 && (
+                      <SiteCard as="section">
+                        <h2 className="site-h4">{t('common.site.challenge.specialAwards', 'Special awards')}</h2>
+                        <ul className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                          {challenge.awards.specialAwards.map((award: any, index: number) => {
+                            const cardClass = 'block h-full w-full rounded-field bg-site-sunken p-5 text-left';
+                            const inner = (
+                              <>
+                                <span className="flex items-center justify-between gap-3">
+                                  <MonoLabel className="flex min-w-0 items-center gap-2">
+                                    <Award className="size-4 shrink-0" aria-hidden="true" />
+                                    <span className="truncate">{award.awardName}</span>
+                                  </MonoLabel>
+                                  {award.projectId && <ArrowRight className="size-4 shrink-0 text-site-body" aria-hidden="true" />}
+                                </span>
+                                <span className="mt-4 block font-semibold text-site-ink [overflow-wrap:anywhere]">{award.projectTitle}</span>
+                                <span className="mt-1 flex items-center gap-1.5 text-sm text-site-body">
+                                  {award.participantType === 'team' ? (
+                                    <Users className="size-3.5 shrink-0" aria-hidden="true" />
+                                  ) : (
+                                    <User className="size-3.5 shrink-0" aria-hidden="true" />
+                                  )}
+                                  <span className="min-w-0 truncate">{award.participantName || t('common.site.challenge.anonymous', 'Anonymous')}</span>
+                                </span>
+                                <span className="mt-3 block text-lg font-semibold tabular-nums text-site-ink">
+                                  {formatCurrency(award.prize || 0, challenge.currency)}
+                                </span>
+                              </>
+                            );
+                            return (
+                              <li key={index}>
+                                {award.projectId ? (
+                                  <button
+                                    type="button"
+                                    className={cn(cardClass, 'transition-colors duration-150 hover:bg-site-ink/[0.08]')}
+                                    onClick={() => award.projectId && navigate(`/p/${award.projectId}`)}
+                                  >
+                                    {inner}
+                                  </button>
+                                ) : (
+                                  <div className={cardClass}>{inner}</div>
+                                )}
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      </SiteCard>
+                    )}
+                  </>
+                )}
+              </div>
+            </div>
+
+            {/* Action card: first on phones, sticky beside the content on desktop */}
+            <aside className="order-first min-w-0 lg:sticky lg:top-24 lg:order-none lg:self-start">
+              <SiteCard>
+                <MonoLabel as="p">{t('common.site.challenge.timeLeft', 'Time left')}</MonoLabel>
+                {challenge.daysLeft !== null && challenge.daysLeft > 0 ? (
+                  <p className="mt-2 flex items-baseline gap-2">
+                    <span className="site-h2 tabular-nums">{challenge.daysLeft}</span>
+                    <span className="text-site-body">{t('common.challengeView.daysLeft', 'days left')}</span>
+                  </p>
+                ) : (
+                  <p className="site-h3 mt-2">{countdownLabel}</p>
+                )}
+                {deadlineDate && (
+                  <p className="mt-3 text-sm leading-6 text-site-body tabular-nums">
+                    {t('common.site.challenge.submissionDeadline', 'Submission deadline')}: {' '}
+                    <span className="font-medium text-site-ink">{format(deadlineDate, 'MMMM d, yyyy')}</span>
+                  </p>
+                )}
+
+                <div className="mt-6 flex flex-col gap-3">
+                  {alreadyJoined ? (
+                    <p className="flex h-12 items-center justify-center gap-2 rounded-full bg-site-success/10 font-medium text-site-success">
+                      <Star className="size-4" aria-hidden="true" />
+                      {t('common.challengeView.joined', 'Joined')}
+                    </p>
+                  ) : canJoin ? (
+                    <>
+                      {/* On phones this action lives in the bar pinned to the bottom of the page. */}
+                      <PillButton
+                        size="lg"
+                        className="hidden w-full lg:inline-flex"
+                        onClick={() => { handleAddChallenge(challenge.id); }}
+                        loading={isJoining}
+                      >
+                        {t('common.site.challenge.join', 'Join challenge')}
+                      </PillButton>
+                      {canJoinAsTeam && (
+                        <PillButton
+                          variant="outline"
+                          size="lg"
+                          className="w-full"
+                          onClick={() => setShowTeamJoinModal(true)}
+                          disabled={isJoining}
+                        >
+                          <UserPlus aria-hidden="true" />
+                          {t('common.site.challenge.joinTeam', 'Join as team')}
+                        </PillButton>
+                      )}
+                    </>
+                  ) : null}
+                  <PillButton
+                    variant={canJoin ? 'subtle' : 'outline'}
+                    size="lg"
+                    className="w-full"
                     onClick={() => {
                       const url = `${window.location.origin}/challenge/${id}`;
                       copyToClipboard(url);
                       toast.success(t('common.challengeView.linkCopied', 'Challenge link copied to clipboard!'));
                     }}
                   >
-                    <Share2 className="h-4 w-4" />
-                    {t('common.challengeView.share', 'Share')}
-                  </Button>
-                  {alreadyJoined ? (
-                    <Button 
-                      size="sm" 
-                      variant="outline"
-                      className="gap-1.5 border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 flex-1 sm:flex-none cursor-default"
-                      disabled
-                    >
-                      <Star className="h-4 w-4" />
-                      {t('common.challengeView.joined', 'Joined')}
-                    </Button>
-                  ) : (!user || user.userType === 'participant') && challenge.status !== 'completed' && challenge.status !== 'archived' && (challenge.daysLeft === null || challenge.daysLeft > 0) ? (
-                    <>
-                      <Button 
-                        size="sm" 
-                        className="gap-1.5 bg-slate-900 dark:bg-slate-100 hover:bg-slate-800 dark:hover:bg-slate-200 text-slate-100 dark:text-slate-900 flex-1 sm:flex-none"
-                        onClick={() => {handleAddChallenge(challenge.id)}}
-                        disabled={isJoining}
-                      >
-                        {isJoining ? (
-                          <>
-                            <span className="h-4 w-4 border-2 border-slate-100 dark:border-slate-900 border-t-transparent rounded-full animate-spin mr-1"></span>
-                            {t('common.challengeView.joining', 'Joining...')}
-                          </>
-                        ) : (
-                          <>
-                            <span className="hidden sm:inline">{t('common.challengeView.joinChallenge', 'Join Challenge')}</span>
-                            <span className="sm:hidden">{t('common.challengeView.join', 'Join')}</span>
-                          </>
-                        )}
-                      </Button>
-                      {user && userTeams.length > 0 && challenge.allowTeams && (
-                        <Button 
-                          onClick={() => setShowTeamJoinModal(true)}
-                          disabled={isJoining}
-                          variant="outline"
-                          size="sm"
-                          className="gap-1.5 border-border text-foreground hover:bg-muted flex-1 sm:flex-none"
-                        >
-                          <UserPlus className="h-4 w-4" />
-                          <span className="hidden sm:inline">{t('common.challengeView.joinAsTeam', 'Join as Team')}</span>
-                          <span className="sm:hidden">{t('common.challengeView.team', 'Team')}</span>
-                        </Button>
-                      )}
-                    </>
-                  ) : null}
+                    <Share2 aria-hidden="true" />
+                    {t('common.site.challenge.share', 'Copy link')}
+                  </PillButton>
                 </div>
-              </div>
-              
-              {/* Tabs Navigation */}
-              <Tabs defaultValue="overview" value={activeTab} onValueChange={setActiveTab} className="w-full">
-                <div className="px-4 sm:px-6 border-b border-slate-200 dark:border-slate-700 overflow-x-auto">
-                  <TabsList className="h-12 sm:h-14 justify-start bg-transparent border-b-0 p-0 gap-2 sm:gap-6 min-w-max">
-                    <TabsTrigger 
-                      value="overview"
-                      className="h-12 sm:h-14 px-2 sm:px-0 data-[state=active]:border-b-2 data-[state=active]:border-slate-900 dark:data-[state=active]:border-slate-100 rounded-none data-[state=active]:shadow-none text-slate-500 dark:text-slate-400 data-[state=active]:text-slate-900 dark:data-[state=active]:text-white text-xs sm:text-sm whitespace-nowrap"
-                    >
-                      {t('common.challengeView.overview', 'Overview')}
-                    </TabsTrigger>
-                    <TabsTrigger 
-                      value="details"
-                      className="h-12 sm:h-14 px-2 sm:px-0 data-[state=active]:border-b-2 data-[state=active]:border-slate-900 dark:data-[state=active]:border-slate-100 rounded-none data-[state=active]:shadow-none text-slate-500 dark:text-slate-400 data-[state=active]:text-slate-900 dark:data-[state=active]:text-white text-xs sm:text-sm whitespace-nowrap"
-                    >
-                      <span className="hidden sm:inline">{t('common.challengeView.detailsCriteria', 'Details & Criteria')}</span>
-                      <span className="sm:hidden">{t('common.challengeView.details', 'Details')}</span>
-                    </TabsTrigger>
-                    <TabsTrigger 
-                      value="timeline"
-                      className="h-12 sm:h-14 px-2 sm:px-0 data-[state=active]:border-b-2 data-[state=active]:border-slate-900 dark:data-[state=active]:border-slate-100 rounded-none data-[state=active]:shadow-none text-slate-500 dark:text-slate-400 data-[state=active]:text-slate-900 dark:data-[state=active]:text-white text-xs sm:text-sm whitespace-nowrap"
-                    >
-                      {t('common.challengeView.timeline', 'Timeline')}
-                    </TabsTrigger>
-                    <TabsTrigger 
-                      value="prizes"
-                      className="h-12 sm:h-14 px-2 sm:px-0 data-[state=active]:border-b-2 data-[state=active]:border-slate-900 dark:data-[state=active]:border-slate-100 rounded-none data-[state=active]:shadow-none text-slate-500 dark:text-slate-400 data-[state=active]:text-slate-900 dark:data-[state=active]:text-white text-xs sm:text-sm whitespace-nowrap"
-                    >
-                      {t('common.challengeView.prizes', 'Prizes')}
-                    </TabsTrigger>
-                    <TabsTrigger 
-                      value="resources"
-                      className="h-12 sm:h-14 px-2 sm:px-0 data-[state=active]:border-b-2 data-[state=active]:border-slate-900 dark:data-[state=active]:border-slate-100 rounded-none data-[state=active]:shadow-none text-slate-500 dark:text-slate-400 data-[state=active]:text-slate-900 dark:data-[state=active]:text-white text-xs sm:text-sm whitespace-nowrap"
-                    >
-                      {t('common.challengeView.resources', 'Resources')}
-                    </TabsTrigger>
-                    {challenge.scoresReleased && (
-                      <TabsTrigger 
-                        value="winners"
-                        className="h-12 sm:h-14 px-2 sm:px-0 data-[state=active]:border-b-2 data-[state=active]:border-amber-500 dark:data-[state=active]:border-amber-400 rounded-none data-[state=active]:shadow-none text-amber-600 dark:text-amber-400 data-[state=active]:text-amber-700 dark:data-[state=active]:text-amber-300 text-xs sm:text-sm whitespace-nowrap font-medium"
-                      >
-                        <Trophy className="h-3.5 w-3.5 mr-1 inline" />
-                        {t('common.challengeView.winners', 'Winners')}
-                      </TabsTrigger>
-                    )}
-                  </TabsList>
-                </div>
-                
-                {/* Tab Contents */}
-                <TabsContent value="overview" className="p-4 sm:p-6 pt-6 sm:pt-8">
-                  <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8">
-                    <div className="lg:col-span-2 space-y-8">
-                      <div>
-                        <h3 className="text-xl font-semibold mb-4 text-slate-900 dark:text-white">{t('common.challengeView.challengeOverview', 'Challenge Overview')}</h3>
-                        <div className="prose max-w-none">
-                          {challenge.description.split('\n').map((paragraph, i) => (
-                            <p key={i} className="mb-4 text-slate-700 dark:text-slate-300">{paragraph}</p>
-                          ))}
-                        </div>
-                      </div>
-                      
-                      {challenge.skills.length > 0 && (
-                        <div>
-                          <h3 className="text-xl font-semibold mb-4 text-slate-900 dark:text-white">{t('common.challengeView.skillsNeeded', 'Skills Needed')}</h3>
-                          <div className="flex flex-wrap gap-2">
-                            {challenge.skills.map(skill => (
-                              <Badge key={skill} variant="outline" className="px-3 py-1 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300">
-                                <Tag className="w-3.5 h-3.5 mr-1.5" />
-                                {skill}
-                              </Badge>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                    
-                    <div className="space-y-6">
-                      <div className="bg-muted/20 rounded-lg p-6 border border-border">
-                        <h4 className="text-lg font-semibold mb-4 text-slate-900 dark:text-white">{t('common.challengeView.challengeDetails', 'Challenge Details')}</h4>
-                        <div className="space-y-4">
-                          <div>
-                            <p className="text-sm text-slate-500 dark:text-slate-400">{t('common.challengeView.submissionDeadline', 'Submission Deadline')}</p>
-                            <p className="font-medium flex items-center text-slate-900 dark:text-white">
-                              <CalendarDays className="w-4 h-4 mr-2 text-slate-600 dark:text-slate-400" />
-                              {challenge.deadline && isValid(new Date(challenge.deadline))
-                                ? format(new Date(challenge.deadline), 'MMMM d, yyyy') 
-                                : t('common.challengeView.notSpecified', 'Not specified')}
-                            </p>
-                          </div>
-                          
-                          <div>
-                            <p className="text-sm text-slate-500 dark:text-slate-400">{t('common.challengeView.prize', 'Prize')}</p>
-                            <p className="font-medium flex items-center text-slate-900 dark:text-white">
-                              <Trophy className="w-4 h-4 mr-2 text-slate-600 dark:text-slate-400" />
-                              {challenge.total_prize > 0 
-                                ? formatCurrency(challenge.total_prize, challenge.currency) 
-                                : (challenge.prize || t('common.marketing.noPrize', 'No prize'))}
-                            </p>
-                          </div>
-                          
-                          <div>
-                            <p className="text-sm text-slate-500 dark:text-slate-400">{t('common.challengeView.participation', 'Participation')}</p>
-                            <p className="font-medium flex items-center text-slate-900 dark:text-white">
-                              <Users className="w-4 h-4 mr-2 text-slate-600 dark:text-slate-400" />
-                              {challenge.allowTeams 
-                                ? `${t('common.challengeView.teamsAllowed', 'Teams of up to')} ${challenge.maxTeamSize} ${t('common.challengeView.allowed', 'allowed')}` 
-                                : t('common.challengeView.individualOnly', 'Individual participation only')}
-                            </p>
-                          </div>
-                          
-                          <div>
-                            <p className="text-sm text-slate-500 dark:text-slate-400">{t('common.challengeView.status', 'Status')}</p>
-                            <p className="font-medium flex items-center text-slate-900 dark:text-white">
-                              <Clock className="w-4 h-4 mr-2 text-slate-600 dark:text-slate-400" />
-                              {challenge.daysLeft === null
-                                ? t('common.challengeView.noDeadline', 'No deadline')
-                                : challenge.daysLeft > 0 
-                                  ? `${challenge.daysLeft} ${t('common.challengeView.daysRemaining', 'days remaining')}` 
-                                  : t('common.challengeView.challengeEnded', 'Challenge ended')}
-                            </p>
-                          </div>
-                          
-                          <div>
-                            <p className="text-sm text-slate-500 dark:text-slate-400">{t('common.challengeView.categories', 'Categories')}</p>
-                            <div className="flex flex-wrap gap-1 mt-1">
-                              {challenge.categories.map(category => (
-                                <span key={category} className="px-2 py-1 rounded-md bg-muted text-foreground text-xs font-medium">
-                                  {category}
-                                </span>
-                              ))}
-                            </div>
-                          </div>
-                        </div>
-                      </div>
 
-                    </div>
-                  </div>
-                </TabsContent>
-                
-                <TabsContent value="details" className="p-4 sm:p-6 pt-6 sm:pt-8">
-                  <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8">
-                    <div className="lg:col-span-2 space-y-8">
-                      {challenge.requirements && (
-                        <div>
-                          <h3 className="text-xl font-semibold mb-4">{t('common.challengeView.requirements', 'Requirements')}</h3>
-                          <div className="prose max-w-none">
-                            {challenge.requirements.split('\n').map((paragraph, i) => (
-                              <p key={i} className="mb-4">{paragraph}</p>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-                      
-                      {challenge.evaluationCriteria && (
-                        <div>
-                          <h3 className="text-xl font-semibold mb-4">{t('common.challengeView.evaluationCriteria', 'Evaluation Criteria')}</h3>
-                          <div className="prose max-w-none">
-                            {challenge.evaluationCriteria.split('\n').map((paragraph, i) => (
-                              <p key={i} className="mb-4">{paragraph}</p>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-                      
-                      {challenge.judges && challenge.judges.length > 0 && (
-                        <div>
-                          <h3 className="text-xl font-semibold mb-4">{t('common.challengeView.judges', 'Judges')}</h3>
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            {challenge.judges.map((judge, index) => (
-                              <div key={index} className="flex items-start space-x-3 p-4 bg-muted/20 rounded-lg border border-border">
-                                <Avatar className="h-10 w-10">
-                                  <AvatarFallback className="bg-accent/10 text-accent dark:text-accent-400">{judge.name ? judge.name.charAt(0) : '?'}</AvatarFallback>
-                                </Avatar>
-                                <div>
-                                  <h4 className="font-medium text-foreground">{judge.name || t('common.challengeView.unknownJudge', 'Unknown Judge')}</h4>
-                                  <p className="text-sm text-muted-foreground">{judge.title || ''}</p>
-                                  {judge.organization && (
-                                    <p className="text-xs text-muted-foreground mt-1">{judge.organization}</p>
-                                  )}
-                                </div>
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                    
-                    <div>
-                      {challenge.termsAndConditions && (
-                        <div className="bg-muted/20 rounded-lg p-6 border border-border">
-                          <h4 className="text-lg font-semibold mb-4 text-foreground">{t('common.challengeView.termsConditions', 'Terms & Conditions')}</h4>
-                          <div className="text-sm text-muted-foreground prose max-w-none">
-                            <p>{challenge.termsAndConditions}</p>
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </TabsContent>
-                
-                <TabsContent value="timeline" className="p-4 sm:p-6 pt-6 sm:pt-8">
-                  <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8">
-                    <div className="lg:col-span-2">
-                      <h3 className="text-xl font-semibold mb-6">{t('common.challengeView.timeline', 'Challenge Timeline')}</h3>
-                      
-                      {challenge.timeline && challenge.timeline.length > 0 ? (
-                        <div className="relative">
-                          {/* Timeline connector line */}
-                          <div className="absolute h-full w-px bg-border left-4"></div>
-                          
-                          {/* Timeline items */}
-                          <div className="space-y-6">
-                            {/* Start date */}
-                            <div className="relative pl-12">
-                              <div className="absolute left-0 w-8 h-8 rounded-full bg-primary flex items-center justify-center">
-                                <Calendar className="h-4 w-4 text-white" />
-                              </div>
-                              <h4 className="font-medium">{t('common.challengeView.challengeLaunch', 'Challenge Launch')}</h4>
-                              <p className="text-sm text-muted-foreground">
-                                {challenge.createdAt && isValid(challenge.createdAt)
-                                  ? format(challenge.createdAt, 'MMMM d, yyyy')
-                                  : t('common.challengeView.dateNotAvailable', 'Date not available')}
-                              </p>
-                            </div>
-
-                            {/* Timeline phases */}
-                            {challenge.timeline.map((phase, index) => (
-                              <div key={index} className="relative pl-12">
-                                <div className="absolute left-0 w-8 h-8 rounded-full bg-muted flex items-center justify-center">
-                                  <BarChart2 className="h-4 w-4 text-muted-foreground" />
-                                </div>
-                                <h4 className="font-medium">{phase.phase}</h4>
-                                {phase.startDate && phase.endDate ? (
-                                  <p className="text-sm text-muted-foreground">
-                                    {isValid(new Date(phase.startDate)) && isValid(new Date(phase.endDate)) 
-                                      ? `${format(new Date(phase.startDate), 'MMM d')} - ${format(new Date(phase.endDate), 'MMM d, yyyy')}`
-                                      : t('common.challengeView.dateRangeNotAvailable', 'Date range not available')}
-                                  </p>
-                                ) : null}
-                              </div>
-                            ))}
-                            
-                            {/* End date */}
-                            <div className="relative pl-12">
-                              <div className="absolute left-0 w-8 h-8 rounded-full bg-green-500 flex items-center justify-center">
-                                <Trophy className="h-4 w-4 text-white" />
-                              </div>
-                              <h4 className="font-medium">{t('common.challengeView.winnersAnnouncedLabel', 'Winners Announced')}</h4>
-                              {challenge.timeline.length > 0 && 
-                               challenge.timeline[challenge.timeline.length - 1].endDate && 
-                               isValid(new Date(challenge.timeline[challenge.timeline.length - 1].endDate)) ? (
-                                <p className="text-sm text-muted-foreground">
-                                  After {format(new Date(challenge.timeline[challenge.timeline.length - 1].endDate), 'MMMM d, yyyy')}
-                                </p>
-                              ) : (
-                                <p className="text-sm text-muted-foreground">{t('common.challengeView.dateTbd', 'Date to be determined')}</p>
-                              )}
-                            </div>
-                          </div>
-                        </div>
-                      ) : (
-                        <div className="text-muted-foreground">{t('common.challengeView.noTimeline', 'No detailed timeline provided for this challenge.')}</div>
-                      )}
-                    </div>
-                    
-                    <div className="bg-muted/20 rounded-lg p-6 border border-border">
-                      <h4 className="text-lg font-semibold mb-4 text-foreground">{t('common.challengeView.importantDates', 'Important Dates')}</h4>
-                      <div className="space-y-4">                        
-                        <div>
-                          <p className="text-sm text-muted-foreground">{t('common.challengeView.submissionDeadline', 'Submission Deadline')}</p>
-                          <p className="font-medium text-foreground">
-                            {challenge.deadline && isValid(new Date(challenge.deadline))
-                              ? format(new Date(challenge.deadline), 'MMMM d, yyyy') 
-                              : t('common.challengeView.notSpecified', 'Not specified')}
-                          </p>
-                        </div>
-                        
-                        {challenge.timeline && challenge.timeline.map((phase, index) => (
-                          <div key={index}>
-                            <p className="text-sm text-muted-foreground">{phase.phase}</p>
-                            {phase.startDate && phase.endDate && 
-                             isValid(new Date(phase.startDate)) && isValid(new Date(phase.endDate)) ? (
-                              <p className="font-medium text-foreground">
-                                {format(new Date(phase.startDate), 'MMM d')} - {format(new Date(phase.endDate), 'MMM d, yyyy')}
-                              </p>
-                            ) : (
-                              <p className="font-medium text-foreground">{t('common.challengeView.dateTbdShort', 'Date TBD')}</p>
-                            )}
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                </TabsContent>
-                
-                <TabsContent value="prizes" className="p-4 sm:p-6 pt-6 sm:pt-8">
-                  <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8">
-                    <div className="lg:col-span-2">
-                      <h3 className="text-xl font-semibold mb-6">{t('common.challengeView.prizes', 'Prizes')}</h3>
-                      
-                      {/* Visual Prize Distribution (only tiers with a configured amount) */}
-                      {(challenge.prizeDistribution?.first > 0 || challenge.prizeDistribution?.second > 0 || challenge.prizeDistribution?.third > 0) && (
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
-                        {/* 1st Place */}
-                        {challenge.prizeDistribution?.first > 0 && (
-                        <div className="bg-gradient-to-b from-amber-50 to-amber-100 dark:from-amber-900/20 dark:to-amber-800/20 p-6 rounded-lg border border-amber-200 dark:border-amber-800/30 text-center">
-                          <div className="mx-auto w-16 h-16 bg-amber-400 dark:bg-amber-600 rounded-full flex items-center justify-center mb-4">
-                            <Trophy className="h-8 w-8 text-white" />
-                          </div>
-                          <h4 className="font-bold text-lg mb-1 text-foreground">{t('common.challengeView.firstPlace', '1st Place')}</h4>
-                          <p className="text-amber-800 dark:text-amber-300 font-bold text-xl">
-                            {formatCurrency(challenge.prizeDistribution.first, challenge.currency)}
-                          </p>
-                        </div>
-                        )}
-                        
-                        {/* 2nd Place */}
-                        {challenge.prizeDistribution?.second > 0 && (
-                        <div className="bg-gradient-to-b from-gray-50 to-gray-100 dark:from-gray-800/50 dark:to-gray-700/50 p-6 rounded-lg border border-gray-200 dark:border-gray-700 text-center">
-                          <div className="mx-auto w-16 h-16 bg-gray-400 dark:bg-gray-500 rounded-full flex items-center justify-center mb-4">
-                            <Award className="h-8 w-8 text-white" />
-                          </div>
-                          <h4 className="font-bold text-lg mb-1 text-foreground">{t('common.challengeView.secondPlace', '2nd Place')}</h4>
-                          <p className="text-gray-800 dark:text-gray-200 font-bold text-xl">
-                            {formatCurrency(challenge.prizeDistribution.second, challenge.currency)}
-                          </p>
-                        </div>
-                        )}
-                        
-                        {/* 3rd Place */}
-                        {challenge.prizeDistribution?.third > 0 && (
-                        <div className="bg-gradient-to-b from-amber-50/70 to-amber-100/70 dark:from-amber-900/10 dark:to-amber-800/10 p-6 rounded-lg border border-amber-200/70 dark:border-amber-800/20 text-center">
-                          <div className="mx-auto w-16 h-16 bg-amber-700 dark:bg-amber-500 rounded-full flex items-center justify-center mb-4">
-                            <Award className="h-8 w-8 text-white" />
-                          </div>
-                          <h4 className="font-bold text-lg mb-1 text-foreground">{t('common.challengeView.thirdPlace', '3rd Place')}</h4>
-                          <p className="text-amber-800 dark:text-amber-300 font-bold text-xl">
-                            {formatCurrency(challenge.prizeDistribution.third, challenge.currency)}
-                          </p>
-                        </div>
-                        )}
-                      </div>
-                      )}
-
-                      {/* Additional Prizes */}
-                      {challenge.prizeDistribution?.additional && challenge.prizeDistribution.additional.length > 0 && (
-                        <div className="mt-8 mb-8">
-                          <h4 className="text-lg font-semibold mb-4">{t('common.challengeView.specialPrizes', 'Special Prizes')}</h4>
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            {challenge.prizeDistribution.additional.map((prize, index) => (
-                              <div key={index} className="flex justify-between items-center bg-card shadow-sm border border-border p-4 rounded-lg">
-                                <div className="flex items-center">
-                                  <div className="w-10 h-10 rounded-full bg-accent/10 flex items-center justify-center text-accent dark:text-accent-400 mr-3">
-                                    <Award className="h-5 w-5" />
-                                  </div>
-                                  <span className="font-medium text-foreground">{prize.name || t('common.challengeView.specialPrize', 'Special Prize')}</span>
-                                </div>
-                                <span className="text-accent dark:text-accent-400 font-bold text-lg">{formatCurrency(Number(prize.amount || 0), challenge.currency)}</span>
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-                      
-                      {/* Non-monetary benefits */}
-                      {challenge.prize && (
-                        <div className="mt-8 bg-accent/5 p-6 rounded-lg border border-accent/20">
-                          <h4 className="text-lg font-semibold mb-3 flex items-center text-foreground">
-                            <BriefcaseBusiness className="h-5 w-5 mr-2 text-accent dark:text-accent-400" />
-                            {t('common.challengeView.additionalOpportunities', 'Additional Opportunities')}
-                          </h4>
-                        <div className="flex items-center">
-                            <svg className="h-4 w-4 text-accent dark:text-accent-400 mr-2" viewBox="0 0 20 20" fill="currentColor">
-                                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                            </svg>
-                            <p className="text-muted-foreground">{challenge.prize}</p>
-                        </div>
-                        </div>
-                      )}
-                    </div>
-                    
-                    <div>
-                      <div className="bg-muted/20 rounded-lg p-6 border border-border">
-                        <h4 className="text-lg font-semibold mb-4 text-foreground">{t('common.challengeView.totalPrizePool', 'Total Prize Pool')}</h4>
-                        <p className="text-3xl font-bold text-accent dark:text-accent-400">
-                          {formatCurrency(challenge.total_prize, challenge.currency)}
-                        </p>
-                        
-                        <div className="mt-6 pt-6 border-t border-border">
-                          <h4 className="font-medium mb-3 text-foreground">{t('common.challengeView.howPrizesAwarded', 'How prizes are awarded')}</h4>
-                          <p className="text-sm text-muted-foreground mb-4">
-                            {t('common.challengeView.prizesDistributed', 'Winners will be selected based on the evaluation criteria. Prizes will be distributed within 30 days of the winners announcement.')}
-                          </p>
-                        </div>
-                      </div>
-                      
-                      {challenge.deadline && isValid(new Date(challenge.deadline)) && (
-                        <div className="mt-6 bg-muted/20 rounded-lg p-6 border border-border">
-                          <h4 className="text-lg font-semibold mb-3 text-foreground">{t('common.challengeView.submissionDeadline', 'Submission Deadline')}</h4>
-                          <div className="flex items-center text-foreground">
-                            <CalendarDays className="h-5 w-5 mr-2 text-accent dark:text-accent-400" />
-                            <p className="font-medium">
-                              {format(new Date(challenge.deadline), 'MMMM d, yyyy')}
-                            </p>
-                          </div>
-                          {challenge.daysLeft === null ? null : challenge.daysLeft > 0 ? (
-                            <div className="mt-2 bg-green-100 dark:bg-green-900/20 text-green-800 dark:text-green-300 text-sm font-medium px-3 py-1 rounded-full inline-flex items-center">
-                              <Clock className="h-3.5 w-3.5 mr-1" />
-                              {challenge.daysLeft} {t('common.challengeView.daysLeftToSubmit', 'days left to submit')}
-                            </div>
-                          ) : (
-                            <div className="mt-2 bg-muted text-muted-foreground text-sm font-medium px-3 py-1 rounded-full inline-flex items-center">
-                              <Clock className="h-3.5 w-3.5 mr-1" />
-                              {t('common.challengeView.submissionEnded', 'Submission period ended')}
-                            </div>
-                          )}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </TabsContent>
-                
-                <TabsContent value="resources" className="p-4 sm:p-6 pt-6 sm:pt-8">
-                  <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8">
-                    <div className="lg:col-span-2">
-                      <h3 className="text-xl font-semibold mb-6">{t('common.challengeView.resources', 'Resources')}</h3>
-                      
-                      {challenge.resources && challenge.resources.length > 0 ? (
-                        <div className="space-y-4">
-                          {challenge.resources.map((resource, index) => (
-                            <div key={index} className="bg-card border border-border rounded-lg p-4 flex items-center justify-between">
-                              <div className="flex items-center">
-                                {resource.type === 'link' ? (
-                                  <Link2 className="h-5 w-5 mr-3 text-accent dark:text-accent-400" />
-                                ) : resource.type === 'api' ? (
-                                  <Copy className="h-5 w-5 mr-3 text-accent dark:text-accent-400" />
-                                ) : (
-                                    <Download className="h-5 w-5 mr-3 text-accent dark:text-accent-400" />
-                                )}
-                                <div>
-                                  <h4 className="font-medium text-foreground">{resource.title}</h4>
-                                  <p className="text-sm text-muted-foreground">{resource.type === 'link' ? t('common.challengeView.externalLink', 'External link') : t('common.challengeView.apiKey', 'API key')}</p>
-                                </div>
-                              </div>
-                              {resource.type === 'link' && (<Button variant="outline" size="sm" onClick={() => window.open(resource.link, '_blank')}>
-                                {t('common.challengeView.visit', 'Visit')}
-                              </Button>)}
-                                {resource.type === 'api' && (<Button variant="outline" size="sm" onClick={() => {
-                                    copyToClipboard(resource.link)
-                                    toast.success(t('common.challengeView.apiKeyCopied', 'API Key copied to clipboard'))
-                                    }}>
-                                    {t('common.challengeView.copyApiKey', 'Copy API Key')}
-                                    </Button>)}
-                            </div>
-                          ))}
-                        </div>
-                      ) : (
-                        <div className="text-muted-foreground">{t('common.challengeView.noResources', 'No resources have been provided for this challenge.')}</div>
-                      )}
-                      
-                      {challenge.faq && challenge.faq.length > 0 && (
-                        <div className="mt-10">
-                          <h3 className="text-xl font-semibold mb-6">{t('common.challengeView.frequentlyAskedQuestions', 'Frequently Asked Questions')}</h3>
-                          <div className="space-y-6">
-                            {challenge.faq.map((item, index) => (
-                              <div key={index} className="bg-card border border-border rounded-lg p-5">
-                                <h4 className="font-semibold text-lg mb-2 text-foreground">{item.question}</h4>
-                                <p className="text-muted-foreground">{item.answer}</p>
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                    
-                    <div>
-                      <div className="bg-muted/20 rounded-lg p-6 border border-border">
-                        <h4 className="text-lg font-semibold mb-4 text-foreground">{t('common.challengeView.needHelp', 'Need Help?')}</h4>
-                        <p className="text-muted-foreground mb-6">
-                          {t('common.challengeView.needHelpDesc', 'Have questions about this challenge or need technical assistance? Get in touch with the challenge organizers.')}
-                        </p>
-                        <Button variant="outline" className="w-full mb-3 border-border hover:bg-accent/5 text-foreground hover:text-accent"
-                          onClick={() => challenge.organizerWebsite && window.open(challenge.organizerWebsite, '_blank')}
-                          disabled={!challenge.organizerWebsite}
-                        >
-                          <Globe className="h-4 w-4 mr-2" />
-                          {t('common.challengeView.visitOrganizerWebsite', 'Visit Organizer Website')}
-                        </Button>
-                        <Button variant="outline" className="w-full border-border hover:bg-accent/5 text-foreground hover:text-accent"
-                          onClick={() => navigate('/help')}
-                        >
-                          {t('common.challengeView.contactSupport', 'Contact Support')}
-                        </Button>
-                      </div>
-                      
-                      {relatedChallenges.length > 0 && (
-                        <div className="mt-6 bg-muted/20 rounded-lg p-6 border border-border">
-                          <h4 className="text-lg font-semibold mb-4 text-foreground">{t('common.challengeView.similarChallenges', 'Similar Challenges')}</h4>
-                          <div className="space-y-4">
-                            {relatedChallenges.map(related => (
-                              <div 
-                                key={related.id} 
-                                className="flex items-start space-x-3 cursor-pointer hover:bg-accent/5 p-2 rounded-lg transition-colors"
-                                onClick={() => navigate(`/challenge/${related.id}`)}
-                              >
-                                <img 
-                                  src={related.image} 
-                                  alt={related.title}
-                                  className="w-14 h-14 rounded-md object-cover"
-                                />
-                                <div>
-                                  <h5 className="font-medium text-sm hover:text-accent transition-colors text-foreground">
-                                    {related.title}
-                                  </h5>
-                                  <p className="text-xs text-muted-foreground">{related.organizer}</p>
-                                  <p className="text-xs font-medium text-accent dark:text-accent-400">{related.prize}</p>
-                                </div>
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </TabsContent>
-                
-                {/* Winners Tab Content - Only shown when scores are released */}
-                {challenge.scoresReleased && challenge.awards && (
-                  <TabsContent value="winners" className="p-4 sm:p-6 pt-6 sm:pt-8">
-                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8">
-                      <div className="lg:col-span-2">
-                        <div className="flex items-center gap-2 mb-6">
-                          <Trophy className="h-6 w-6 text-amber-500" />
-                          <h3 className="text-xl font-semibold text-slate-900 dark:text-white">{t('common.challengeView.challengeWinners', 'Challenge Winners')}</h3>
-                        </div>
-                        
-                        {/* Top 3 Winners */}
-                        <div className="space-y-4 mb-8">
-                          {/* 1st Place */}
-                          {challenge.awards.first && (
-                            <div
-                              className={`flex items-center justify-between p-5 bg-gradient-to-r from-amber-50 to-amber-100 dark:from-amber-900/20 dark:to-amber-800/20 rounded-xl border border-amber-200 dark:border-amber-800/30 ${challenge.awards.first.projectId ? 'cursor-pointer hover:shadow-md hover:border-amber-300 dark:hover:border-amber-700 transition-all' : ''}`}
-                              onClick={() => challenge.awards.first.projectId && navigate(`/p/${challenge.awards.first.projectId}`)}
-                            >
-                              <div className="flex items-center gap-4">
-                                <div className="w-12 h-12 bg-amber-400 dark:bg-amber-500 text-white rounded-full flex items-center justify-center font-bold text-lg shadow-lg">
-                                  1st
-                                </div>
-                                <div>
-                                  <p className="font-semibold text-lg text-slate-900 dark:text-white">{challenge.awards.first.projectTitle}</p>
-                                  <div className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400">
-                                    {challenge.awards.first.participantType === 'team' ? (
-                                      <Users className="h-4 w-4" />
-                                    ) : (
-                                      <User className="h-4 w-4" />
-                                    )}
-                                    <span>{challenge.awards.first.participantName || 'Anonymous'}</span>
-                                  </div>
-                                </div>
-                              </div>
-                              <div className="flex items-center gap-3">
-                                <div className="text-right">
-                                  {challenge.awards.first.score != null && (
-                                    <Badge className="bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300 border-0 mb-1">
-                                      <Star className="h-3 w-3 mr-1 fill-current" />
-                                      {challenge.awards.first.score}/100
-                                    </Badge>
-                                  )}
-                                  <p className="font-bold text-xl text-emerald-600 dark:text-emerald-400">
-                                    {formatCurrency(challenge.awards.first.prize || 0, challenge.currency)}
-                                  </p>
-                                </div>
-                                {challenge.awards.first.projectId && <ArrowRight className="h-5 w-5 text-amber-500" />}
-                              </div>
-                            </div>
-                          )}
-                          
-                          {/* 2nd Place */}
-                          {challenge.awards.second && (
-                            <div
-                              className={`flex items-center justify-between p-5 bg-gradient-to-r from-slate-50 to-slate-100 dark:from-slate-800 dark:to-slate-800/50 rounded-xl border border-slate-200 dark:border-slate-700 ${challenge.awards.second.projectId ? 'cursor-pointer hover:shadow-md hover:border-slate-300 dark:hover:border-slate-600 transition-all' : ''}`}
-                              onClick={() => challenge.awards.second.projectId && navigate(`/p/${challenge.awards.second.projectId}`)}
-                            >
-                              <div className="flex items-center gap-4">
-                                <div className="w-12 h-12 bg-slate-400 dark:bg-slate-500 text-white rounded-full flex items-center justify-center font-bold text-lg shadow-lg">
-                                  2nd
-                                </div>
-                                <div>
-                                  <p className="font-semibold text-lg text-slate-900 dark:text-white">{challenge.awards.second.projectTitle}</p>
-                                  <div className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400">
-                                    {challenge.awards.second.participantType === 'team' ? (
-                                      <Users className="h-4 w-4" />
-                                    ) : (
-                                      <User className="h-4 w-4" />
-                                    )}
-                                    <span>{challenge.awards.second.participantName || 'Anonymous'}</span>
-                                  </div>
-                                </div>
-                              </div>
-                              <div className="flex items-center gap-3">
-                                <div className="text-right">
-                                  {challenge.awards.second.score != null && (
-                                    <Badge className="bg-muted text-foreground border-0 mb-1">
-                                      <Star className="h-3 w-3 mr-1 fill-current" />
-                                      {challenge.awards.second.score}/100
-                                    </Badge>
-                                  )}
-                                  <p className="font-bold text-xl text-emerald-600 dark:text-emerald-400">
-                                    {formatCurrency(challenge.awards.second.prize || 0, challenge.currency)}
-                                  </p>
-                                </div>
-                                {challenge.awards.second.projectId && <ArrowRight className="h-5 w-5 text-muted-foreground" />}
-                              </div>
-                            </div>
-                          )}
-                          
-                          {/* 3rd Place */}
-                          {challenge.awards.third && (
-                            <div
-                              className={`flex items-center justify-between p-5 bg-gradient-to-r from-orange-50 to-orange-100 dark:from-orange-900/10 dark:to-orange-800/10 rounded-xl border border-orange-200 dark:border-orange-800/30 ${challenge.awards.third.projectId ? 'cursor-pointer hover:shadow-md hover:border-orange-300 dark:hover:border-orange-700 transition-all' : ''}`}
-                              onClick={() => challenge.awards.third.projectId && navigate(`/p/${challenge.awards.third.projectId}`)}
-                            >
-                              <div className="flex items-center gap-4">
-                                <div className="w-12 h-12 bg-orange-400 dark:bg-orange-500 text-white rounded-full flex items-center justify-center font-bold text-lg shadow-lg">
-                                  3rd
-                                </div>
-                                <div>
-                                  <p className="font-semibold text-lg text-slate-900 dark:text-white">{challenge.awards.third.projectTitle}</p>
-                                  <div className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400">
-                                    {challenge.awards.third.participantType === 'team' ? (
-                                      <Users className="h-4 w-4" />
-                                    ) : (
-                                      <User className="h-4 w-4" />
-                                    )}
-                                    <span>{challenge.awards.third.participantName || 'Anonymous'}</span>
-                                  </div>
-                                </div>
-                              </div>
-                              <div className="flex items-center gap-3">
-                                <div className="text-right">
-                                  {challenge.awards.third.score != null && (
-                                    <Badge className="bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-300 border-0 mb-1">
-                                      <Star className="h-3 w-3 mr-1 fill-current" />
-                                      {challenge.awards.third.score}/100
-                                    </Badge>
-                                  )}
-                                  <p className="font-bold text-xl text-emerald-600 dark:text-emerald-400">
-                                    {formatCurrency(challenge.awards.third.prize || 0, challenge.currency)}
-                                  </p>
-                                </div>
-                                {challenge.awards.third.projectId && <ArrowRight className="h-5 w-5 text-orange-400" />}
-                              </div>
-                            </div>
-                          )}
-                        </div>
-                        
-                        {/* Special Awards */}
-                        {challenge.awards.specialAwards && challenge.awards.specialAwards.length > 0 && (
-                          <div>
-                            <div className="flex items-center gap-2 mb-4">
-                              <Award className="h-5 w-5 text-purple-500" />
-                              <h4 className="text-lg font-semibold text-slate-900 dark:text-white">{t('common.challengeView.specialAwards', 'Special Awards')}</h4>
-                            </div>
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                              {challenge.awards.specialAwards.map((award: any, index: number) => (
-                                <div
-                                  key={index}
-                                  className={`p-4 bg-purple-50 dark:bg-purple-900/10 rounded-lg border border-purple-200 dark:border-purple-800/30 ${award.projectId ? 'cursor-pointer hover:shadow-md hover:border-purple-300 dark:hover:border-purple-700 transition-all' : ''}`}
-                                  onClick={() => award.projectId && navigate(`/p/${award.projectId}`)}
-                                >
-                                  <div className="flex items-center justify-between mb-2">
-                                    <div className="flex items-center gap-2">
-                                      <Award className="h-4 w-4 text-purple-500" />
-                                      <span className="font-semibold text-purple-700 dark:text-purple-300">{award.awardName}</span>
-                                    </div>
-                                    {award.projectId && <ArrowRight className="h-4 w-4 text-purple-400" />}
-                                  </div>
-                                  <p className="font-medium text-slate-900 dark:text-white">{award.projectTitle}</p>
-                                  <div className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400 mt-1">
-                                    {award.participantType === 'team' ? (
-                                      <Users className="h-3 w-3" />
-                                    ) : (
-                                      <User className="h-3 w-3" />
-                                    )}
-                                    <span>{award.participantName || 'Anonymous'}</span>
-                                  </div>
-                                  <p className="font-bold text-emerald-600 dark:text-emerald-400 mt-2">
-                                    {formatCurrency(award.prize || 0, challenge.currency)}
-                                  </p>
-                                </div>
-                              ))}
-                            </div>
-                          </div>
-                        )}
-                      </div>
-                      
-                      {/* Sidebar */}
-                      <div>
-                        <div className="bg-muted/20 rounded-lg p-6 border border-border">
-                          <h4 className="text-lg font-semibold mb-4 text-slate-900 dark:text-white">{t('common.challengeView.resultsSummary', 'Results Summary')}</h4>
-                          <div className="space-y-4">
-                            {challenge.scoresReleasedAt && (
-                            <div>
-                              <p className="text-sm text-slate-500 dark:text-slate-400">{t('common.challengeView.resultsAnnounced', 'Results Announced')}</p>
-                              <p className="font-medium text-slate-900 dark:text-white">
-                                {format(challenge.scoresReleasedAt, 'MMMM d, yyyy')}
-                              </p>
-                            </div>
-                            )}
-                            <div>
-                              <p className="text-sm text-slate-500 dark:text-slate-400">{t('common.challengeView.totalPrizePool', 'Total Prize Pool')}</p>
-                              <p className="font-bold text-xl text-emerald-600 dark:text-emerald-400">
-                                {formatCurrency(challenge.total_prize || 0, challenge.currency)}
-                              </p>
-                            </div>
-                            <div>
-                              <p className="text-sm text-slate-500 dark:text-slate-400">{t('common.challengeView.totalParticipants', 'Total Participants')}</p>
-                              <p className="font-medium text-slate-900 dark:text-white">
-                                {challenge.participants} {t('common.challengeView.participants', 'participants')}
-                              </p>
-                            </div>
-                          </div>
-                        </div>
-                        
-                        <div className="mt-4 bg-amber-50 dark:bg-amber-900/10 rounded-lg p-4 border border-amber-200 dark:border-amber-800/30">
-                          <p className="text-sm text-amber-800 dark:text-amber-300">
-                            {t('common.challengeView.congratulations', 'Congratulations to all winners! Prize distribution will be completed within 30 days.')}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                  </TabsContent>
+                {canJoin && !user && (
+                  <p className="mt-4 text-sm leading-6 text-site-body text-pretty">
+                    {t('common.site.challenge.signInNote', 'You will be asked to sign in before you join.')}
+                  </p>
                 )}
-              </Tabs>
+              </SiteCard>
+            </aside>
+          </div>
+        </Section>
+
+        {/* Phone action bar: same handler and conditions as the join button in the side card */}
+        {canJoin && (
+          <div className="sticky bottom-0 z-30 border-t border-site-hairline bg-site-canvas px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 lg:hidden">
+            <div className="flex items-center justify-between gap-4">
+              <div className="min-w-0">
+                <p className="truncate text-sm font-medium tabular-nums text-site-ink">{countdownLabel}</p>
+                <p className="truncate text-sm text-site-body tabular-nums">{prizeLabel}</p>
+              </div>
+              <PillButton className="h-11 shrink-0" onClick={() => { handleAddChallenge(challenge.id); }} loading={isJoining}>
+                {t('common.site.challenge.join', 'Join challenge')}
+              </PillButton>
             </div>
           </div>
-        </div>
+        )}
       </div>
-      
-      {/* Team Join Modal */}
+
+      {/* Team join dialog */}
       {showTeamJoinModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <div className="bg-card border border-border shadow-sm rounded-lg p-6 w-full max-w-md">
-            <h3 className="text-lg font-semibold text-slate-900 dark:text-white mb-4">
-              {t('common.challengeView.joinAsTeamTitle', 'Join Challenge as Team')}
-            </h3>
-            <p className="text-sm text-slate-600 dark:text-slate-400 mb-6">
+        // check-site-ignore: fixed dark scrim behind the dialog in both themes
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0e1012]/70 p-4">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="team-join-title"
+            className="max-h-[calc(100vh-2rem)] w-full max-w-md overflow-y-auto rounded-card border border-site-hairline bg-site-card p-6 text-site-ink shadow-site-lg md:p-8"
+          >
+            <h2 id="team-join-title" className="site-h4">
+              {t('common.site.challenge.teamDialogTitle', 'Join as a team')}
+            </h2>
+            <p className="mt-2 text-site-body">
               {t('common.challengeView.joinAsTeamDesc', 'Select a team to join this challenge together.')}
             </p>
-            
-            <div className="space-y-3 mb-6">
-              {userTeams.map(team => (
-                <div 
-                  key={team.id}
-                  className="p-3 border border-border rounded-lg cursor-pointer hover:bg-muted"
-                  onClick={() => handleJoinAsTeam(team.id)}
-                >
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <h4 className="font-medium text-slate-900 dark:text-white">{team.name}</h4>
-                      <p className="text-sm text-slate-500 dark:text-slate-400">
+
+            <ul className="mt-6 space-y-3">
+              {userTeams.map((team) => (
+                <li key={team.id}>
+                  <button
+                    type="button"
+                    aria-busy={isJoining || undefined}
+                    className="flex w-full items-center justify-between gap-4 rounded-field border border-site-hairline p-4 text-left transition-colors duration-150 hover:border-site-ink/30 hover:bg-site-ink/[0.03]"
+                    onClick={() => handleJoinAsTeam(team.id)}
+                  >
+                    <span className="min-w-0">
+                      <span className="block font-medium text-site-ink [overflow-wrap:anywhere]">{team.name}</span>
+                      <span className="mt-0.5 block text-sm tabular-nums text-site-body">
                         {team.currentMembers}/{team.maxMembers} {t('common.challengeView.members', 'members')}
-                      </p>
-                    </div>
-                    <Button size="sm" disabled={isJoining}>
+                      </span>
+                    </span>
+                    <span
+                      className={cn(
+                        'inline-flex h-9 shrink-0 items-center rounded-full bg-site-accent px-4 text-sm font-medium text-site-on-accent',
+                        isJoining && 'opacity-60',
+                      )}
+                    >
                       {isJoining ? t('common.challengeView.joining', 'Joining...') : t('common.challengeView.join', 'Join')}
-                    </Button>
-                  </div>
-                </div>
+                    </span>
+                  </button>
+                </li>
               ))}
-            </div>
-            
-            <div className="flex gap-3">
-              <Button 
-                variant="outline" 
-                onClick={() => setShowTeamJoinModal(false)}
-                className="flex-1"
-              >
-                {t('common.challengeView.cancel', 'Cancel')}
-              </Button>
-            </div>
+            </ul>
+
+            <PillButton variant="outline" className="mt-6 w-full" onClick={() => setShowTeamJoinModal(false)}>
+              {t('common.challengeView.cancel', 'Cancel')}
+            </PillButton>
           </div>
         </div>
       )}
+    </SitePage>
+  );
+}
+
+/** Long text from the record: one paragraph per line, 16/28, never wider than 65 characters. */
+function Prose({ text, className }: { text: string; className?: string }) {
+  return (
+    <div className={cn('max-w-[65ch] space-y-4 text-base leading-7 text-site-body text-pretty [overflow-wrap:anywhere]', className)}>
+      {String(text)
+        .split('\n')
+        .filter((paragraph) => paragraph.trim())
+        .map((paragraph, i) => (
+          <p key={i}>{paragraph}</p>
+        ))}
     </div>
   );
 }
 
-// Skeleton loader for the challenge view
+/** Mono label over a value, for the key facts rows. */
+function Fact({ label, children }: { label: ReactNode; children: ReactNode }) {
+  return (
+    <div className="min-w-0">
+      <MonoLabel as="dt">{label}</MonoLabel>
+      <dd className="mt-1.5 line-clamp-2 text-lg font-semibold leading-6 tabular-nums text-site-ink [overflow-wrap:anywhere]">{children}</dd>
+    </div>
+  );
+}
+
+/** One step on the vertical hairline timeline. */
+function TimelineItem({ date, title, strong = false }: { date: ReactNode; title: ReactNode; strong?: boolean }) {
+  return (
+    <li className="relative pb-7 pl-7 last:pb-0">
+      <span
+        className={cn(
+          'absolute -left-[5px] top-1 size-[9px] rounded-full ring-4 ring-site-card',
+          strong ? 'bg-site-ink' : 'border border-site-body bg-site-card',
+        )}
+        aria-hidden="true"
+      />
+      {date && <p className="site-mono tabular-nums text-site-body">{date}</p>}
+      <p className="mt-1 font-medium text-site-ink [overflow-wrap:anywhere]">{title}</p>
+    </li>
+  );
+}
+
+/** Label and date on one hairline row. */
+function DateRow({ label, children }: { label: ReactNode; children: ReactNode }) {
+  return (
+    <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-t border-site-hairline py-3.5">
+      <dt className="min-w-0 text-site-body [overflow-wrap:anywhere]">{label}</dt>
+      <dd className="site-mono tabular-nums text-site-ink">{children}</dd>
+    </div>
+  );
+}
+
+// Skeleton loader: same header panel, tab row, content cards and side card as the loaded page
 const ChallengeSkeleton = () => (
-  <div className="pt-16"> {/* Add padding top to account for the fixed header */}
-    {/* Header skeleton */}
-    <div className="w-full h-48 sm:h-56 md:h-72 bg-muted animate-pulse relative mb-10">
-      <div className="absolute inset-0 flex items-center justify-center">
-        <div className="container mx-auto px-4 text-center">
-          <Skeleton className="h-8 sm:h-10 md:h-12 w-3/4 max-w-2xl mx-auto mb-4 bg-muted" />
-          <div className="flex justify-center gap-2 sm:gap-3 mb-4 sm:mb-6">
-            <Skeleton className="h-5 sm:h-6 w-16 sm:w-20 bg-muted" />
-            <Skeleton className="h-5 sm:h-6 w-20 sm:w-24 bg-muted" />
-            <Skeleton className="h-5 sm:h-6 w-12 sm:w-16 bg-muted" />
-          </div>
-          <div className="flex justify-center gap-3 sm:gap-4">
-            <Skeleton className="h-3 sm:h-4 w-24 sm:w-32 bg-muted" />
-            <Skeleton className="h-3 sm:h-4 w-20 sm:w-28 bg-muted" />
-            <Skeleton className="h-3 sm:h-4 w-32 sm:w-40 bg-muted" />
-          </div>
-        </div>
+  <div role="status" aria-label="Loading">
+    <Section flush className="pt-4 md:pt-6">
+      <div className="mb-3 flex h-10 items-center">
+        <Shimmer className="h-4 w-28" />
       </div>
-    </div>
-    
-    {/* Content skeleton */}
-    <div className="container mx-auto px-4 mt-10">
-      <div className="bg-card rounded-t-xl border border-border shadow-lg">
-        <div className="p-4 sm:p-6 border-b border-border">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="flex items-center">
-              <Skeleton className="w-10 h-10 sm:w-12 sm:h-12 rounded-full mr-3 sm:mr-4" />
-              <div>
-                <Skeleton className="h-3 w-16 sm:w-20 mb-1" />
-                <Skeleton className="h-4 sm:h-5 w-32 sm:w-40" />
+      <Panel>
+        <div className="p-6 md:p-10">
+          <div className="flex gap-2">
+            <Shimmer className="h-6 w-16 rounded-full" />
+            <Shimmer className="h-6 w-24 rounded-full" />
+          </div>
+          <Shimmer className="mt-5 h-9 w-11/12 max-w-2xl md:h-12" />
+          <Shimmer className="mt-3 h-9 w-2/3 max-w-md md:hidden" />
+          <div className="mt-6 flex items-center gap-3">
+            <Shimmer className="size-10 rounded-full" />
+            <Shimmer className="h-4 w-48" />
+          </div>
+          <div className="mt-8 grid grid-cols-2 gap-x-6 gap-y-6 border-t border-site-hairline pt-6 md:grid-cols-4 md:pt-8">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <div key={i}>
+                <Shimmer className="h-3 w-20" />
+                <Shimmer className="mt-2.5 h-5 w-24" />
               </div>
+            ))}
+          </div>
+        </div>
+      </Panel>
+    </Section>
+
+    <Section flush className="mt-6 pb-16 md:mt-8 md:pb-24">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-8">
+        <div className="min-w-0 space-y-6">
+          <div className="flex gap-2 overflow-hidden py-1">
+            {['w-24', 'w-20', 'w-24', 'w-20', 'w-28'].map((width, i) => (
+              <Shimmer key={i} className={cn('h-10 shrink-0 rounded-full', width)} />
+            ))}
+          </div>
+          <div className="rounded-card border border-site-hairline bg-site-card p-6 md:p-8">
+            <Shimmer className="h-6 w-32" />
+            <div className="mt-6 max-w-[65ch] space-y-3">
+              <Shimmer className="h-4 w-full" />
+              <Shimmer className="h-4 w-full" />
+              <Shimmer className="h-4 w-3/4" />
+              <Shimmer className="h-4 w-full" />
+              <Shimmer className="h-4 w-5/6" />
+              <Shimmer className="h-4 w-1/2" />
             </div>
-            <div className="flex flex-col sm:flex-row gap-2 sm:gap-2 w-full sm:w-auto">
-              <Skeleton className="h-9 w-full sm:w-24" />
-              <Skeleton className="h-9 w-full sm:w-24" />
-              <Skeleton className="h-9 w-full sm:w-32" />
+          </div>
+          <div className="rounded-card border border-site-hairline bg-site-card p-6 md:p-8">
+            <Shimmer className="h-6 w-36" />
+            <div className="mt-5 flex flex-wrap gap-2">
+              {['w-20', 'w-24', 'w-28', 'w-16', 'w-24'].map((width, i) => (
+                <Shimmer key={i} className={cn('h-8 rounded-full', width)} />
+              ))}
             </div>
           </div>
         </div>
-        
-        <div className="px-4 sm:px-6 border-b border-border">
-          <div className="flex gap-2 sm:gap-6 py-3 sm:py-4 overflow-x-auto">
-            <Skeleton className="h-6 sm:h-6 w-16 sm:w-20 flex-shrink-0" />
-            <Skeleton className="h-6 sm:h-6 w-20 sm:w-32 flex-shrink-0" />
-            <Skeleton className="h-6 sm:h-6 w-16 sm:w-24 flex-shrink-0" />
-            <Skeleton className="h-6 sm:h-6 w-16 sm:w-20 flex-shrink-0" />
-            <Skeleton className="h-6 sm:h-6 w-20 sm:w-28 flex-shrink-0" />
-          </div>
-        </div>
-        
-        <div className="p-4 sm:p-6">
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8">
-            <div className="lg:col-span-2 space-y-6">
-              <Skeleton className="h-6 sm:h-8 w-32 sm:w-48 mb-4" />
-              <Skeleton className="h-4 w-full" />
-              <Skeleton className="h-4 w-full" />
-              <Skeleton className="h-4 w-3/4" />
-              <Skeleton className="h-4 w-full" />
-              <Skeleton className="h-4 w-5/6" />
-              
-              <div className="pt-4">
-                <Skeleton className="h-6 sm:h-8 w-32 sm:w-48 mb-4" />
-                <div className="flex flex-wrap gap-2">
-                  <Skeleton className="h-6 sm:h-8 w-16 sm:w-20" />
-                  <Skeleton className="h-6 sm:h-8 w-20 sm:w-24" />
-                  <Skeleton className="h-6 sm:h-8 w-24 sm:w-28" />
-                  <Skeleton className="h-6 sm:h-8 w-12 sm:w-16" />
-                  <Skeleton className="h-6 sm:h-8 w-20 sm:w-24" />
-                </div>
-              </div>
-            </div>
-            
-            <div>
-              <Skeleton className="h-48 sm:h-64 w-full rounded-lg mb-6" />
-              <Skeleton className="h-8 sm:h-10 w-full rounded" />
-            </div>
+
+        <div className="order-first min-w-0 lg:order-none">
+          <div className="rounded-card border border-site-hairline bg-site-card p-6 md:p-8">
+            <Shimmer className="h-3 w-20" />
+            <Shimmer className="mt-3 h-10 w-32" />
+            <Shimmer className="mt-4 h-4 w-56 max-w-full" />
+            <Shimmer className="mt-6 hidden h-12 w-full rounded-full lg:block" />
+            <Shimmer className="mt-6 h-12 w-full rounded-full lg:mt-3" />
           </div>
         </div>
       </div>
-    </div>
-    
-    {/* Bottom Action Bar Skeleton */}
-    <div className="fixed bottom-0 left-0 right-0 bg-background border-t border-border p-4 flex justify-center z-10">
-      <div className="container flex justify-between items-center">
-        <Skeleton className="h-6 w-48" />
-        <Skeleton className="h-10 w-36" />
-      </div>
-    </div>
+    </Section>
   </div>
 );
