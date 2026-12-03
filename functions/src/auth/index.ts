@@ -12,6 +12,20 @@ import { v4 as uuidv4 } from "uuid";
 // Define the secret for the Firebase Web API key
 const webApiKey = defineSecret("WEB_API_KEY");
 
+/**
+ * Resolve the caller's uid from the verified auth context.
+ * A uid sent by the client is only accepted if it matches the caller.
+ */
+function requireCallerUid(request: { auth?: { uid: string } }, claimedUid?: string): string {
+  if (!request.auth) {
+    throw new HttpsError("unauthenticated", "User must be authenticated.");
+  }
+  if (claimedUid && claimedUid !== request.auth.uid) {
+    throw new HttpsError("permission-denied", "You can only access your own account.");
+  }
+  return request.auth.uid;
+}
+
 interface SignUpData {
   email: string;
   uid: string;
@@ -42,10 +56,19 @@ interface CreateStaffData {
  */
 export const signUp = onCall({ region: config.region }, async (request) => {
   const data = request.data as SignUpData;
-  
+
+  // SECURITY: signup only ever applies to the caller's own account
+  data.uid = requireCallerUid(request, data.uid);
+  const authEmail = (request.auth?.token?.email as string | undefined) || data.email;
+  data.email = authEmail;
+
   // Validate required fields
   validateRequired(data, ["email", "uid", "firstName", "lastName", "userType"]);
-  
+
+  if (data.userType !== "participant" && data.userType !== "partner") {
+    throw new HttpsError("invalid-argument", "Invalid user type.");
+  }
+
   // Validate email format
   if (!isValidEmail(data.email)) {
     throw new Error("Invalid email format");
@@ -58,7 +81,13 @@ export const signUp = onCall({ region: config.region }, async (request) => {
   
   const db = admin.firestore();
   const timestamp = new Date().toISOString();
-  
+
+  // Never overwrite an existing account
+  const existingUser = await db.collection(config.collections.users).doc(data.uid).get();
+  if (existingUser.exists) {
+    throw new HttpsError("already-exists", "This account has already been set up.");
+  }
+
   try {
     let organizationId: string | undefined;
     
@@ -131,7 +160,7 @@ export const signUp = onCall({ region: config.region }, async (request) => {
         userId: data.uid,
         firstName: sanitizeString(data.firstName),
         lastName: sanitizeString(data.lastName),
-        email: data.email,
+        // No email or phone here: profiles are publicly readable
         photo: "",
         title: "",
         location: "",
@@ -173,6 +202,9 @@ export const signUp = onCall({ region: config.region }, async (request) => {
     console.error("Error in signUp:", error);
     
     // Return user-friendly error messages
+    if (error instanceof HttpsError) {
+      throw error;
+    }
     if (error instanceof Error) {
       throw new HttpsError("internal", error.message);
     }
@@ -185,10 +217,10 @@ export const signUp = onCall({ region: config.region }, async (request) => {
  * Call this after signInWithEmailAndPassword to get user profile
  */
 export const signIn = onCall({ region: config.region }, async (request) => {
-  const data = request.data as SignInData;
-  
-  // Validate required fields
-  validateRequired(data, ["uid"]);
+  const data = (request.data || {}) as SignInData;
+
+  // SECURITY: only the signed-in user's own data
+  data.uid = requireCallerUid(request, data.uid);
   
   const db = admin.firestore();
   
@@ -229,7 +261,7 @@ export const signIn = onCall({ region: config.region }, async (request) => {
         profileData = {
           firstName: profile?.firstName,
           lastName: profile?.lastName,
-          phone: profile?.phone,
+          phone: userData.phone ?? profile?.phone,
           fieldType: profile?.fieldType,
           photo: profile?.photo,
         };
@@ -300,9 +332,10 @@ export const signIn = onCall({ region: config.region }, async (request) => {
  * Call this after signInWithEmailAndPassword for admin users
  */
 export const adminSignIn = onCall({ region: config.region }, async (request) => {
-  const data = request.data as SignInData;
-  
-  validateRequired(data, ["uid"]);
+  const data = (request.data || {}) as SignInData;
+
+  // SECURITY: only the signed-in user's own account
+  data.uid = requireCallerUid(request, data.uid);
   
   const db = admin.firestore();
   
@@ -394,7 +427,7 @@ export const getUser = onCall({ region: config.region }, async (request) => {
         profileData = {
           firstName: profile?.firstName,
           lastName: profile?.lastName,
-          phone: profile?.phone,
+          phone: userData.phone ?? profile?.phone,
           photo: profile?.photo,
           title: profile?.title,
           location: profile?.location,
