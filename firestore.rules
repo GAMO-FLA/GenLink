@@ -216,12 +216,23 @@ service cloud.firestore {
                      exists(/databases/$(database)/documents/teams/$(request.resource.data.teamId)/members/$(request.auth.uid)))) &&
                    request.resource.data.userId == request.auth.uid;
       
-      // Allow updating your own submissions, team submissions where you're a member, or by challenge organizers (partners)
+      // Allow updating your own submissions, team submissions where you're a member, or by challenge organizers (partners).
+      // Participants can never re-point a submission (challengeId/teamId fixed) or touch review fields.
       allow update: if request.auth != null && (
-                   (request.resource.data.userId == request.auth.uid &&
-                    resource.data.userId == request.auth.uid) ||
-                   (request.resource.data.teamId != null &&
-                    exists(/databases/$(database)/documents/teams/$(request.resource.data.teamId)/members/$(request.auth.uid))) ||
+                   // Individual submission: owner only
+                   (resource.data.userId == request.auth.uid &&
+                    resource.data.get('teamId', null) == null &&
+                    request.resource.data.userId == request.auth.uid &&
+                    request.resource.data.challengeId == resource.data.challengeId &&
+                    request.resource.data.get('teamId', null) == null &&
+                    !request.resource.data.diff(resource.data).affectedKeys().hasAny(['score', 'feedback', 'reviewedAt', 'reviewedBy'])) ||
+                   // Team submission: members of the team already on the submission; submitter may only become yourself
+                   (resource.data.get('teamId', null) != null &&
+                    exists(/databases/$(database)/documents/teams/$(resource.data.teamId)/members/$(request.auth.uid)) &&
+                    request.resource.data.teamId == resource.data.teamId &&
+                    request.resource.data.challengeId == resource.data.challengeId &&
+                    (request.resource.data.userId == resource.data.userId || request.resource.data.userId == request.auth.uid) &&
+                    !request.resource.data.diff(resource.data).affectedKeys().hasAny(['score', 'feedback', 'reviewedAt', 'reviewedBy'])) ||
                    // Allow challenge organizers (partners) or admins to update submissions for their challenges
                    ((isChallengeOrganizer(resource.data.challengeId) || isAdmin()) &&
                     // Ensure critical fields don't change - only review fields can be updated
