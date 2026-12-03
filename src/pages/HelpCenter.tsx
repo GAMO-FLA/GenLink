@@ -40,6 +40,7 @@ import {
   Award,
   Star,
   FileText,
+  X,
 } from "lucide-react";
 import SupportChat from "@/components/support/SupportChat";
 
@@ -51,6 +52,30 @@ const HelpCenter = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [isChatOpen, setIsChatOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<string | null>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  const resultsRef = useRef<HTMLDivElement>(null);
+
+  const clearSearch = () => {
+    setSearchQuery("");
+    searchInputRef.current?.focus();
+  };
+
+  // Arrow keys move between the search field and its results; Escape clears.
+  const handleSearchKeys = (e: React.KeyboardEvent) => {
+    if (e.key === "Escape" && searchQuery) {
+      e.preventDefault();
+      clearSearch();
+      return;
+    }
+    if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+    const options = Array.from(resultsRef.current?.querySelectorAll<HTMLButtonElement>("button") ?? []);
+    if (options.length === 0) return;
+    e.preventDefault();
+    const index = options.indexOf(document.activeElement as HTMLButtonElement);
+    const next = e.key === "ArrowDown" ? index + 1 : index - 1;
+    if (next < 0) searchInputRef.current?.focus();
+    else options[Math.min(next, options.length - 1)].focus();
+  };
 
   // User Guide content (icons fixed, text from i18n)
   const guideIcons = [UserPlus, Search, Users, Code, Upload, Award];
@@ -241,12 +266,13 @@ const HelpCenter = () => {
             </Lede>
           </div>
 
-          <div className="relative mx-auto mt-10 max-w-2xl" role="search">
+          <div className="relative mx-auto mt-10 max-w-2xl" role="search" onKeyDown={handleSearchKeys}>
             <Search
               className="pointer-events-none absolute left-5 top-1/2 z-10 size-5 -translate-y-1/2 text-site-body"
               aria-hidden="true"
             />
             <SiteInput
+              ref={searchInputRef}
               type="search"
               inputMode="search"
               autoComplete="off"
@@ -254,12 +280,22 @@ const HelpCenter = () => {
               placeholder={t('common.helpCenter.searchPlaceholder', 'Search for help articles...')}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="h-[52px] rounded-full pl-[52px] pr-5 shadow-site [&::-webkit-search-cancel-button]:appearance-none"
+              className="h-[52px] rounded-full pl-[52px] pr-14 shadow-site [&::-webkit-search-cancel-button]:appearance-none"
             />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={clearSearch}
+                aria-label={t('common.site.help.clearSearch', 'Clear search')}
+                className="absolute right-1.5 top-1/2 z-10 flex size-10 -translate-y-1/2 items-center justify-center rounded-full text-site-body transition-colors duration-150 hover:bg-site-ink/[0.06] hover:text-site-ink"
+              >
+                <X className="size-4" aria-hidden="true" />
+              </button>
+            )}
 
             {/* Search results */}
             {searchResults && searchResults.length > 0 && (
-              <div className="absolute inset-x-0 top-full z-30 mt-2 max-h-96 overflow-y-auto rounded-card border border-site-hairline bg-site-card p-2 text-left shadow-site-lg dark:border-site-ink/20">
+              <div ref={resultsRef} className="absolute inset-x-0 top-full z-30 mt-2 max-h-96 overflow-y-auto rounded-card border border-site-hairline bg-site-card p-2 text-left shadow-site-lg dark:border-site-ink/20">
                 <MonoLabel as="p" className="px-3 py-2 tabular-nums" aria-live="polite">
                   {searchResults.length} {searchResults.length !== 1 ? t('common.helpCenter.resultsFound', 'results found') : t('common.helpCenter.resultFound', 'result found')}
                 </MonoLabel>
@@ -292,9 +328,15 @@ const HelpCenter = () => {
                 <p className="break-words text-sm text-site-body">
                   {t('common.helpCenter.noResultsPrefix', 'No results for')} "{searchQuery}"
                 </p>
-                <PillButton variant="ghost" size="sm" onClick={() => setIsChatOpen(true)} className="mt-3">
-                  {t('common.helpCenter.contactSupport', 'Contact Support')}
-                </PillButton>
+                {user ? (
+                  <PillButton variant="ghost" size="sm" onClick={() => setIsChatOpen(true)} className="mt-3 h-10">
+                    {t('common.helpCenter.contactSupport', 'Contact Support')}
+                  </PillButton>
+                ) : (
+                  <PillButton asChild variant="ghost" size="sm" className="mt-3 h-10">
+                    <Link to="/signin?redirect=/help">{t('common.helpCenter.signInToGetSupport', 'Sign In to Get Support')}</Link>
+                  </PillButton>
+                )}
               </div>
             )}
           </div>

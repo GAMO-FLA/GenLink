@@ -110,7 +110,7 @@ const Organizers = () => {
               <h1 className="site-h1 !text-[#131619]">
                 {t('common.site.organizers.hero.title', 'Turn hard problems into working solutions')}
               </h1>
-              <p className="site-lede mt-6 max-w-xl !text-[#3d3a35]">
+              <p className="site-lede mt-6 max-w-md text-pretty !text-[#3d3a35]">
                 {t('common.organizers.hero.subtitle', 'Host challenges and hackathons. Reach the builders who can solve them.')}
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
@@ -174,7 +174,7 @@ const Organizers = () => {
               >
                 <MockCard className="rounded-tl-[20px] border-b-0 border-r-0 p-5 sm:p-7">
                   <div className="flex items-center justify-between gap-3">
-                    <p className="text-lg font-semibold">{t('common.site.organizers.mock.newChallenge', 'New challenge')}</p>
+                    <p className="min-w-0 text-base font-semibold sm:text-lg">{t('common.site.organizers.mock.newChallenge', 'New challenge')}</p>
                     <StatusTag>{t('common.site.organizers.mock.draft', 'Draft')}</StatusTag>
                   </div>
                   <div className="mt-5 grid gap-4 sm:grid-cols-2">
@@ -240,7 +240,7 @@ const Organizers = () => {
                     ))}
                   </div>
                   <div className="mt-7 flex items-center justify-between gap-3">
-                    <p className="text-lg font-semibold">{t('common.site.organizers.mock.submissions', 'Submissions')}</p>
+                    <p className="min-w-0 text-base font-semibold sm:text-lg">{t('common.site.organizers.mock.submissions', 'Submissions')}</p>
                     <StatusTag>{example}</StatusTag>
                   </div>
                   <div className="mt-2 divide-y divide-site-hairline">
@@ -250,10 +250,10 @@ const Organizers = () => {
                       { name: t('common.site.organizers.mock.solo', 'Solo entry'), tag: t('common.site.organizers.mock.draft', 'Draft'), tone: 'neutral' as const },
                     ].map((s) => (
                       <div key={s.name} className="flex items-center gap-3 py-3.5">
-                        <span className="size-8 shrink-0 rounded-full bg-site-sunken" />
+                        <span className="hidden size-8 shrink-0 rounded-full bg-site-sunken min-[360px]:block" />
                         <div className="min-w-0 flex-1">
                           <p className="truncate text-sm font-medium">{s.name}</p>
-                          <p className="truncate text-xs text-site-body">{t('common.site.organizers.mock.projectLine', 'Project, demo and links')}</p>
+                          <p className="hidden truncate text-xs text-site-body sm:block">{t('common.site.organizers.mock.projectLine', 'Project, demo and links')}</p>
                         </div>
                         <StatusTag tone={s.tone}>{s.tag}</StatusTag>
                       </div>
@@ -266,34 +266,37 @@ const Organizers = () => {
                 step="03"
                 gradient="ocean"
                 name={t('common.site.organizers.judge.name', 'Judge it')}
-                body={t('common.site.organizers.judge.body', "Score each submission against your criteria and release the results when you are ready. Prizes go to the winners' GenLink wallets.")}
+                body={t('common.site.organizers.judge.text', "Give each submission a score out of 100 and written feedback, then release the results when you are ready. Prizes go to the winners' GenLink wallets.")}
                 items={[
-                  t('common.site.organizers.judge.item1', 'Scoring against your own criteria'),
+                  t('common.site.organizers.judge.scoreItem', 'A score and written feedback for each entry'),
                   t('common.site.organizers.judge.item2', 'Results released on your call'),
                   t('common.site.organizers.judge.item3', 'First, second, third and special awards'),
                 ]}
               >
                 <MockCard className="rounded-tl-[20px] border-b-0 border-r-0 p-5 sm:p-7">
                   <div className="flex items-center justify-between gap-3">
-                    <p className="text-lg font-semibold">{t('common.site.organizers.mock.scorecard', 'Scorecard')}</p>
+                    <p className="min-w-0 text-base font-semibold sm:text-lg">{t('common.site.organizers.mock.review', 'Review')}</p>
                     <StatusTag>{example}</StatusTag>
                   </div>
-                  <div className="mt-5 space-y-5">
-                    {[
-                      { label: t('common.site.organizers.mock.criterion1', 'Criterion one'), score: 8 },
-                      { label: t('common.site.organizers.mock.criterion2', 'Criterion two'), score: 6 },
-                      { label: t('common.site.organizers.mock.criterion3', 'Criterion three'), score: 9 },
-                    ].map((c) => (
-                      <div key={c.label}>
-                        <div className="flex items-baseline justify-between gap-4 text-sm">
-                          <span className="min-w-0 truncate text-site-body">{c.label}</span>
-                          <span className="shrink-0 font-medium tabular-nums">{c.score}/10</span>
-                        </div>
-                        <div className="mt-2 h-2 overflow-hidden rounded-full bg-site-sunken">
-                          <div className="h-full rounded-full bg-site-ink" style={{ width: `${c.score * 10}%` }} />
-                        </div>
-                      </div>
-                    ))}
+                  <div className="mt-5 flex items-center gap-3">
+                    <span className="size-10 shrink-0 rounded-full bg-site-sunken" />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-medium">{t('common.site.organizers.mock.teamA', 'Team A')}</p>
+                      <p className="truncate text-xs text-site-body">{t('common.site.organizers.mock.projectLine', 'Project, demo and links')}</p>
+                    </div>
+                  </div>
+                  <div className="mt-6 flex items-end justify-between gap-4">
+                    <MonoLabel as="p">{t('common.site.organizers.mock.score', 'Score')}</MonoLabel>
+                    <p className="text-4xl font-semibold leading-none tracking-tight tabular-nums">
+                      86<span className="text-base font-medium tracking-normal text-site-body">/100</span>
+                    </p>
+                  </div>
+                  <div className="mt-3 h-2 overflow-hidden rounded-full bg-site-sunken">
+                    <div className="h-full w-[86%] rounded-full bg-site-ink" />
+                  </div>
+                  <MonoLabel as="p" className="mt-6">{t('common.site.organizers.mock.feedback', 'Feedback')}</MonoLabel>
+                  <div className="mt-2 rounded-field border border-site-hairline px-3.5 py-2.5 text-sm leading-6 text-site-body">
+                    {t('common.site.organizers.mock.feedbackBody', 'Your notes for the team, measured against the criteria in your brief.')}
                   </div>
                   <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-site-hairline py-5">
                     <p className="text-sm text-site-body">{t('common.site.organizers.mock.resultsHint', 'Results stay hidden until you release them.')}</p>
