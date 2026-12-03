@@ -28,7 +28,7 @@ const Index = () => {
         t('common.site.home.pathBuildersItem3', 'Made in Kigali'),
       ],
       actions: [{ to: '/signup', label: t('common.site.home.pathBuildersCta', 'Join GenLink') }],
-      art: 'linear-gradient(135deg, #ffd23f 0%, #c9e6f6 50%, #8b6bff 100%)',
+      art: 'linear-gradient(135deg, #7fe3d3 0%, #c9e6f6 50%, #8b6bff 100%)',
     },
     {
       label: t('common.site.home.pathOrgsLabel', 'For organizations'),

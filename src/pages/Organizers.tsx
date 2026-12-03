@@ -13,9 +13,9 @@ const SIGNUP_PARTNER = '/signup?type=partner';
 /** Hero wash: the blossom panel re-tinted yellow and green so this page does not repeat the home hero. */
 const HERO_WASH = {
   background:
-    'radial-gradient(110% 80% at 0% 0%, #fff1b8 0%, transparent 60%), ' +
+    'radial-gradient(110% 80% at 0% 0%, #d9f5ee 0%, transparent 60%), ' +
     'radial-gradient(90% 80% at 100% 0%, #e4dcff 0%, transparent 65%), ' +
-    'linear-gradient(180deg, #fbefb9 0%, #f1e6cf 50%, #cfead9 82%, #b9e6e4 100%)',
+    'linear-gradient(180deg, #e3f1fb 0%, #e6eef6 50%, #cfead9 82%, #b9e6e4 100%)',
 };
 
 /** White product card that sits inside a gradient panel. */

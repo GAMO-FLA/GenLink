@@ -12,13 +12,13 @@ import { EducationScene, EnergyScene, FarmingScene, HealthScene, LogisticsScene,
 export type SceneKey = 'education' | 'health' | 'energy' | 'farming' | 'mobileMoney' | 'water' | 'logistics';
 
 const SCENES: Record<SceneKey, { Scene: ComponentType; background: string }> = {
-  education: { Scene: EducationScene, background: 'linear-gradient(135deg, #ffd23f 0%, #c9e6f6 50%, #8b6bff 100%)' },
-  energy: { Scene: EnergyScene, background: 'linear-gradient(215deg, #1f8fff 0%, #8fd3ff 48%, #ffe27a 100%)' },
+  education: { Scene: EducationScene, background: 'linear-gradient(135deg, #7fe3d3 0%, #c9e6f6 50%, #8b6bff 100%)' },
+  energy: { Scene: EnergyScene, background: 'linear-gradient(215deg, #1f8fff 0%, #8fd3ff 48%, #c6f3ea 100%)' },
   water: { Scene: WaterScene, background: 'linear-gradient(180deg, #8fd3ff 0%, #c4c2ff 58%, #e9e4ff 100%)' },
   health: { Scene: HealthScene, background: 'linear-gradient(200deg, #19e0c7 0%, #1f8fff 55%, #3b2bd6 100%)' },
-  farming: { Scene: FarmingScene, background: 'linear-gradient(150deg, #f6e56b 0%, #9be36a 50%, #2fc98f 100%)' },
+  farming: { Scene: FarmingScene, background: 'linear-gradient(150deg, #c3f0b0 0%, #9be36a 50%, #2fc98f 100%)' },
   mobileMoney: { Scene: MobileMoneyScene, background: 'linear-gradient(160deg, #cdb8ff 0%, #b9c8ff 55%, #cdf3ea 100%)' },
-  logistics: { Scene: LogisticsScene, background: 'linear-gradient(160deg, #ffe27a 0%, #a8e6cf 48%, #6aa0ff 100%)' },
+  logistics: { Scene: LogisticsScene, background: 'linear-gradient(160deg, #c4b5ff 0%, #a8e6cf 48%, #6aa0ff 100%)' },
 };
 
 const SCENE_KEYS = Object.keys(SCENES) as SceneKey[];

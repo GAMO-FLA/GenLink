@@ -401,11 +401,11 @@
   }
 
   .site-gradient-sunrise {
-    background: linear-gradient(120deg, #ffe27a 0%, #c9e6f6 52%, #8b6bff 100%);
+    background: linear-gradient(120deg, #9fe8da 0%, #c9e6f6 52%, #8b6bff 100%);
   }
 
   .site-gradient-meadow {
-    background: linear-gradient(120deg, #f6e56b 0%, #c9e86a 45%, #6fd6a0 100%);
+    background: linear-gradient(120deg, #c3f0b0 0%, #8fe0a8 45%, #4fcf9f 100%);
   }
 
   .site-gradient-ocean {
@@ -420,7 +420,7 @@
     background:
       radial-gradient(120% 80% at 0% 0%, #e4dcff 0%, transparent 60%),
       radial-gradient(90% 70% at 100% 10%, #e3d7f7 0%, transparent 65%),
-      linear-gradient(180deg, #e8e0fb 0%, #d9e6ee 55%, #bfe6ea 78%, #f3e2a0 100%);
+      linear-gradient(180deg, #e8e0fb 0%, #d9e6ee 55%, #bfe6ea 78%, #d6f3ec 100%);
   }
 
   /* Giant footer wordmark: one word in three colour fields, sunk below the page edge. */

@@ -100,10 +100,10 @@ export function HeroCollage({ className }: { className?: string }) {
       onPointerLeave={onLeave}
     >
       {/* Back layer */}
-      <Tile box={[0, 5, 38, 45]} z={2} order={1} tilt={-2} depth={8} {...shared} background="linear-gradient(135deg, #ffd23f 0%, #c9e6f6 50%, #8b6bff 100%)">
+      <Tile box={[0, 5, 38, 45]} z={2} order={1} tilt={-2} depth={8} {...shared} background="linear-gradient(135deg, #7fe3d3 0%, #c9e6f6 50%, #8b6bff 100%)">
         <EducationScene />
       </Tile>
-      <Tile box={[62, 7, 38, 45]} z={2} order={2} tilt={2} depth={8} {...shared} background="linear-gradient(215deg, #1f8fff 0%, #8fd3ff 48%, #ffe27a 100%)">
+      <Tile box={[62, 7, 38, 45]} z={2} order={2} tilt={2} depth={8} {...shared} background="linear-gradient(215deg, #1f8fff 0%, #8fd3ff 48%, #c6f3ea 100%)">
         <EnergyScene />
       </Tile>
       <Tile box={[31, 63, 38, 37]} z={6} order={3} tilt={-1.5} depth={16} {...shared} background="linear-gradient(180deg, #8fd3ff 0%, #c4c2ff 58%, #e9e4ff 100%)">
@@ -114,7 +114,7 @@ export function HeroCollage({ className }: { className?: string }) {
       <Tile box={[31, 0, 38, 42]} z={4} order={4} tilt={1} depth={12} {...shared} background="linear-gradient(200deg, #19e0c7 0%, #1f8fff 55%, #3b2bd6 100%)">
         <HealthScene />
       </Tile>
-      <Tile box={[1, 51, 38, 44]} z={5} order={5} tilt={1.5} depth={14} {...shared} background="linear-gradient(150deg, #f6e56b 0%, #9be36a 50%, #2fc98f 100%)">
+      <Tile box={[1, 51, 38, 44]} z={5} order={5} tilt={1.5} depth={14} {...shared} background="linear-gradient(150deg, #c3f0b0 0%, #9be36a 50%, #2fc98f 100%)">
         <FarmingScene />
       </Tile>
       <Tile box={[61, 53, 38, 44]} z={5} order={6} tilt={-2} depth={14} {...shared} background="linear-gradient(160deg, #cdb8ff 0%, #b9c8ff 55%, #cdf3ea 100%)">
@@ -122,7 +122,7 @@ export function HeroCollage({ className }: { className?: string }) {
       </Tile>
 
       {/* Front */}
-      <Tile box={[31, 36, 38, 31]} z={8} order={7} tilt={-1} depth={22} {...shared} className="rounded-[4cqw]" background="linear-gradient(160deg, #ffe27a 0%, #a8e6cf 48%, #6aa0ff 100%)">
+      <Tile box={[31, 36, 38, 31]} z={8} order={7} tilt={-1} depth={22} {...shared} className="rounded-[4cqw]" background="linear-gradient(160deg, #c4b5ff 0%, #a8e6cf 48%, #6aa0ff 100%)">
         <LogisticsScene />
       </Tile>
     </div>

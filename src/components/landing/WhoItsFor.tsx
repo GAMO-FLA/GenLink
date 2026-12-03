@@ -42,8 +42,8 @@ export function WhoItsFor() {
         t('common.site.home.whoParticipantsPointProfile', 'A profile for your skills and badges'),
         t('common.site.home.whoParticipantsPoint3', 'Prizes credited to your wallet'),
       ],
-      art: 'linear-gradient(140deg, #ffd23f 0%, #c9e6f6 50%, #8b6bff 100%)',
-      wash: 'radial-gradient(120% 90% at 0% 0%, #fff3c4 0%, #f1ecff 55%, #ebe5ff 100%)',
+      art: 'linear-gradient(140deg, #7fe3d3 0%, #c9e6f6 50%, #8b6bff 100%)',
+      wash: 'radial-gradient(120% 90% at 0% 0%, #dff6f1 0%, #f1ecff 55%, #ebe5ff 100%)',
       figure: <BuilderScene />,
     },
     {
@@ -82,8 +82,8 @@ export function WhoItsFor() {
         t('common.site.home.whoTeamsPoint2', 'A chat for every team'),
         t('common.site.home.whoTeamsPoint3', 'Team prizes go to a team wallet'),
       ],
-      art: 'linear-gradient(140deg, #f6e56b 0%, #9be36a 48%, #2fc98f 100%)',
-      wash: 'radial-gradient(120% 90% at 0% 0%, #fbf6cf 0%, #e8f7d8 55%, #daf3e8 100%)',
+      art: 'linear-gradient(140deg, #c3f0b0 0%, #9be36a 48%, #2fc98f 100%)',
+      wash: 'radial-gradient(120% 90% at 0% 0%, #e6f8ee 0%, #e8f7d8 55%, #daf3e8 100%)',
       figure: <TeamScene />,
     },
   ];

@@ -42,7 +42,7 @@ export const Hero = () => {
             </PillButton>
           </div>
         </div>
-        <HeroCollage className="order-first mx-auto max-w-[400px] lg:order-none lg:-my-6 lg:max-w-[660px]" />
+        <HeroCollage className="order-first mx-auto max-w-[360px] lg:order-none lg:my-10 lg:max-w-[520px]" />
       </Panel>
     </Section>
   );
