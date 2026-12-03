@@ -9,6 +9,14 @@ import { Link } from 'react-router-dom';
 import FeaturedChallenges from '@/components/FeaturedChallenges';
 import FeaturedProjects from '@/components/FeaturedProjects';
 import RecentWinners from '@/components/RecentWinners';
+import { AudienceSplit } from '@/components/landing/AudienceSplit';
+import { HowItWorks } from '@/components/landing/HowItWorks';
+import { PlatformFeatures } from '@/components/landing/PlatformFeatures';
+import { ChallengeThemes } from '@/components/landing/ChallengeThemes';
+import { OrganizersTeaser } from '@/components/landing/OrganizersTeaser';
+import { WhyGenLink } from '@/components/landing/WhyGenLink';
+import { LandingFAQ } from '@/components/landing/LandingFAQ';
+import { SHOW_LIVE_DATA } from '@/config/features';
 import { useI18n } from '@/contexts/I18nContext';
 
 const Index = () => {
@@ -18,17 +26,26 @@ const Index = () => {
     <div className="min-h-screen bg-background">
       <Header />
       <Hero />
-      <Partners />
-      
-      {/* Featured Hackathons Section */}
-      <FeaturedChallenges />
 
-      {/* Featured Projects Section */}
-      <FeaturedProjects />
+      {/* Data sections are kept but only shown once SHOW_LIVE_DATA is on (src/config/features.ts) */}
+      {SHOW_LIVE_DATA && <Partners />}
 
-      {/* Recent Winners Section (real awards from completed challenges) */}
-      <RecentWinners />
+      <AudienceSplit />
+      <HowItWorks />
 
+      {SHOW_LIVE_DATA && <FeaturedChallenges />}
+
+      <PlatformFeatures />
+
+      {SHOW_LIVE_DATA && <FeaturedProjects />}
+
+      <ChallengeThemes />
+      <OrganizersTeaser />
+
+      {SHOW_LIVE_DATA && <RecentWinners />}
+
+      <WhyGenLink />
+      <LandingFAQ />
       {/* Call to Action Section */}
       <section className="relative py-24 bg-background overflow-hidden">
         {/* Minimal Background */}

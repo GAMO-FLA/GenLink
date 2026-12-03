@@ -8,6 +8,7 @@ import { doc, getDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { PublicStats } from '@/types/stats';
 import { useI18n } from '@/contexts/I18nContext';
+import { SHOW_LIVE_DATA } from '@/config/features';
 
 const CountUpAnimation = ({ end, duration = 2, suffix = "" }) => {
   const [count, setCount] = useState(0);
@@ -61,7 +62,7 @@ export const Hero = () => {
       }
     };
 
-    fetchPublicStats();
+    if (SHOW_LIVE_DATA) fetchPublicStats();
   }, []);
 
   // Get stat values with fallbacks
@@ -149,7 +150,8 @@ export const Hero = () => {
                 </Link>
               </div>
 
-              {/* Stats */}
+              {/* Stats (only with live data) */}
+              {SHOW_LIVE_DATA && (
               <div
                 className="flex flex-col sm:flex-row gap-8 justify-center items-center pt-12"
               >
@@ -205,6 +207,7 @@ export const Hero = () => {
                   </div>
                 </motion.div>
               </div>
+              )}
             </div>
           </div>
         </div>
