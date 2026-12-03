@@ -515,6 +515,12 @@ export const featuresTranslations: Record<SupportedLanguage, Record<string, unkn
   },
   fr: {
     challengeView: {
+      joined: 'Inscrit',
+      linkCopied: 'Lien du défi copié\u00a0!',
+      challengeClosed: "Ce défi n'accepte plus de participants",
+      invitationRequired: 'Il vous faut une invitation pour rejoindre ce défi privé',
+      privateChallengeNoAccess: "Ce défi est privé et accessible uniquement sur invitation. Contactez l'organisateur pour demander l'accès.",
+      privateChallengeSignIn: 'Ce défi est privé. Connectez-vous pour vérifier si vous y avez accès.',
       backToChallenges: 'Retour aux défis',
       challengeNotFound: 'Défi introuvable',
       challengeNotFoundDesc: 'Le défi que vous recherchez n\'existe pas ou a été supprimé.',
@@ -900,6 +906,8 @@ export const featuresTranslations: Record<SupportedLanguage, Record<string, unkn
       },
     },
     projectShowcase: {
+      draft: 'Brouillon',
+      linkCopied: 'Lien du projet copié\u00a0!',
       backToProjects: 'Retour aux projets',
       projectNotFound: 'Projet introuvable',
       anonymous: 'Anonyme',

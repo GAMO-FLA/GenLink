@@ -40,6 +40,9 @@ export const challengesPageTranslations: Record<SupportedLanguage, Record<string
   },
   fr: {
     challenges: {
+      status: 'Statut',
+      noDeadline: 'Sans date limite',
+      uncategorized: 'Sans catégorie',
       title: 'Défis',
       yourChallenges: 'Vos défis',
       manageTrackSubtitle: "Gérez et suivez vos défis d'innovation",

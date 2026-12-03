@@ -294,6 +294,8 @@ export const teamsPageTranslations: Record<SupportedLanguage, Record<string, unk
   },
   fr: {
     teams: {
+      title: 'Équipes',
+      failedToLoadTeams: 'Échec du chargement des équipes. Veuillez réessayer.',
       createTeam: 'Créer une équipe',
       searchTeamsPlaceholder: 'Rechercher par nom, défi, tags...',
       availability: 'Disponibilité',

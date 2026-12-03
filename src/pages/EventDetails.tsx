@@ -287,6 +287,13 @@ const EventDetails = () => {
   const fillPercent = event.maxAttendees ? Math.min(100, Math.round((event.attendees / event.maxAttendees) * 100)) : 0;
   const organizerName = event.organizerName || event.organizer;
 
+  // Same labels as the event cards in the community list.
+  const typeLabel =
+    event.type === 'In-Person' ? t('common.events.inPerson', 'In-Person')
+    : event.type === 'Online' ? t('common.events.online', 'Online')
+    : event.type === 'Hybrid' ? t('common.events.hybrid', 'Hybrid')
+    : event.type;
+
   const getEventIcon = () => {
     switch (event.type) {
       case 'Online':
@@ -333,7 +340,7 @@ const EventDetails = () => {
               {event.type && (
                 <StatusTag>
                   {getEventIcon()}
-                  {event.type}
+                  {typeLabel}
                 </StatusTag>
               )}
               {isPast && <StatusTag>{t('common.site.event.past', 'Past event')}</StatusTag>}
@@ -365,7 +372,7 @@ const EventDetails = () => {
                 </dd>
               </div>
               <Fact label={t('common.eventDetails.time', 'Time')}>{event.time}</Fact>
-              <Fact label={t('common.eventDetails.format', 'Format')}>{event.type}</Fact>
+              <Fact label={t('common.eventDetails.format', 'Format')}>{typeLabel}</Fact>
               {/* As before the redesign, the location of an online event (often a meeting link) is not shown. */}
               {event.type !== 'Online' && event.location && (
                 <Fact label={t('common.site.event.place', 'Place')} className="col-span-2 min-w-0">{event.location}</Fact>

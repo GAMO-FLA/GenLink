@@ -97,6 +97,14 @@ export const eventsPageTranslations: Record<SupportedLanguage, Record<string, un
   },
   fr: {
     events: {
+      title: 'Événements',
+      upcoming: 'À venir',
+      workshop: 'Atelier',
+      hackathon: 'Hackathon',
+      meetup: 'Rencontre',
+      conference: 'Conférence',
+      networking: 'Réseautage',
+      failedToLoadEvents: 'Échec du chargement des événements. Veuillez réessayer.',
       createEvent: 'Créer un événement',
       createNewEvent: 'Créer un nouvel événement',
       editEvent: "Modifier l'événement",
