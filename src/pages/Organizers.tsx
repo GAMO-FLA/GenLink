@@ -123,11 +123,11 @@ const Organizers = () => {
               </div>
             </div>
 
-            <DriftGroup className="relative order-first pb-20 sm:pb-0 lg:order-none">
+            <DriftGroup className="relative order-first pb-20 sm:pb-32 lg:order-none lg:pb-0">
               {/* Three scene cards in front of the brief. They may cover its text on purpose; the top-left stays clear. */}
               <SceneTile scene="energy" className="absolute -top-14 right-2 z-20 size-24 rotate-6 sm:-top-14 sm:right-4 sm:size-40 lg:-right-[100px] lg:-top-[118px] lg:size-48" tilt={6} order={0} depth={10} />
-              <SceneTile scene="logistics" className="absolute bottom-0 left-2 z-20 size-24 rotate-6 sm:-bottom-10 sm:left-4 sm:size-40 lg:-bottom-[110px] lg:-left-[110px] lg:size-56" tilt={6} order={1} depth={14} />
-              <SceneTile scene="farming" className="absolute bottom-0 right-2 z-20 size-24 -rotate-6 sm:-bottom-10 sm:right-4 sm:size-40 lg:-bottom-[110px] lg:-right-[90px] lg:size-56" tilt={-6} order={2} depth={14} />
+              <SceneTile scene="logistics" className="absolute bottom-0 left-2 z-20 size-24 rotate-6 sm:bottom-0 sm:left-4 sm:size-36 lg:-bottom-[110px] lg:-left-[110px] lg:size-56" tilt={6} order={1} depth={14} />
+              <SceneTile scene="farming" className="absolute bottom-0 right-2 z-20 size-24 -rotate-6 sm:bottom-0 sm:right-4 sm:size-36 lg:-bottom-[110px] lg:-right-[90px] lg:size-56" tilt={-6} order={2} depth={14} />
               <MockCard className="relative rounded-card p-6 sm:p-7">
               <div className="flex items-center justify-between gap-3">
                 <MonoLabel>{t('common.site.organizers.mock.briefLabel', 'Challenge brief')}</MonoLabel>

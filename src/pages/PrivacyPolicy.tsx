@@ -69,7 +69,7 @@ const PrivacyPolicy = () => {
   return (
     <LegalLayout
       label="Privacy Policy"
-      title="How GenLink Handles Your Data"
+      title="How GenLink handles your data"
       intro="This policy explains what information we process, why we process it, and the controls available to you while using GenLink."
       dateLine={`Effective date: ${effectiveDate}`}
       highlights={privacyCards}

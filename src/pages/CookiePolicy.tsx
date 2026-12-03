@@ -88,12 +88,36 @@ const CookiePolicy = () => {
               'Strictly necessary items are always used because the service cannot work without them. Everything else is optional and only used if you agree. We do not use advertising or marketing cookies.'
             )}
           </p>
-          {/* The table scrolls inside this box on narrow screens; the page itself never does. */}
+          {/* Phones: one card per item, so nothing is cut off or needs sideways scrolling. */}
+          <ul className="mt-6 space-y-3 md:hidden" aria-label={t('common.cookies.tableCaption', 'Cookies and similar storage used by GenLink')}>
+            {COOKIE_ITEMS.map((item) => (
+              <li key={item.id} className="rounded-field border border-site-hairline bg-site-card p-4 text-sm leading-5 text-site-body">
+                <p className="break-words font-mono text-xs leading-5 text-site-ink">{item.name}</p>
+                <p className="mt-2">{t(`common.cookies.items.${item.id}.purpose`, item.purpose)}</p>
+                <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 border-t border-site-hairline pt-3">
+                  {(
+                    [
+                      ['colProvider', 'Provider', item.provider],
+                      ['colDuration', 'Duration', item.duration],
+                      ['colType', 'Type', item.type],
+                      ['colCategory', 'Category', categoryLabel(item.category, t)],
+                    ] as const
+                  ).map(([key, label, value]) => (
+                    <div key={key} className="min-w-0">
+                      <dt className="site-mono text-[11px] text-site-body">{t(`common.cookies.${key}`, label)}</dt>
+                      <dd className="mt-0.5 break-words text-site-ink">{value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </li>
+            ))}
+          </ul>
+          {/* Wider screens: the full table, which scrolls inside this box if it must; the page itself never does. */}
           <div
             role="region"
             aria-label={t('common.cookies.tableCaption', 'Cookies and similar storage used by GenLink')}
             tabIndex={0}
-            className="mt-6 overflow-x-auto rounded-field border border-site-hairline bg-site-card"
+            className="mt-6 hidden overflow-x-auto rounded-field border border-site-hairline bg-site-card md:block"
           >
             <table className="w-full min-w-[720px] border-collapse text-left text-sm leading-5">
               <caption className="sr-only">

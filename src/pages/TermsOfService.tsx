@@ -69,7 +69,7 @@ const TermsOfService = () => {
   return (
     <LegalLayout
       label="Terms of Service"
-      title="Clear Rules For Building Together"
+      title="Clear rules for building together"
       intro="These terms define how GenLink should be used across challenges, community participation, project sharing, support channels, and team collaboration."
       dateLine={`Effective date: ${effectiveDate}`}
       highlights={highlights}

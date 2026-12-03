@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
-import { CornerScenes, Heading, MonoLabel, Panel, PillButton, Section, SitePage } from '@/components/site';
+import { CornerScenes, Heading, MonoLabel, Panel, PanelScene, PillButton, Section, SitePage } from '@/components/site';
 import { useAuth } from '@/contexts/AuthContext';
 import { useI18n } from '@/contexts/I18nContext';
 import { SHOW_LIVE_DATA } from '@/config/features';
@@ -27,6 +27,7 @@ function ComingSoon() {
       <Section flush className="w-full py-24">
         <Panel gradient="blossom" className="px-6 py-20 text-center md:py-28">
           <CornerScenes scenes={['water', 'logistics', 'education', 'farming']} />
+          <PanelScene scene="water" />
           <MonoLabel as="p" className="relative text-[#131619]/70">
             {t('common.site.comingSoon.eyebrow', 'Not open yet')}
           </MonoLabel>

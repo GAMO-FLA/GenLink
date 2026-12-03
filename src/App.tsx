@@ -24,6 +24,7 @@ import ChallengeView from '@/pages/ChallengeView';
 import VerifyAction from '@/pages/VerifyAction';
 import EmailVerification from '@/pages/EmailVerification';
 import Onboarding from '@/pages/Onboarding';
+import NotFound from '@/pages/NotFound';
 import UserProfile from '@/pages/UserProfile';
 import TeamDetails from '@/pages/TeamDetails';
 import EventDetails from '@/pages/EventDetails';
@@ -206,6 +207,7 @@ function App() {
                     </AdminRoute>
                   }
                 />
+                <Route path="*" element={<NotFound />} />
               </Routes>
               <Toaster />
             </Router>

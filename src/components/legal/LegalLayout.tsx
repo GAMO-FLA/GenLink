@@ -151,7 +151,7 @@ export const LegalLayout = ({ label, title, intro, dateLine, highlights, section
             <div className="divide-y divide-site-hairline">
               {sections.map((section) => (
                 <section key={section.id} aria-labelledby={section.id} className="py-10 first:pt-8 lg:first:pt-6">
-                  <h2 id={section.id} className="site-h4 max-w-[65ch]">
+                  <h2 id={section.id} className="site-h4 max-w-[65ch] !leading-[1.3]">
                     {section.title}
                   </h2>
                   <div className="mt-4">{section.content}</div>

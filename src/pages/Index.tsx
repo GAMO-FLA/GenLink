@@ -7,7 +7,7 @@ import FeaturedProjects from '@/components/FeaturedProjects';
 import RecentWinners from '@/components/RecentWinners';
 import { FeatureRows } from '@/components/landing/FeatureRows';
 import { WhoItsFor } from '@/components/landing/WhoItsFor';
-import { CornerScenes, HairlineList, Heading, Lede, MonoLabel, Panel, PillButton, Section, SiteCard, SiteFAQ, SitePage } from '@/components/site';
+import { CornerScenes, HairlineList, PanelScene, Heading, Lede, MonoLabel, Panel, PillButton, Section, SiteCard, SiteFAQ, SitePage } from '@/components/site';
 import { SHOW_LIVE_DATA } from '@/config/features';
 import { useI18n } from '@/contexts/I18nContext';
 
@@ -146,7 +146,7 @@ const Index = () => {
                   </svg>
                 </span>
               </div>
-              <Heading level={3} className="-mt-1 md:-mt-2">
+              <Heading level={3} className="mt-3 md:mt-4">
                 {path.title}
               </Heading>
               <p className="mt-4 max-w-[30rem] text-pretty leading-6 text-site-body">{path.body}</p>
@@ -168,6 +168,7 @@ const Index = () => {
       <Section>
         <Panel className="relative flex flex-col items-center px-6 py-16 text-center md:py-24 lg:py-28">
           <CornerScenes scenes={['education', 'health', 'farming', 'mobileMoney']} />
+          <PanelScene scene="education" />
           <Heading level={2} className="relative max-w-[14ch]">
             {t('common.site.home.ctaTitle', 'Your next challenge starts here')}
           </Heading>
