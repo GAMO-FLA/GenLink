@@ -16,7 +16,7 @@ export function StepsGrid({ steps }: { steps: Step[] }) {
       {steps.map((step, index) => (
         <li
           key={step.title}
-          className="relative rounded-xl border border-border bg-card/50 backdrop-blur-sm p-6 hover:border-accent/30 transition-colors duration-200"
+          className="relative rounded-xl border border-border bg-card shadow-sm backdrop-blur-sm p-6 hover:border-accent/30 transition-colors duration-200"
         >
           <div className="flex items-center justify-between mb-5">
             <div className="w-11 h-11 rounded-lg bg-accent/10 flex items-center justify-center">

@@ -29,7 +29,7 @@ export function SectionHeading({ titleLine1, titleLine2, subtitle, align = 'cent
 /** Standard section wrapper with the subtle grid background used across the landing page. */
 export function LandingSection({ children, id, muted = false }: { children: ReactNode; id?: string; muted?: boolean }) {
   return (
-    <section id={id} className={`relative py-24 overflow-hidden ${muted ? 'bg-muted/20' : 'bg-background'}`}>
+    <section id={id} className={`relative py-24 overflow-hidden ${muted ? 'bg-slate-100 dark:bg-muted/20' : 'bg-background'}`}>
       <div className="absolute inset-0 pointer-events-none">
         <div className="absolute inset-0 bg-tech-grid opacity-[0.01]" />
       </div>

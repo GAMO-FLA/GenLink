@@ -32,7 +32,7 @@ export function ChallengeThemes() {
         {themes.map((theme) => (
           <div
             key={theme.label}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full border border-border bg-card/60 text-sm font-medium text-foreground"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full border border-border bg-card shadow-sm text-sm font-medium text-foreground"
           >
             <theme.icon className="w-4 h-4 text-accent" />
             {theme.label}

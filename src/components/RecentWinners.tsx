@@ -102,7 +102,7 @@ export default function RecentWinners() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto">
           {loading
             ? [...Array(3)].map((_, i) => (
-                <div key={i} className="rounded-xl border border-border bg-card/50 p-6">
+                <div key={i} className="rounded-xl border border-border bg-card shadow-sm p-6">
                   <Skeleton className="w-16 h-16 rounded-full mx-auto mb-4 bg-muted" />
                   <Skeleton className="h-4 w-1/2 mx-auto mb-2 bg-muted" />
                   <Skeleton className="h-4 w-3/4 mx-auto bg-muted" />
@@ -112,7 +112,7 @@ export default function RecentWinners() {
                 <Link
                   key={winner.key}
                   to={`/challenge/${winner.challengeId}`}
-                  className="block rounded-xl border border-border bg-card/50 backdrop-blur-sm p-6 text-center hover:border-accent/30 hover:shadow-lg transition-all duration-200"
+                  className="block rounded-xl border border-border bg-card shadow-sm backdrop-blur-sm p-6 text-center hover:border-accent/30 hover:shadow-lg transition-all duration-200"
                 >
                   <div className="w-16 h-16 rounded-full bg-accent/10 mx-auto mb-4 flex items-center justify-center">
                     {winner.isTeam ? (

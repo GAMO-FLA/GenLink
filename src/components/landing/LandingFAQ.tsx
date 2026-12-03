@@ -13,7 +13,7 @@ export function FAQList({ items }: { items: FAQItem[] }) {
   const { t } = useI18n();
   return (
     <div className="max-w-3xl mx-auto">
-      <Accordion type="single" collapsible className="rounded-xl border border-border bg-card/50 backdrop-blur-sm px-6">
+      <Accordion type="single" collapsible className="rounded-xl border border-border bg-card shadow-sm backdrop-blur-sm px-6">
         {items.map((item, i) => (
           <AccordionItem key={item.question} value={`faq-${i}`} className={i === items.length - 1 ? 'border-b-0' : ''}>
             <AccordionTrigger className="text-left font-medium text-foreground hover:no-underline">

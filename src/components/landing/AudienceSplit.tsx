@@ -57,7 +57,7 @@ export function AudienceSplit() {
         {audiences.map((a) => (
           <div
             key={a.to}
-            className="flex flex-col rounded-xl border border-border bg-card/50 backdrop-blur-sm p-8 hover:border-accent/30 hover:shadow-lg transition-all duration-200"
+            className="flex flex-col rounded-xl border border-border bg-card shadow-sm backdrop-blur-sm p-8 hover:border-accent/30 hover:shadow-lg transition-all duration-200"
           >
             <div className="w-12 h-12 rounded-lg bg-accent/10 flex items-center justify-center mb-6">
               <a.icon className="w-6 h-6 text-accent" />

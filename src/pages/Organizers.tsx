@@ -147,7 +147,7 @@ const Organizers = () => {
         />
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5 max-w-6xl mx-auto">
           {goals.map((g) => (
-            <div key={g.title} className="rounded-xl border border-border bg-card/60 p-6 hover:border-accent/30 transition-colors duration-200">
+            <div key={g.title} className="rounded-xl border border-border bg-card shadow-sm p-6 hover:border-accent/30 transition-colors duration-200">
               <div className="w-11 h-11 rounded-lg bg-accent/10 flex items-center justify-center mb-4">
                 <g.icon className="w-5 h-5 text-accent" />
               </div>
@@ -175,7 +175,7 @@ const Organizers = () => {
         />
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 max-w-6xl mx-auto">
           {features.map((f) => (
-            <div key={f.title} className="rounded-xl border border-border bg-card/60 p-6">
+            <div key={f.title} className="rounded-xl border border-border bg-card shadow-sm p-6">
               <f.icon className="w-5 h-5 text-accent mb-4" />
               <h3 className="font-semibold text-foreground mb-2">{f.title}</h3>
               <p className="text-sm text-muted-foreground leading-relaxed">{f.description}</p>

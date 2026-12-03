@@ -17,7 +17,7 @@ export function OrganizersTeaser() {
 
   return (
     <LandingSection muted>
-      <div className="max-w-6xl mx-auto rounded-2xl border border-border bg-card/60 backdrop-blur-sm p-8 md:p-12 grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
+      <div className="max-w-6xl mx-auto rounded-2xl border border-border bg-card shadow-sm backdrop-blur-sm p-8 md:p-12 grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
         <div>
           <h2 className="text-3xl md:text-4xl font-bold mb-4 text-balance">
             <span className="gradient-text">{t('common.landing.orgTeaser.title1', 'Have a problem worth solving?')}</span>
