@@ -53,8 +53,8 @@
     --gradient-2: linear-gradient(to right, #f5f5f5, #e5e5e5);
 
     /* Section tones: base is --background. Used via <LandingSection tone="..."> only. */
-    --section-muted: 210 40% 96.1%;   /* slate-100 */
-    --section-accent: 214 80% 94%;    /* soft blue tint */
+    --section-muted: 214 32% 91%;      /* slate-200 */
+    --section-accent: 214 95% 93%;    /* blue-100 */
     --section-inverse: 222 47% 11%;   /* slate-900 */
   }
 
@@ -63,7 +63,7 @@
     --background: 0 0% 3.9%;
     --foreground: 0 0% 98%;
 
-    --card: 0 0% 3.9%;
+    --card: 0 0% 7%;
     --card-foreground: 0 0% 98%;
 
     --popover: 0 0% 3.9%;
@@ -99,8 +99,8 @@
     --gradient-1: linear-gradient(to right, #ffffff, #e5e5e5);
     --gradient-2: linear-gradient(to right, #171717, #262626);
 
-    --section-muted: 220 14% 8%;
-    --section-accent: 222 40% 12%;
+    --section-muted: 222 24% 12%;
+    --section-accent: 222 50% 17%;
     --section-inverse: 220 12% 16%;
   }
 

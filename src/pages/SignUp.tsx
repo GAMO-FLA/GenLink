@@ -216,7 +216,7 @@ const SignUp = () => {
                         htmlFor={type.value}
                         className="flex flex-col items-center justify-between rounded-xl border-2 border-border bg-card p-4 hover:bg-accent/5 peer-data-[state=checked]:border-accent [&:has([data-state=checked])]:border-accent cursor-pointer transition-all"
                       >
-                        <type.icon className="mb-2 h-6 w-6 text-accent" />
+                        <type.icon className="mb-2 h-6 w-6 text-accent dark:text-accent-400" />
                         <p className="font-medium text-foreground">{type.title}</p>
                         <p className="text-sm text-muted-foreground text-center">
                           {type.description}
@@ -469,7 +469,7 @@ const SignUp = () => {
               {t('common.auth.alreadyHaveAccount', 'Already have an account?')}{' '}
               <Link
                 to="/signin"
-                className="text-accent hover:text-accent/80 transition-colors font-medium"
+                className="text-accent dark:text-accent-400 hover:text-accent/80 transition-colors font-medium"
               >
                 {t('common.nav.signIn', 'Sign In')}
               </Link>
@@ -505,7 +505,7 @@ const SignUp = () => {
               transition={{ delay: 0.3 }}
               className="text-foreground max-w-md"
             >
-              <Sparkles className="h-12 w-12 mb-6 text-accent" />
+              <Sparkles className="h-12 w-12 mb-6 text-accent dark:text-accent-400" />
               <h2 className="text-3xl font-bold mb-8">
                 {formData.userType === 'partner' 
                   ? t('common.auth.partnerWithUs', 'Partner with Us') 
@@ -520,7 +520,7 @@ const SignUp = () => {
                     transition={{ delay: 0.5 + index * 0.1 }}
                     className="flex items-center space-x-3"
                   >
-                    <CheckCircle2 className="h-5 w-5 text-accent flex-shrink-0" />
+                    <CheckCircle2 className="h-5 w-5 text-accent dark:text-accent-400 flex-shrink-0" />
                     <span className="text-muted-foreground">{benefit}</span>
                   </motion.div>
                 ))}

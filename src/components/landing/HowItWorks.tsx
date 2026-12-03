@@ -2,6 +2,7 @@ import type { LucideIcon } from 'lucide-react';
 import { UserPlus, Users, Code, Trophy } from 'lucide-react';
 import { useI18n } from '@/contexts/I18nContext';
 import { LandingSection, SectionHeading } from './SectionHeading';
+import type { SectionTone } from './SectionHeading';
 
 export interface Step {
   icon: LucideIcon;
@@ -16,13 +17,13 @@ export function StepsGrid({ steps }: { steps: Step[] }) {
       {steps.map((step, index) => (
         <li
           key={step.title}
-          className="relative rounded-xl border border-border bg-card shadow-sm backdrop-blur-sm p-6 hover:border-accent/30 transition-colors duration-200"
+          className="relative rounded-xl border border-border dark:border-foreground/15 bg-card shadow-sm backdrop-blur-sm p-6 hover:border-accent/30 transition-colors duration-200"
         >
           <div className="flex items-center justify-between mb-5">
             <div className="w-11 h-11 rounded-lg bg-accent/10 flex items-center justify-center">
-              <step.icon className="w-5 h-5 text-accent" />
+              <step.icon className="w-5 h-5 text-accent dark:text-accent-400" />
             </div>
-            <span className="text-3xl font-bold text-muted-foreground/20 tabular-nums">
+            <span className="text-3xl font-bold text-muted-foreground/20 dark:text-muted-foreground/45 tabular-nums">
               {String(index + 1).padStart(2, '0')}
             </span>
           </div>
@@ -35,7 +36,7 @@ export function StepsGrid({ steps }: { steps: Step[] }) {
 }
 
 /** How taking part works, for innovators. */
-export function HowItWorks() {
+export function HowItWorks({ tone }: { tone?: SectionTone }) {
   const { t } = useI18n();
 
   const steps: Step[] = [
@@ -74,7 +75,7 @@ export function HowItWorks() {
   ];
 
   return (
-    <LandingSection id="how-it-works" muted>
+    <LandingSection id="how-it-works" tone={tone}>
       <SectionHeading
         titleLine1={t('common.landing.how.title1', 'From idea to prize')}
         titleLine2={t('common.landing.how.title2', 'in four steps')}

@@ -3,9 +3,10 @@ import { ArrowRight, Building2, Lightbulb, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useI18n } from '@/contexts/I18nContext';
 import { LandingSection, SectionHeading } from './SectionHeading';
+import type { SectionTone } from './SectionHeading';
 
 /** Two cards: one for innovators (participants), one for organizations (partners). */
-export function AudienceSplit() {
+export function AudienceSplit({ tone }: { tone?: SectionTone }) {
   const { t } = useI18n();
 
   const audiences = [
@@ -44,7 +45,7 @@ export function AudienceSplit() {
   ];
 
   return (
-    <LandingSection>
+    <LandingSection tone={tone}>
       <SectionHeading
         titleLine1={t('common.landing.audience.title1', 'One platform,')}
         titleLine2={t('common.landing.audience.title2', 'two sides of innovation')}
@@ -57,17 +58,17 @@ export function AudienceSplit() {
         {audiences.map((a) => (
           <div
             key={a.to}
-            className="flex flex-col rounded-xl border border-border bg-card shadow-sm backdrop-blur-sm p-8 hover:border-accent/30 hover:shadow-lg transition-all duration-200"
+            className="flex flex-col rounded-xl border border-border dark:border-foreground/15 bg-card shadow-sm backdrop-blur-sm p-8 hover:border-accent/30 hover:shadow-lg transition-all duration-200"
           >
             <div className="w-12 h-12 rounded-lg bg-accent/10 flex items-center justify-center mb-6">
-              <a.icon className="w-6 h-6 text-accent" />
+              <a.icon className="w-6 h-6 text-accent dark:text-accent-400" />
             </div>
             <h3 className="text-2xl font-semibold text-foreground mb-3">{a.title}</h3>
             <p className="text-muted-foreground mb-6 text-pretty">{a.description}</p>
             <ul className="space-y-3 mb-8">
               {a.points.map((point) => (
                 <li key={point} className="flex items-start gap-3 text-sm text-foreground">
-                  <Check className="w-4 h-4 text-accent mt-0.5 flex-shrink-0" />
+                  <Check className="w-4 h-4 text-accent dark:text-accent-400 mt-0.5 flex-shrink-0" />
                   {point}
                 </li>
               ))}

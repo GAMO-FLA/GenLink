@@ -239,9 +239,7 @@ const HelpCenter = () => {
                   <div
                     className={cn(
                       "absolute left-0 right-0 top-full mt-2 rounded-xl border shadow-xl max-h-96 overflow-y-auto z-[9999]",
-                      actualTheme === "dark"
-                        ? "bg-slate-900 border-slate-700"
-                        : "bg-white border-slate-200"
+                      "bg-card border-border dark:border-foreground/15"
                     )}
                   >
                     <div className="p-2">
@@ -293,9 +291,7 @@ const HelpCenter = () => {
                   <div
                     className={cn(
                       "absolute left-0 right-0 top-full mt-2 rounded-xl border shadow-xl p-6 text-center z-[9999]",
-                      actualTheme === "dark"
-                        ? "bg-slate-900 border-slate-700"
-                        : "bg-white border-slate-200"
+                      "bg-card border-border dark:border-foreground/15"
                     )}
                   >
                     <HelpCircle className="h-8 w-8 text-muted-foreground mx-auto mb-2" />
@@ -335,11 +331,11 @@ const HelpCenter = () => {
         </section>
 
         {/* User Guide Section */}
-        <section className="py-16 border-t border-border" id="guide">
+        <section className="py-16 border-t border-border bg-section-muted" id="guide">
           <div className="container mx-auto px-4">
             <div className="max-w-5xl mx-auto">
               <div className="text-center mb-12">
-                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-green-500/10 text-green-600 text-sm font-medium mb-4">
+                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-green-500/10 text-green-600 dark:text-green-400 text-sm font-medium mb-4">
                   <BookOpen className="h-4 w-4" />
                   {t('common.helpCenter.userGuide', 'User Guide')}
                 </div>
@@ -355,9 +351,7 @@ const HelpCenter = () => {
                     key={i}
                     className={cn(
                       "p-6 rounded-xl border transition-all",
-                      actualTheme === "dark"
-                        ? "bg-slate-800/50 border-slate-700 hover:border-green-500/50"
-                        : "bg-white border-slate-200 hover:border-green-500/50"
+                      "bg-card border-border dark:border-foreground/15 shadow-sm hover:border-green-500/50"
                     )}
                   >
                     <div className="flex items-center gap-3 mb-4">
@@ -387,7 +381,7 @@ const HelpCenter = () => {
           <div className="container mx-auto px-4">
             <div className="max-w-5xl mx-auto">
               <div className="text-center mb-12">
-                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-yellow-500/10 text-yellow-600 text-sm font-medium mb-4">
+                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-yellow-500/10 text-yellow-600 dark:text-yellow-400 text-sm font-medium mb-4">
                   <Target className="h-4 w-4" />
                   {t('common.helpCenter.challengeRules', 'Challenge Rules')}
                 </div>
@@ -403,9 +397,7 @@ const HelpCenter = () => {
                     key={i}
                     className={cn(
                       "p-6 rounded-xl border transition-all",
-                      actualTheme === "dark"
-                        ? "bg-slate-800/50 border-slate-700"
-                        : "bg-white border-slate-200"
+                      "bg-card border-border dark:border-foreground/15 shadow-sm"
                     )}
                   >
                     <div className="flex items-center gap-3 mb-4">
@@ -430,11 +422,11 @@ const HelpCenter = () => {
         </section>
 
         {/* Quick Tips Section */}
-        <section className="py-16 border-t border-border" id="tips">
+        <section className="py-16 border-t border-border bg-section-muted" id="tips">
           <div className="container mx-auto px-4">
             <div className="max-w-5xl mx-auto">
               <div className="text-center mb-12">
-                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-purple-500/10 text-purple-600 text-sm font-medium mb-4">
+                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-purple-500/10 text-purple-600 dark:text-purple-400 text-sm font-medium mb-4">
                   <Zap className="h-4 w-4" />
                   {t('common.helpCenter.quickTips', 'Quick Tips')}
                 </div>
@@ -450,9 +442,7 @@ const HelpCenter = () => {
                     key={i}
                     className={cn(
                       "p-5 rounded-xl border transition-all group hover:border-purple-500/50",
-                      actualTheme === "dark"
-                        ? "bg-slate-800/50 border-slate-700"
-                        : "bg-white border-slate-200"
+                      "bg-card border-border dark:border-foreground/15 shadow-sm"
                     )}
                   >
                     <div className="p-2 rounded-lg bg-purple-500/10 w-fit mb-3 group-hover:scale-110 transition-transform">
@@ -483,7 +473,7 @@ const HelpCenter = () => {
                     key={i}
                     value={`faq-${i}`}
                     className={cn(
-                      "border border-border rounded-xl px-6",
+                      "border border-border dark:border-foreground/15 rounded-xl px-6",
                       "bg-card data-[state=open]:border-primary/50"
                     )}
                   >
@@ -511,7 +501,7 @@ const HelpCenter = () => {
         </section>
 
         {/* Contact Support Section */}
-        <section className="py-16 border-t border-border" id="contact">
+        <section className="py-16 border-t border-border bg-section-accent" id="contact">
           <div className="container mx-auto px-4">
             <div className="max-w-2xl mx-auto text-center">
               <div className="p-4 rounded-full bg-primary/10 w-fit mx-auto mb-6">
@@ -566,9 +556,7 @@ const HelpCenter = () => {
           onClick={() => setIsChatOpen(true)}
           className={cn(
             "fixed bottom-6 right-6 z-40 p-4 rounded-full shadow-lg transition-all hover:scale-110",
-            actualTheme === "dark"
-              ? "bg-primary text-primary-foreground"
-              : "bg-primary text-primary-foreground"
+            "bg-primary text-primary-foreground"
           )}
         >
           <MessageCircle className="h-6 w-6" />

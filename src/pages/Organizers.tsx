@@ -117,7 +117,7 @@ const Organizers = () => {
             <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold mb-6 leading-tight text-balance">
               <span className="gradient-text">{t('common.organizers.hero.title1', 'Turn your toughest problems')}</span>
               <br />
-              <span className="gradient-text-primary">{t('common.organizers.hero.title2', 'into real solutions')}</span>
+              <span className="gradient-text-primary dark:from-accent-400 dark:to-accent-300">{t('common.organizers.hero.title2', 'into real solutions')}</span>
             </h1>
             <p className="text-lg md:text-xl text-muted-foreground mb-10 max-w-2xl mx-auto leading-relaxed text-pretty">
               {t('common.organizers.hero.subtitle', 'Host challenges and hackathons. Reach the builders who can solve them.')}
@@ -140,16 +140,16 @@ const Organizers = () => {
       </section>
 
       {/* Goals */}
-      <LandingSection muted>
+      <LandingSection tone="muted">
         <SectionHeading
           titleLine1={t('common.organizers.goals.title1', 'What do you want')}
           titleLine2={t('common.organizers.goals.title2', 'to achieve?')}
         />
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5 max-w-6xl mx-auto">
           {goals.map((g) => (
-            <div key={g.title} className="rounded-xl border border-border bg-card shadow-sm p-6 hover:border-accent/30 transition-colors duration-200">
+            <div key={g.title} className="rounded-xl border border-border dark:border-foreground/15 bg-card shadow-sm p-6 hover:border-accent/30 transition-colors duration-200">
               <div className="w-11 h-11 rounded-lg bg-accent/10 flex items-center justify-center mb-4">
-                <g.icon className="w-5 h-5 text-accent" />
+                <g.icon className="w-5 h-5 text-accent dark:text-accent-400" />
               </div>
               <h3 className="font-semibold text-foreground mb-2">{g.title}</h3>
               <p className="text-sm text-muted-foreground leading-relaxed">{g.description}</p>
@@ -168,15 +168,15 @@ const Organizers = () => {
       </LandingSection>
 
       {/* What's included */}
-      <LandingSection muted>
+      <LandingSection tone="muted">
         <SectionHeading
           titleLine1={t('common.organizers.features.title1', 'Everything you need')}
           titleLine2={t('common.organizers.features.title2', 'to run a great challenge')}
         />
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 max-w-6xl mx-auto">
           {features.map((f) => (
-            <div key={f.title} className="rounded-xl border border-border bg-card shadow-sm p-6">
-              <f.icon className="w-5 h-5 text-accent mb-4" />
+            <div key={f.title} className="rounded-xl border border-border dark:border-foreground/15 bg-card shadow-sm p-6">
+              <f.icon className="w-5 h-5 text-accent dark:text-accent-400 mb-4" />
               <h3 className="font-semibold text-foreground mb-2">{f.title}</h3>
               <p className="text-sm text-muted-foreground leading-relaxed">{f.description}</p>
             </div>
@@ -194,14 +194,11 @@ const Organizers = () => {
       </LandingSection>
 
       {/* Closing CTA */}
-      <section className="relative py-24 overflow-hidden">
-        <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute top-1/2 left-1/2 w-96 h-96 bg-accent/5 rounded-full blur-3xl -translate-x-1/2 -translate-y-1/2" />
-        </div>
+      <section className="relative py-24 overflow-hidden bg-section-accent">
         <div className="container mx-auto px-4 relative z-10 text-center max-w-3xl">
           <h2 className="text-3xl md:text-5xl font-bold mb-6 text-balance">
             <span className="gradient-text">{t('common.organizers.cta.title1', 'Ready to launch')}</span>{' '}
-            <span className="gradient-text-primary">{t('common.organizers.cta.title2', 'your first challenge?')}</span>
+            <span className="gradient-text-primary dark:from-accent-400 dark:to-accent-300">{t('common.organizers.cta.title2', 'your first challenge?')}</span>
           </h2>
           <p className="text-lg text-muted-foreground mb-10 text-pretty">
             {t('common.organizers.cta.subtitle', 'Create your organization account and start drafting today.')}

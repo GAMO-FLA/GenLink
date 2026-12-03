@@ -65,9 +65,8 @@ const TermsOfService = () => {
       <Header />
 
       <main className="flex-1">
-        <section className="relative pt-24 pb-14 overflow-hidden border-b border-border/50">
+        <section className="relative pt-24 pb-14 overflow-hidden border-b border-border/50 bg-section-muted">
           <div className="absolute inset-0">
-            <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-background to-accent/10" />
             <div className="absolute -top-16 left-1/4 w-80 h-80 rounded-full bg-primary/10 blur-3xl" />
             <div className="absolute bottom-0 right-1/4 w-72 h-72 rounded-full bg-accent/10 blur-3xl" />
           </div>
@@ -97,9 +96,9 @@ const TermsOfService = () => {
             {highlights.map((item) => (
               <div
                 key={item.title}
-                className="rounded-2xl border border-border/60 bg-card/60 p-5 backdrop-blur-sm shadow-sm"
+                className="rounded-2xl border border-border/60 dark:border-foreground/15 bg-card p-5 shadow-sm"
               >
-                <item.icon className="h-5 w-5 text-accent mb-3" />
+                <item.icon className="h-5 w-5 text-accent dark:text-accent-400 mb-3" />
                 <h2 className="font-semibold mb-2">{item.title}</h2>
                 <p className="text-sm text-muted-foreground leading-relaxed">{item.text}</p>
               </div>
@@ -112,7 +111,7 @@ const TermsOfService = () => {
             {termsSections.map((section) => (
               <article
                 key={section.title}
-                className="rounded-2xl border border-border/60 bg-card/50 p-6 md:p-7 backdrop-blur-sm"
+                className="rounded-2xl border border-border dark:border-foreground/15 bg-card shadow-sm p-6 md:p-7"
               >
                 <h2 className="text-lg md:text-xl font-semibold mb-3">{section.title}</h2>
                 <p className="text-muted-foreground leading-relaxed">{section.body}</p>
@@ -121,8 +120,9 @@ const TermsOfService = () => {
           </div>
         </section>
 
-        <section className="container mx-auto px-4 pb-16">
-          <div className="max-w-4xl rounded-2xl border border-primary/20 bg-gradient-to-r from-primary/10 via-card to-accent/10 p-6 md:p-7">
+        <section className="bg-section-muted border-t border-border">
+          <div className="container mx-auto px-4 py-12">
+          <div className="max-w-4xl rounded-2xl border border-border dark:border-foreground/15 bg-card shadow-sm p-6 md:p-7">
             <div className="flex items-start gap-3 mb-3">
               <FileText className="h-5 w-5 text-primary mt-0.5" />
               <div>
@@ -144,6 +144,7 @@ const TermsOfService = () => {
                 Policy summaries are provided for clarity and may be updated as features evolve.
               </div>
             </div>
+          </div>
           </div>
         </section>
       </main>

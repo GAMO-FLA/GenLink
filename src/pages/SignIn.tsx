@@ -162,7 +162,7 @@ const SignIn = () => {
             <div className="flex items-center justify-end">
               <Link
                 to="/forgot-password"
-                className="text-sm text-accent hover:text-accent/80 transition-colors"
+                className="text-sm text-accent dark:text-accent-400 hover:text-accent/80 transition-colors"
               >
                 {t('common.auth.forgotPassword', 'Forgot Password?')}
               </Link>
@@ -196,7 +196,7 @@ const SignIn = () => {
               {t('common.auth.noAccount', "Don't have an account?")}{' '}
               <Link
                 to="/signup"
-                className="text-accent hover:text-accent/80 transition-colors font-medium"
+                className="text-accent dark:text-accent-400 hover:text-accent/80 transition-colors font-medium"
               >
                 {t('common.nav.signUp', 'Sign Up')}
               </Link>
@@ -232,7 +232,7 @@ const SignIn = () => {
               transition={{ delay: 0.3 }}
               className="text-center text-foreground max-w-md"
             >
-                <Sparkles className="h-12 w-12 mb-6 mx-auto text-accent" />
+                <Sparkles className="h-12 w-12 mb-6 mx-auto text-accent dark:text-accent-400" />
               <h2 className="text-3xl font-bold mb-4">
                 {t('common.auth.signInPage.panelTitle', 'Welcome to GenLink Innovation Hub')}
               </h2>

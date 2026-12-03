@@ -85,7 +85,7 @@ export default function RecentWinners() {
   }
 
   return (
-    <section className="relative py-24 bg-background overflow-hidden">
+    <section className="relative py-24 overflow-hidden">
       <div className="absolute inset-0">
         <div className="absolute inset-0 bg-tech-grid opacity-[0.01]" />
         <div className="absolute top-1/2 left-1/2 w-96 h-96 bg-primary/5 rounded-full blur-3xl transform -translate-x-1/2 -translate-y-1/2" />
@@ -116,12 +116,12 @@ export default function RecentWinners() {
                 >
                   <div className="w-16 h-16 rounded-full bg-accent/10 mx-auto mb-4 flex items-center justify-center">
                     {winner.isTeam ? (
-                      <Users className="w-7 h-7 text-accent" />
+                      <Users className="w-7 h-7 text-accent dark:text-accent-400" />
                     ) : (
-                      <User className="w-7 h-7 text-accent" />
+                      <User className="w-7 h-7 text-accent dark:text-accent-400" />
                     )}
                   </div>
-                  <div className="text-xs font-medium text-accent uppercase tracking-wider mb-1">
+                  <div className="text-xs font-medium text-accent dark:text-accent-400 uppercase tracking-wider mb-1">
                     {t('common.landing.grandPrizeWinner', 'Grand Prize Winner')}
                   </div>
                   {winner.winnerName && (
@@ -129,7 +129,7 @@ export default function RecentWinners() {
                   )}
                   <p className="text-sm text-muted-foreground line-clamp-2 mb-2">{winner.projectTitle}</p>
                   <p className="text-xs text-muted-foreground/80">{winner.challengeTitle}</p>
-                  {winner.prize && <p className="text-sm font-medium text-accent mt-2">{winner.prize}</p>}
+                  {winner.prize && <p className="text-sm font-medium text-accent dark:text-accent-400 mt-2">{winner.prize}</p>}
                 </Link>
               ))}
         </div>

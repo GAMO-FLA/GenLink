@@ -3,9 +3,10 @@ import { ArrowRight, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useI18n } from '@/contexts/I18nContext';
 import { LandingSection } from './SectionHeading';
+import type { SectionTone } from './SectionHeading';
 
 /** Short pitch for organizations on the home page; the full story lives on /organizers. */
-export function OrganizersTeaser() {
+export function OrganizersTeaser({ tone }: { tone?: SectionTone }) {
   const { t } = useI18n();
 
   const points = [
@@ -16,13 +17,13 @@ export function OrganizersTeaser() {
   ];
 
   return (
-    <LandingSection muted>
-      <div className="max-w-6xl mx-auto rounded-2xl border border-border bg-card shadow-sm backdrop-blur-sm p-8 md:p-12 grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
+    <LandingSection tone={tone}>
+      <div className="max-w-6xl mx-auto rounded-2xl border border-border dark:border-foreground/15 bg-card shadow-sm backdrop-blur-sm p-8 md:p-12 grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
         <div>
           <h2 className="text-3xl md:text-4xl font-bold mb-4 text-balance">
             <span className="gradient-text">{t('common.landing.orgTeaser.title1', 'Have a problem worth solving?')}</span>
             <br />
-            <span className="gradient-text-primary">{t('common.landing.orgTeaser.title2', 'Host a challenge.')}</span>
+            <span className="gradient-text-primary dark:from-accent-400 dark:to-accent-300">{t('common.landing.orgTeaser.title2', 'Host a challenge.')}</span>
           </h2>
           <p className="text-lg text-muted-foreground mb-8 text-pretty">
             {t(
@@ -48,7 +49,7 @@ export function OrganizersTeaser() {
           {points.map((point) => (
             <li key={point} className="flex items-start gap-3 rounded-lg border border-border/60 bg-background/60 p-4">
               <div className="w-6 h-6 rounded-full bg-accent/10 flex items-center justify-center flex-shrink-0">
-                <Check className="w-3.5 h-3.5 text-accent" />
+                <Check className="w-3.5 h-3.5 text-accent dark:text-accent-400" />
               </div>
               <span className="text-foreground">{point}</span>
             </li>

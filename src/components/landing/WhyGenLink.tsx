@@ -1,9 +1,10 @@
 import { MapPin, Scale, Coins, Languages } from 'lucide-react';
 import { useI18n } from '@/contexts/I18nContext';
 import { LandingSection, SectionHeading } from './SectionHeading';
+import type { SectionTone } from './SectionHeading';
 
 /** Reasons to choose GenLink. Each point reflects how the platform actually works today. */
-export function WhyGenLink() {
+export function WhyGenLink({ tone }: { tone?: SectionTone }) {
   const { t } = useI18n();
 
   const reasons = [
@@ -42,7 +43,7 @@ export function WhyGenLink() {
   ];
 
   return (
-    <LandingSection>
+    <LandingSection tone={tone}>
       <SectionHeading
         titleLine1={t('common.landing.why.title1', 'Designed around')}
         titleLine2={t('common.landing.why.title2', 'fairness and access')}
@@ -51,7 +52,7 @@ export function WhyGenLink() {
         {reasons.map((r) => (
           <div key={r.title} className="text-center px-2">
             <div className="w-14 h-14 rounded-full bg-accent/10 border border-accent/20 flex items-center justify-center mx-auto mb-5">
-              <r.icon className="w-6 h-6 text-accent" />
+              <r.icon className="w-6 h-6 text-accent dark:text-accent-400" />
             </div>
             <h3 className="font-semibold text-foreground mb-2">{r.title}</h3>
             <p className="text-sm text-muted-foreground leading-relaxed">{r.description}</p>

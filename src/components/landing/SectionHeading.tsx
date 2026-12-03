@@ -17,7 +17,7 @@ export function SectionHeading({ titleLine1, titleLine2, subtitle, align = 'cent
         {titleLine2 && (
           <>
             <br />
-            <span className="gradient-text-primary">{titleLine2}</span>
+            <span className="gradient-text-primary dark:from-accent-400 dark:to-accent-300">{titleLine2}</span>
           </>
         )}
       </h2>

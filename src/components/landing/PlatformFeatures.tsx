@@ -1,9 +1,10 @@
 import { Code, Users, MessageSquare, FolderKanban, Globe2, Wallet } from 'lucide-react';
 import { useI18n } from '@/contexts/I18nContext';
 import { LandingSection, SectionHeading } from './SectionHeading';
+import type { SectionTone } from './SectionHeading';
 
 /** Tour of what innovators can do on the platform. Every item maps to a feature that exists today. */
-export function PlatformFeatures() {
+export function PlatformFeatures({ tone }: { tone?: SectionTone }) {
   const { t } = useI18n();
 
   const features = [
@@ -58,7 +59,7 @@ export function PlatformFeatures() {
   ];
 
   return (
-    <LandingSection>
+    <LandingSection tone={tone}>
       <SectionHeading
         titleLine1={t('common.landing.features.title1', 'Everything to compete,')}
         titleLine2={t('common.landing.features.title2', 'collaborate and grow')}
@@ -67,10 +68,10 @@ export function PlatformFeatures() {
         {features.map((f) => (
           <div
             key={f.title}
-            className="rounded-xl border border-border bg-card shadow-sm backdrop-blur-sm p-6 hover:border-accent/30 hover:shadow-lg transition-all duration-200"
+            className="rounded-xl border border-border dark:border-foreground/15 bg-card shadow-sm backdrop-blur-sm p-6 hover:border-accent/30 hover:shadow-lg transition-all duration-200"
           >
             <div className="w-11 h-11 rounded-lg bg-accent/10 flex items-center justify-center mb-5">
-              <f.icon className="w-5 h-5 text-accent" />
+              <f.icon className="w-5 h-5 text-accent dark:text-accent-400" />
             </div>
             <h3 className="font-semibold text-foreground mb-2">{f.title}</h3>
             <p className="text-sm text-muted-foreground leading-relaxed">{f.description}</p>

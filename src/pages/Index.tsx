@@ -17,7 +17,39 @@ import { OrganizersTeaser } from '@/components/landing/OrganizersTeaser';
 import { WhyGenLink } from '@/components/landing/WhyGenLink';
 import { LandingFAQ } from '@/components/landing/LandingFAQ';
 import { SHOW_LIVE_DATA } from '@/config/features';
+import type { SectionTone } from '@/components/landing/SectionHeading';
 import { useI18n } from '@/contexts/I18nContext';
+
+const toneClass: Record<SectionTone, string> = {
+  base: 'bg-background',
+  muted: 'bg-section-muted',
+  accent: 'bg-section-accent',
+  inverse: 'section-inverse',
+};
+const Wrap = ({ tone, children }: { tone: SectionTone; children: React.ReactNode }) => (
+  <div className={toneClass[tone]}>{children}</div>
+);
+
+interface LandingEntry {
+  key: string;
+  render: (tone: SectionTone) => React.ReactNode;
+  tone?: SectionTone; // fixed tone; otherwise alternates muted/base
+}
+
+// Order of the sections below the hero; data entries are filtered out when live data is off.
+const landingSections: LandingEntry[] = [
+  SHOW_LIVE_DATA && { key: 'partners', render: (tone: SectionTone) => <Wrap tone={tone}><Partners /></Wrap> },
+  { key: 'audience', render: (tone: SectionTone) => <AudienceSplit tone={tone} /> },
+  { key: 'how', render: (tone: SectionTone) => <HowItWorks tone={tone} /> },
+  SHOW_LIVE_DATA && { key: 'challenges', render: (tone: SectionTone) => <Wrap tone={tone}><FeaturedChallenges /></Wrap> },
+  { key: 'features', render: (tone: SectionTone) => <PlatformFeatures tone={tone} /> },
+  SHOW_LIVE_DATA && { key: 'projects', render: (tone: SectionTone) => <Wrap tone={tone}><FeaturedProjects /></Wrap> },
+  { key: 'themes', render: (tone: SectionTone) => <ChallengeThemes tone={tone} /> },
+  { key: 'organizers', render: (tone: SectionTone) => <OrganizersTeaser tone={tone} /> },
+  SHOW_LIVE_DATA && { key: 'winners', render: (tone: SectionTone) => <Wrap tone={tone}><RecentWinners /></Wrap> },
+  { key: 'why', render: (tone: SectionTone) => <WhyGenLink tone={tone} /> },
+  { key: 'faq', render: (tone: SectionTone) => <LandingFAQ tone={tone} /> },
+].filter(Boolean) as LandingEntry[];
 
 const Index = () => {
   const { t } = useI18n();
@@ -27,27 +59,15 @@ const Index = () => {
       <Header />
       <Hero />
 
-      {/* Data sections are kept but only shown once SHOW_LIVE_DATA is on (src/config/features.ts) */}
-      {SHOW_LIVE_DATA && <Partners />}
+      {/* Data sections only render once SHOW_LIVE_DATA is on (src/config/features.ts).
+          Tones alternate muted/base over whatever actually renders, so neighbours always differ. */}
+      {landingSections.map(({ key, render, tone }, i) => {
+        const resolved: SectionTone = tone ?? (i % 2 === 0 ? 'muted' : 'base');
+        return <React.Fragment key={key}>{render(resolved)}</React.Fragment>;
+      })}
 
-      <AudienceSplit />
-      <HowItWorks />
-
-      {SHOW_LIVE_DATA && <FeaturedChallenges />}
-
-      <PlatformFeatures />
-
-      {SHOW_LIVE_DATA && <FeaturedProjects />}
-
-      <ChallengeThemes />
-      <OrganizersTeaser />
-
-      {SHOW_LIVE_DATA && <RecentWinners />}
-
-      <WhyGenLink />
-      <LandingFAQ />
       {/* Call to Action Section */}
-      <section className="relative py-24 bg-background overflow-hidden">
+      <section className="relative py-24 bg-section-accent overflow-hidden">
         {/* Minimal Background */}
         <div className="absolute inset-0">
           <div className="absolute inset-0 bg-tech-grid opacity-[0.01]" />
@@ -66,7 +86,7 @@ const Index = () => {
             >
               <span className="gradient-text">{t('common.home.ctaTitleLine1', 'Transform Ideas Into')}</span>
               <br />
-              <span className="gradient-text-primary">{t('common.home.ctaTitleLine2', 'Reality')}</span>
+              <span className="gradient-text-primary dark:from-accent-400 dark:to-accent-300">{t('common.home.ctaTitleLine2', 'Reality')}</span>
             </h2>
             
             <p 

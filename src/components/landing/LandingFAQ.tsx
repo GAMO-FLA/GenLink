@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { useI18n } from '@/contexts/I18nContext';
 import { LandingSection, SectionHeading } from './SectionHeading';
+import type { SectionTone } from './SectionHeading';
 
 export interface FAQItem {
   question: string;
@@ -13,7 +14,7 @@ export function FAQList({ items }: { items: FAQItem[] }) {
   const { t } = useI18n();
   return (
     <div className="max-w-3xl mx-auto">
-      <Accordion type="single" collapsible className="rounded-xl border border-border bg-card shadow-sm backdrop-blur-sm px-6">
+      <Accordion type="single" collapsible className="rounded-xl border border-border dark:border-foreground/15 bg-card shadow-sm backdrop-blur-sm px-6">
         {items.map((item, i) => (
           <AccordionItem key={item.question} value={`faq-${i}`} className={i === items.length - 1 ? 'border-b-0' : ''}>
             <AccordionTrigger className="text-left font-medium text-foreground hover:no-underline">
@@ -25,7 +26,7 @@ export function FAQList({ items }: { items: FAQItem[] }) {
       </Accordion>
       <p className="text-center text-sm text-muted-foreground mt-6">
         {t('common.landing.faq.moreQuestions', 'Still have questions?')}{' '}
-        <Link to="/help" className="text-accent hover:underline font-medium">
+        <Link to="/help" className="text-accent dark:text-accent-400 hover:underline font-medium">
           {t('common.landing.faq.visitHelp', 'Visit the Help Center')}
         </Link>
       </p>
@@ -34,7 +35,7 @@ export function FAQList({ items }: { items: FAQItem[] }) {
 }
 
 /** General FAQ for the home page, written for innovators first. */
-export function LandingFAQ() {
+export function LandingFAQ({ tone }: { tone?: SectionTone }) {
   const { t } = useI18n();
 
   const items: FAQItem[] = [
@@ -83,7 +84,7 @@ export function LandingFAQ() {
   ];
 
   return (
-    <LandingSection>
+    <LandingSection tone={tone}>
       <SectionHeading
         titleLine1={t('common.landing.faq.title1', 'Frequently asked')}
         titleLine2={t('common.landing.faq.title2', 'questions')}

@@ -49,10 +49,10 @@ const ForgotPassword = () => {
   ];
 
   return (
-    <div className="h-screen bg-gradient-to-br from-slate-50 via-white to-slate-100 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 grid lg:grid-cols-2 overflow-hidden">
+    <div className="h-screen bg-background grid lg:grid-cols-2 overflow-hidden">
       {/* Left Side - Form */}
       <div className="relative flex items-center justify-center p-8 overflow-y-auto">
-        <div className="absolute inset-0 bg-gradient-to-b from-slate-100/50 dark:from-slate-800/50 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-b from-muted/50 to-transparent" />
         
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -61,7 +61,7 @@ const ForgotPassword = () => {
         >
           {/* Logo */}
           <div className="mb-12">
-            <Logo class_name="text-slate-900 dark:text-white" />
+            <Logo class_name="text-foreground" />
           </div>
 
           {isEmailSent ? (
@@ -70,17 +70,17 @@ const ForgotPassword = () => {
               animate={{ opacity: 1, scale: 1 }}
               className="text-center"
             >
-              <div className="w-16 h-16 bg-slate-100 dark:bg-slate-800 rounded-full flex items-center justify-center mx-auto mb-6">
-                <Mail className="h-8 w-8 text-slate-600 dark:text-slate-400" />
+              <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mx-auto mb-6">
+                <Mail className="h-8 w-8 text-muted-foreground" />
               </div>
-              <h2 className="text-2xl font-bold mb-2 text-slate-900 dark:text-white">{t('common.auth.signInPage.checkEmail', 'Check your email')}</h2>
-              <p className="text-slate-600 dark:text-slate-400 mb-8">
+              <h2 className="text-2xl font-bold mb-2 text-foreground">{t('common.auth.signInPage.checkEmail', 'Check your email')}</h2>
+              <p className="text-muted-foreground mb-8">
                 {t('common.auth.resetInstructionsSentDetail', "We've sent password reset instructions to your email")}
               </p>
               <Button
                 onClick={() => setIsEmailSent(false)}
                 variant="outline"
-                className="w-full rounded-xl border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
+                className="w-full rounded-xl border-border text-muted-foreground hover:bg-muted"
               >
                 <RefreshCw className="mr-2 h-4 w-4" />
                 {t('common.actions.tryAnother', 'Try Another')}
@@ -90,8 +90,8 @@ const ForgotPassword = () => {
             <>
               {/* Welcome Text */}
               <div className="mb-8">
-                <h2 className="text-3xl font-bold mb-2 text-slate-900 dark:text-white">{t('common.auth.forgotPassword', 'Forgot Password?')}</h2>
-                <p className="text-slate-600 dark:text-slate-400">
+                <h2 className="text-3xl font-bold mb-2 text-foreground">{t('common.auth.forgotPassword', 'Forgot Password?')}</h2>
+                <p className="text-muted-foreground">
                   {t('common.auth.forgotPasswordSubtitle', "No worries, we'll help you reset it")}
                 </p>
               </div>
@@ -99,12 +99,12 @@ const ForgotPassword = () => {
               {/* Reset Form */}
               <form onSubmit={handleSubmit} className="space-y-6">
                 <div>
-                  <label htmlFor="email" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+                  <label htmlFor="email" className="block text-sm font-medium text-foreground mb-1.5">
                     {t('common.auth.email', 'Email')}
                   </label>
                   <div className="relative">
                     <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                      <Mail className="h-5 w-5 text-slate-400 dark:text-slate-500" />
+                      <Mail className="h-5 w-5 text-muted-foreground" />
                     </div>
                     <Input
                       id="email"
@@ -112,7 +112,7 @@ const ForgotPassword = () => {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       required
-                      className="pl-10 bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white"
+                      className="pl-10 bg-card border-border text-foreground"
                       placeholder={t('common.auth.email', 'Email')}
                     />
                   </div>
@@ -120,12 +120,12 @@ const ForgotPassword = () => {
 
                 <Button
                   type="submit"
-                  className="w-full bg-slate-900 dark:bg-slate-100 text-slate-100 dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-slate-200 transition-colors rounded-xl h-11"
+                  className="w-full bg-primary text-primary-foreground hover:bg-primary/90 transition-colors rounded-xl h-11"
                   disabled={isLoading}
                 >
                   {isLoading ? (
                     <div className="flex items-center">
-                      <div className="h-4 w-4 border-2 border-slate-100/30 dark:border-slate-900/30 border-t-slate-100 dark:border-t-slate-900 rounded-full animate-spin mr-2" />
+                      <div className="h-4 w-4 border-2 border-primary-foreground/30 border-t-primary-foreground rounded-full animate-spin mr-2" />
                       {t('common.auth.sendInstructionsLoading', 'Sending instructions...')}
                     </div>
                   ) : (
@@ -136,11 +136,11 @@ const ForgotPassword = () => {
                   )}
                 </Button>
 
-                <p className="text-center text-sm text-slate-600 dark:text-slate-400">
+                <p className="text-center text-sm text-muted-foreground">
                   {t('common.auth.forgotPasswordRemember', 'Remember your password?')}{' '}
                   <Link
                     to="/signin"
-                    className="text-slate-900 dark:text-white hover:text-slate-700 dark:hover:text-slate-300 transition-colors font-medium"
+                    className="text-foreground hover:text-muted-foreground transition-colors font-medium"
                   >
                     {t('common.nav.signIn', 'Sign In')}
                   </Link>

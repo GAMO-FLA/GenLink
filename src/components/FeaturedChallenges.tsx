@@ -75,7 +75,7 @@ export default function FeaturedChallenges() {
   }
 
   return (
-    <section className="py-24 bg-background relative">
+    <section className="py-24 relative">
       {/* Minimal Background */}
       <div className="absolute inset-0">
         <div className="absolute inset-0 bg-tech-grid opacity-[0.01]" />
