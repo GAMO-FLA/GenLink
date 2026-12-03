@@ -30,6 +30,7 @@ import TermsOfService from '@/pages/TermsOfService';
 import PrivacyPolicy from '@/pages/PrivacyPolicy';
 import ProjectView from '@/components/dashboard/projects/ProjectView';
 import ProjectShowcase from '@/pages/ProjectShowcase';
+import Organizers from '@/pages/Organizers';
 import { auth } from '@/lib/firebase';
 import { useParams } from 'react-router-dom';
 
@@ -158,6 +159,7 @@ function App() {
                 <Route path="/u/:id" element={<UserProfile />} />
                 <Route path="/t/:id" element={<TeamDetails />} />
                 <Route path="/e/:id" element={<EventDetails />} />
+                <Route path="/organizers" element={<Organizers />} />
                 <Route path="/help" element={<HelpCenter />} />
                 <Route path="/terms" element={<TermsOfService />} />
                 <Route path="/privacy" element={<PrivacyPolicy />} />

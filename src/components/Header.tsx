@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { User, ChevronDown, Menu, ArrowRight, LogOut, LayoutDashboard, Code, X, Folder, HelpCircle } from 'lucide-react';
+import { User, ChevronDown, Menu, ArrowRight, LogOut, LayoutDashboard, Code, X, Folder, HelpCircle, Building2 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import {
   DropdownMenu,
@@ -29,6 +29,7 @@ export const Header = () => {
     { label: t('common.nav.challenges', 'Challenges'), path: '/challenges', icon: Code },
     { label: t('common.nav.projects', 'Projects'), path: '/projects', icon: Folder },
     { label: t('common.nav.community', 'Community'), path: '/community', icon: User },
+    { label: t('common.nav.organizers', 'For Organizers'), path: '/organizers', icon: Building2 },
     { label: t('common.nav.help', 'Help Center'), path: '/help', icon: HelpCircle },
   ];
 

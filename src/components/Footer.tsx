@@ -25,6 +25,7 @@ export const Footer = () => {
     ],
     company: [
       { label: t('common.footer.aboutUs', 'About Us'), href: '/about' },
+      { label: t('common.nav.organizers', 'For Organizers'), href: '/organizers' },
       { label: t('common.admin.partners', 'Partners'), href: '/partners' },
       { label: t('common.footer.contact', 'Contact'), href: '/contact' },
       { label: t('common.footer.adminPortal', 'Admin Portal'), href: '/admin/login' },
@@ -37,7 +38,7 @@ export const Footer = () => {
     ],
   };
 
-  const existingPages = new Set(['/challenges', '/projects', '/community', '/admin/login', '/help', '/privacy', '/terms']);
+  const existingPages = new Set(['/challenges', '/projects', '/community', '/organizers', '/admin/login', '/help', '/privacy', '/terms']);
 
   const sectionTitles: Record<string, string> = {
     platform: t('common.footer.platform', 'Platform'),
