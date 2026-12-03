@@ -51,6 +51,11 @@
 
     --gradient-1: linear-gradient(to right, #000000, #171717);
     --gradient-2: linear-gradient(to right, #f5f5f5, #e5e5e5);
+
+    /* Section tones: base is --background. Used via <LandingSection tone="..."> only. */
+    --section-muted: 210 40% 96.1%;   /* slate-100 */
+    --section-accent: 214 80% 94%;    /* soft blue tint */
+    --section-inverse: 222 47% 11%;   /* slate-900 */
   }
 
   /* Dark Theme */
@@ -93,6 +98,10 @@
 
     --gradient-1: linear-gradient(to right, #ffffff, #e5e5e5);
     --gradient-2: linear-gradient(to right, #171717, #262626);
+
+    --section-muted: 220 14% 8%;
+    --section-accent: 222 40% 12%;
+    --section-inverse: 220 12% 16%;
   }
 
   html {
@@ -120,6 +129,18 @@
 
   .text-pretty {
     text-wrap: pretty;
+  }
+
+  /* Dark emphasis band (use via <LandingSection tone="inverse">). Redefines the theme variables so
+     headings, muted text, borders and cards inside it keep working without per-element classes. */
+  .section-inverse {
+    --foreground: 210 40% 98%;
+    --muted-foreground: 215 20% 75%;
+    --card: 222 30% 16%;
+    --card-foreground: 210 40% 98%;
+    --border: 217 20% 26%;
+    background-color: hsl(var(--section-inverse));
+    color: hsl(var(--foreground));
   }
 
   /* Modern gradient text */

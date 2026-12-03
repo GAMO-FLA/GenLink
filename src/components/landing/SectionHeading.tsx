@@ -26,13 +26,34 @@ export function SectionHeading({ titleLine1, titleLine2, subtitle, align = 'cent
   );
 }
 
-/** Standard section wrapper with the subtle grid background used across the landing page. */
-export function LandingSection({ children, id, muted = false }: { children: ReactNode; id?: string; muted?: boolean }) {
+export type SectionTone = 'base' | 'muted' | 'accent' | 'inverse';
+
+// Tone -> classes. Page sections must pick a tone here instead of writing bg-* classes of their own.
+const TONE_CLASSES: Record<SectionTone, string> = {
+  base: 'bg-background',
+  muted: 'bg-section-muted',
+  accent: 'bg-section-accent',
+  inverse: 'section-inverse',
+};
+
+/**
+ * Standard section wrapper for public pages: consistent padding, container, and a background tone.
+ * `muted` is a deprecated alias for tone="muted".
+ */
+export function LandingSection({
+  children,
+  id,
+  tone,
+  muted = false,
+}: {
+  children: ReactNode;
+  id?: string;
+  tone?: SectionTone;
+  muted?: boolean;
+}) {
+  const resolved: SectionTone = tone ?? (muted ? 'muted' : 'base');
   return (
-    <section id={id} className={`relative py-24 overflow-hidden ${muted ? 'bg-slate-100 dark:bg-muted/20' : 'bg-background'}`}>
-      <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute inset-0 bg-tech-grid opacity-[0.01]" />
-      </div>
+    <section id={id} className={`relative py-24 overflow-hidden ${TONE_CLASSES[resolved]}`}>
       <div className="container mx-auto px-4 relative z-10">{children}</div>
     </section>
   );
