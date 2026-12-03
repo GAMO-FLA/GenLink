@@ -1,12 +1,10 @@
 import type { ReactNode } from 'react';
-import { Link } from 'react-router-dom';
 import { Check, MessageSquare } from 'lucide-react';
 import {
   HairlineList,
   Heading,
   MonoLabel,
   Panel,
-  PillButton,
   Section,
   StatusTag,
   type PanelGradient,
@@ -251,9 +249,6 @@ export function FeatureRows() {
       <Panel className="px-3 py-14 min-[380px]:px-4 sm:px-8 md:px-12 md:py-24">
         <div className="mx-auto flex max-w-3xl flex-col items-center text-center">
           <Heading level={2}>{t('common.site.home.featuresTitle', 'From first brief to final prize')}</Heading>
-          <PillButton asChild className="mt-8">
-            <Link to="/signup">{t('common.site.home.featuresCta', 'Sign up')}</Link>
-          </PillButton>
         </div>
 
         <div className="mx-auto mt-14 max-w-[1184px] space-y-8 md:mt-24 md:space-y-24">

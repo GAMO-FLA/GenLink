@@ -13,6 +13,7 @@ FIREBASE ?= $(shell command -v firebase >/dev/null 2>&1 && echo firebase || echo
 FB       := $(FIREBASE) --project $(PROJECT)
 PORT     ?= 5173
 CHANNEL  ?= preview
+EXPIRES  ?= 7d
 
 # Root of the main checkout (same as the current directory when not in a worktree)
 MAIN_CHECKOUT := $(shell dirname "$$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null)" 2>/dev/null)
@@ -93,8 +94,8 @@ og-images: ## Retake the link-preview images in public/og/ (needs `make dev` run
 deploy: confirm build ## Deploy the frontend to Firebase Hosting (live)
 	$(FB) deploy --only hosting
 
-deploy-preview: build ## Deploy the frontend to a temporary preview channel (CHANNEL=name, expires in 7d)
-	$(FB) hosting:channel:deploy $(CHANNEL) --expires 7d
+deploy-preview: build ## Deploy the frontend to a temporary preview channel (CHANNEL=name; same name keeps the same URL; EXPIRES=7d, up to 30d)
+	$(FB) hosting:channel:deploy $(CHANNEL) --expires $(EXPIRES)
 
 deploy-functions: confirm deps-functions ## Deploy Cloud Functions
 	$(FB) deploy --only functions
