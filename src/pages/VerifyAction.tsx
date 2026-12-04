@@ -16,6 +16,8 @@ import {
   tapAreaClass,
   type AuthPanelProps,
   type SceneKey,
+  PasswordRuleList,
+  usePasswordRules,
 } from '@/components/site';
 import {
   checkActionCodeInfo,
@@ -47,6 +49,7 @@ const VerifyAction = () => {
   const [email, setEmail] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
   const [newPassword, setNewPassword] = useState('');
+  const passwordRules = usePasswordRules(newPassword);
   const [confirmPassword, setConfirmPassword] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   // Presentational only: shows the validation message beside the field as well as in the toast.
@@ -129,8 +132,9 @@ const VerifyAction = () => {
       return;
     }
 
-    if (newPassword.length < 6) {
-      const message = t('common.site.action.tooShort', 'Use at least 6 characters.');
+    const failedRule = passwordRules.find((rule) => !rule.met);
+    if (failedRule) {
+      const message = failedRule.message;
       toast.error(message);
       setFormError({ field: 'newPassword', message });
       newPasswordRef.current?.focus();
@@ -282,7 +286,6 @@ const VerifyAction = () => {
   // Valid reset link: choose a new password
   const newError = formError?.field === 'newPassword' ? formError.message : undefined;
   const confirmError = formError?.field === 'confirmPassword' ? formError.message : undefined;
-  const hint = t('common.site.action.passwordHint', 'At least 6 characters.');
 
   return (
     <AuthLayout
@@ -306,7 +309,7 @@ const VerifyAction = () => {
       }
     >
       <form onSubmit={handlePasswordReset} className="space-y-5">
-        <Field id="newPassword" label={t('common.site.action.newPassword', 'New password')} hint={hint} error={newError}>
+        <Field id="newPassword" label={t('common.site.action.newPassword', 'New password')} error={newError}>
           <PasswordInput
             ref={newPasswordRef}
             id="newPassword"
@@ -315,11 +318,12 @@ const VerifyAction = () => {
             value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)}
             required
-            minLength={6}
+            minLength={8}
             disabled={isSubmitting}
             aria-invalid={!!newError}
-            aria-describedby={fieldDescribedBy('newPassword', { error: newError, hint })}
+            aria-describedby={newError ? 'newPassword-error password-rules' : 'password-rules'}
           />
+          <PasswordRuleList id="password-rules" rules={passwordRules} />
         </Field>
 
         <Field id="confirmPassword" label={t('common.site.action.confirmPassword', 'Confirm password')} error={confirmError}>
@@ -331,7 +335,7 @@ const VerifyAction = () => {
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
             required
-            minLength={6}
+            minLength={8}
             disabled={isSubmitting}
             aria-invalid={!!confirmError}
             aria-describedby={fieldDescribedBy('confirmPassword', { error: confirmError })}
