@@ -107,10 +107,12 @@ const Organizers = () => {
         <Panel gradient="blossom" style={HERO_WASH} className="mx-auto max-w-[1440px]">
           <div className="mx-auto grid max-w-[1280px] items-center gap-6 px-5 py-8 sm:gap-12 sm:px-10 sm:py-14 md:py-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,460px)] lg:gap-16 lg:px-12 lg:py-28">
             <div>
-              <h1 className="site-h1 !text-[#131619] max-sm:!text-[36px] max-sm:!leading-[1.05]">
-                {t('common.site.organizers.hero.title', 'Turn hard problems into working solutions')}
+              {/* Phones: the shorter subtitle is the heading, so the scene cards above can be bigger. */}
+              <h1 className="site-h1 text-balance !text-[#131619] max-sm:!text-[32px] max-sm:!leading-[1.1]">
+                <span className="max-sm:hidden">{t('common.site.organizers.hero.title', 'Turn hard problems into working solutions')}</span>
+                <span className="sm:hidden">{t('common.organizers.hero.subtitle', 'Host challenges and hackathons. Reach the people who can solve them.')}</span>
               </h1>
-              <p className="site-lede mt-4 max-w-md text-pretty !text-[#3d3a35] sm:mt-6">
+              <p className="site-lede mt-6 max-w-md text-pretty !text-[#3d3a35] max-sm:hidden">
                 {t('common.organizers.hero.subtitle', 'Host challenges and hackathons. Reach the people who can solve them.')}
               </p>
               <div className="mt-6 flex flex-wrap gap-3 sm:mt-8">
@@ -123,17 +125,17 @@ const Organizers = () => {
               </div>
             </div>
 
-            <DriftGroup className="relative order-first mt-6 pb-12 sm:mt-0 sm:pb-32 lg:order-none lg:pb-0">
+            <DriftGroup className="relative order-first mt-12 pb-24 sm:mt-0 sm:pb-32 lg:order-none lg:pb-0">
               {/* Three scene cards in front of the brief. They may cover its text on purpose; the top-left stays clear. */}
-              <SceneTile scene="energy" className="absolute -top-9 right-1 z-20 size-[72px] rotate-6 sm:-top-14 sm:right-4 sm:size-40 lg:-right-[100px] lg:-top-[118px] lg:size-48" tilt={6} order={0} depth={10} />
-              <SceneTile scene="logistics" className="absolute bottom-0 left-2 z-20 size-[72px] rotate-6 sm:bottom-0 sm:left-4 sm:size-36 lg:-bottom-[110px] lg:-left-[110px] lg:size-56" tilt={6} order={1} depth={14} />
-              <SceneTile scene="farming" className="absolute bottom-0 right-2 z-20 size-[72px] -rotate-6 sm:bottom-0 sm:right-4 sm:size-36 lg:-bottom-[110px] lg:-right-[90px] lg:size-56" tilt={-6} order={2} depth={14} />
-              <MockCard className="relative rounded-card p-5 sm:p-7">
+              <SceneTile scene="energy" className="absolute -top-16 -right-1 z-20 size-32 rotate-6 sm:-top-14 sm:right-4 sm:size-40 lg:-right-[100px] lg:-top-[118px] lg:size-48" tilt={6} order={0} depth={10} />
+              <SceneTile scene="logistics" className="absolute bottom-0 -left-1 z-20 size-32 rotate-6 sm:bottom-0 sm:left-4 sm:size-36 lg:-bottom-[110px] lg:-left-[110px] lg:size-56" tilt={6} order={1} depth={14} />
+              <SceneTile scene="farming" className="absolute bottom-0 -right-1 z-20 size-32 -rotate-6 sm:bottom-0 sm:right-4 sm:size-36 lg:-bottom-[110px] lg:-right-[90px] lg:size-56" tilt={-6} order={2} depth={14} />
+              <MockCard className="relative rounded-card p-5 max-sm:pb-16 sm:p-7">
               <div className="flex items-center justify-between gap-3">
                 <MonoLabel>{t('common.site.organizers.mock.briefLabel', 'Challenge brief')}</MonoLabel>
                 <StatusTag tone="success" className="max-sm:hidden">{t('common.site.organizers.mock.statusOpen', 'Open')}</StatusTag>
               </div>
-              <p className="site-h4 mt-3 pr-14 sm:mt-5 sm:pr-0">{t('common.site.organizers.mock.briefTitle', 'Organization Challenge Title')}</p>
+              <p className="site-h4 mt-3 pr-28 sm:mt-5 sm:pr-0">{t('common.site.organizers.mock.briefTitle', 'Organization Challenge Title')}</p>
               <p className="mt-2 hidden text-sm leading-6 text-site-body sm:block">
                 {t('common.site.organizers.mock.briefBody', 'The problem you want solved, in a few plain sentences.')}
               </p>
