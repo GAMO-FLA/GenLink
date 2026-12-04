@@ -1,4 +1,6 @@
-import { Award, MapPin } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Avatar, MonoLabel } from '@/components/site';
+import { rowLink, rowClass, startAtTop } from './BrowseControls';
 
 interface PersonListItemProps {
   id: string;
@@ -15,48 +17,36 @@ interface PersonListItemProps {
     twitter?: string;
     linkedin?: string;
   };
-  onClick?: () => void;
+  /** Profile page; the whole row links to it. */
+  href?: string;
   index?: number;
 }
 
-export const PersonListItem = ({ 
-  name, 
-  title, 
-  location, 
+export const PersonListItem = ({
+  name,
+  title,
+  photo,
+  location,
   xp,
   contributions,
-  onClick
+  href,
 }: PersonListItemProps) => {
   const score = typeof xp === 'number' ? xp : (contributions || 0);
 
   return (
-    <div className="group">
-      <div 
-        className="flex items-center gap-4 py-4 px-2 hover:bg-accent/5 transition-all duration-200 cursor-pointer rounded-md"
-        onClick={onClick}
-      >
-        {/* Main Content */}
-        <div className="flex-1 min-w-0">
-          <h3 className="text-base font-semibold group-hover:text-accent transition-colors truncate mb-1">
+    <li className={rowClass}>
+      <Avatar name={name} photo={photo} />
+      <div className="min-w-0 flex-1">
+        <h3 className="truncate text-base font-semibold text-site-ink">
+          <Link to={href ?? '#'} onClick={startAtTop} className={rowLink}>
             {name}
-          </h3>
-          {title && (
-            <p className="text-sm text-muted-foreground truncate mb-1">{title}</p>
-          )}
-          {location && (
-            <div className="flex items-center text-muted-foreground text-xs">
-              <MapPin className="w-3 h-3 mr-1 flex-shrink-0" />
-              <span className="truncate">{location}</span>
-            </div>
-          )}
-        </div>
-
-        <div className="flex items-center gap-1 text-xs font-semibold text-accent">
-          <Award className="h-3.5 w-3.5" />
-          <span>{score} XP</span>
-        </div>
+          </Link>
+        </h3>
+        {title && <p className="truncate text-sm text-site-body">{title}</p>}
+        {location && <MonoLabel as="p" className="mt-1 truncate md:hidden">{location}</MonoLabel>}
       </div>
-    </div>
+      {location && <MonoLabel className="hidden max-w-[14rem] shrink-0 truncate md:block">{location}</MonoLabel>}
+      <MonoLabel className="w-16 shrink-0 text-right tabular-nums">{score} XP</MonoLabel>
+    </li>
   );
 };
-

@@ -105,7 +105,7 @@ export default function OverviewTab({setActiveView, user}) {
                             prize: challengeData.total_prize ? formatCurrency(challengeData.total_prize, challengeData.currency) : 'No prize',
                             deadline: challengeData.deadline || null,
                             joinedAt: userChallengeData.joinedAt ? new Date(userChallengeData.joinedAt) : new Date(),
-                            image: challengeData.coverImageUrl || "/placeholder-challenge.jpg"
+                            image: challengeData.coverImageUrl || "/placeholder.svg"
                         };
                         
                         challengesData.push(formattedChallenge);
@@ -359,7 +359,7 @@ function RecentChallengeItem({ challenge, onClick }) {
                     onError={(e) => {
                         const img = e.target as HTMLImageElement;
                         img.onerror = null;
-                        img.src = "/placeholder-challenge.jpg";
+                        img.src = "/placeholder.svg";
                     }}
                 />
             </div>

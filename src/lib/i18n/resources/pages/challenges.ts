@@ -29,7 +29,7 @@ export const challengesPageTranslations: Record<SupportedLanguage, Record<string
       openForSubmission: 'Open for Submission',
       statusUpcoming: 'Upcoming',
       statusEnded: 'Ended',
-      awardRange: 'Award Range',
+      awardRange: 'Award range',
       any: 'Any',
       under1k: 'Under $1,000',
       prize1kTo5k: '$1,000 - $5,000',
@@ -40,6 +40,9 @@ export const challengesPageTranslations: Record<SupportedLanguage, Record<string
   },
   fr: {
     challenges: {
+      status: 'Statut',
+      noDeadline: 'Sans date limite',
+      uncategorized: 'Sans catégorie',
       title: 'Défis',
       yourChallenges: 'Vos défis',
       manageTrackSubtitle: "Gérez et suivez vos défis d'innovation",

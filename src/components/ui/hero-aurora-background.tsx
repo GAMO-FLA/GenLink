@@ -4,8 +4,8 @@ import { Float } from '@react-three/drei';
 import { useTheme } from '@/contexts/ThemeContext';
 import * as THREE from 'three';
 
-const GRID = 72;
-const SPACING = 0.27;
+const GRID = 120;
+const SPACING = 0.3;
 
 function WaveField({ theme }: { theme: 'light' | 'dark' }) {
   const pointsRef = useRef<THREE.Points>(null);
@@ -79,9 +79,9 @@ function WaveField({ theme }: { theme: 'light' | 'dark' }) {
           colArr[idx + 1] = 0.10 + t * 0.55;
           colArr[idx + 2] = 0.45 + t * 0.55;
         } else {
-          colArr[idx]     = 0.10 + t * 0.25;
-          colArr[idx + 1] = 0.25 - t * 0.05;
-          colArr[idx + 2] = 0.85 - t * 0.05;
+          colArr[idx]     = 0.05 + t * 0.30;
+          colArr[idx + 1] = 0.15 - t * 0.02;
+          colArr[idx + 2] = 0.65 - t * 0.05;
         }
       }
     }
@@ -114,10 +114,10 @@ function WaveField({ theme }: { theme: 'light' | 'dark' }) {
     <group ref={groupRef} rotation={[-Math.PI / 2.8, 0, Math.PI / 8]}>
       <points ref={pointsRef} geometry={geometry}>
         <pointsMaterial
-          size={isDark ? 0.07 : 0.10}
+          size={isDark ? 0.07 : 0.13}
           vertexColors
           transparent
-          opacity={isDark ? 0.85 : 0.9}
+          opacity={isDark ? 0.85 : 1}
           sizeAttenuation
           depthWrite={false}
         />
@@ -162,7 +162,7 @@ export const HeroAuroraBackground = () => {
   const isDark = actualTheme === 'dark';
 
   return (
-    <div className="absolute inset-0 z-0">
+    <div className="absolute inset-0 z-0" style={{ backgroundColor: isDark ? 'transparent' : '#e2e8f0' }}>
       <Canvas
         camera={{ position: [0, 5, 10], fov: 50 }}
         eventSource={document.body}
@@ -172,11 +172,7 @@ export const HeroAuroraBackground = () => {
         <AccentOrbs theme={actualTheme} />
       </Canvas>
 
-      <div
-        className={`absolute inset-0 bg-gradient-to-b from-transparent via-transparent ${
-          isDark ? 'to-background' : 'to-white/90'
-        } pointer-events-none`}
-      />
+      <div className="absolute inset-x-0 bottom-0 h-[15%] bg-gradient-to-b from-transparent to-background pointer-events-none" />
     </div>
   );
 };

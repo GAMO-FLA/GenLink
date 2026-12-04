@@ -1,19 +1,151 @@
 import { useState, useEffect } from 'react';
-import { 
-  Trophy, Users, ArrowRight, Timer, Search, 
-  CalendarDays, Sliders, X, Globe, ChevronDown
-} from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { Search } from 'lucide-react';
 import { db } from '@/lib/firebase';
 import { collection, query, where, getDocs, orderBy, limit } from 'firebase/firestore';
 import { format } from 'date-fns';
-import { Skeleton } from '@/components/ui/skeleton';
-import { Checkbox } from '@/components/ui/checkbox';
 import { Link } from 'react-router-dom';
 import { formatCurrency, convertToUSD } from '@/lib/currency';
 import { useI18n } from '@/contexts/I18nContext';
+import { cn } from '@/lib/utils';
+import {
+  ClearFilters,
+  EmptyState,
+  ErrorState,
+  Fact,
+  Heading,
+  Lede,
+  MonoLabel,
+  PillButton,
+  PillTabs,
+  SearchInput,
+  Section,
+  Shimmer,
+  SiteCard,
+  SiteSelect,
+  SkeletonGrid,
+  StatusTag,
+  CoverScene,
+  coverFor,
+} from '@/components/site';
+
+const PLACEHOLDER_IMAGE = '/placeholder.svg';
+
+function ChallengeCard({ challenge }) {
+  const { t } = useI18n();
+  const [imageFailed, setImageFailed] = useState(false);
+  const hasImage = challenge.image && challenge.image !== PLACEHOLDER_IMAGE && !imageFailed;
+  const cover = coverFor(challenge.id);
+  const closingSoon = !challenge.isEnded && challenge.daysLeft !== null && challenge.daysLeft <= 3 && challenge.daysLeft > 0;
+  const deadlineDate = challenge.deadline ? new Date(challenge.deadline) : null;
+  const hasDeadline = deadlineDate !== null && !Number.isNaN(deadlineDate.getTime());
+  const hasPrize = challenge.total_prize > 0 || challenge.prize !== t('common.marketing.noPrize', 'No prize');
+  const category = challenge.categories && challenge.categories.length > 0 ? challenge.categories[0] : null;
+  // One plain line for scanning: markdown marks and line breaks are dropped, the rest is clamped by CSS.
+  const summary = String(challenge.description || '').replace(/[#*_`>~]+/g, '').replace(/\s+/g, ' ').trim().slice(0, 200);
+
+  return (
+    <SiteCard as="article" padded={false} interactive className="group relative flex h-full flex-col overflow-hidden">
+      <div className="relative aspect-[16/9] shrink-0 overflow-hidden bg-site-sunken">
+        {hasImage ? (
+          <img
+            src={challenge.image}
+            alt=""
+            loading="lazy"
+            className="size-full object-cover"
+            onError={() => setImageFailed(true)}
+          />
+        ) : (
+          <div className={cn('site-grain relative flex size-full items-end overflow-hidden p-5', cover.className)} aria-hidden="true">
+            <CoverScene seed={String(challenge.id)} hints={[...(challenge.categories ?? []), String(challenge.title ?? "")]} />
+            <span className={cn('select-none text-[104px] font-semibold leading-[0.72] tracking-[-0.06em] opacity-25', cover.ink)}>
+              {Array.from(String(challenge.title).trim())[0]?.toUpperCase()}
+            </span>
+          </div>
+        )}
+        {(category || challenge.featured) && (
+          <div className="absolute inset-x-4 top-4 flex items-start justify-between gap-2">
+            {category ? (
+              <span className="site-mono max-w-[70%] truncate rounded-full bg-site-card px-2.5 py-1 text-[11px] text-site-ink shadow-site">
+                {category}
+              </span>
+            ) : (
+              <span />
+            )}
+            {challenge.featured && (
+              <span className="site-mono shrink-0 rounded-full bg-site-ink px-2.5 py-1 text-[11px] text-site-canvas">
+                {t('common.challenges.featured', 'Featured')}
+              </span>
+            )}
+          </div>
+        )}
+      </div>
+
+      <div className="flex min-w-0 flex-1 flex-col p-6">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          {challenge.isEnded ? (
+            <StatusTag>{t('common.challenges.ended', 'Ended')}</StatusTag>
+          ) : closingSoon ? (
+            <StatusTag tone="warning">{t('common.site.challenges.tagClosing', 'Closing soon')}</StatusTag>
+          ) : (
+            <StatusTag tone="success">{t('common.site.challenges.tagOpen', 'Open')}</StatusTag>
+          )}
+          {!challenge.isEnded && (
+            <MonoLabel className="text-[11px] tabular-nums">
+              {challenge.daysLeft === null
+                ? t('common.challenges.noDeadline', 'No deadline')
+                : challenge.daysLeft === 1
+                  ? t('common.site.challenges.oneDayLeft', '1 day left')
+                  : `${challenge.daysLeft} ${t('common.challenges.daysLeft', 'days left')}`}
+            </MonoLabel>
+          )}
+        </div>
+
+        <h2 className="site-h4 mt-4 line-clamp-2 break-words">
+          <Link
+            to={`/challenge/${challenge.id}`}
+            className="after:absolute after:inset-0 after:rounded-card focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-site-ink"
+          >
+            {challenge.title}
+          </Link>
+        </h2>
+
+        {challenge.organizer && (
+          <p className="mt-3 flex min-w-0 items-center gap-2 text-sm text-site-body">
+            {challenge.organizerLogo && (
+              <img
+                src={challenge.organizerLogo}
+                alt=""
+                loading="lazy"
+                className="size-5 shrink-0 rounded-full bg-site-sunken object-contain"
+              />
+            )}
+            <span className="truncate">{challenge.organizer}</span>
+          </p>
+        )}
+
+        {summary && <p className="mt-3 truncate text-sm leading-6 text-site-body">{summary}</p>}
+
+        <div className="mt-auto pt-6">
+          <dl className="grid grid-cols-[minmax(0,1fr)_auto_auto] gap-x-6 gap-y-3 border-t border-site-hairline pt-5">
+            {hasPrize && (
+              <Fact
+                size="sm"
+                label={t('common.site.challenges.factPrize', 'Prize')}
+                className="col-span-full min-[380px]:col-span-1 lg:col-span-full xl:col-span-1"
+              >
+                {challenge.total_prize > 0 ? formatCurrency(challenge.total_prize, challenge.currency) : challenge.prize}
+              </Fact>
+            )}
+            {hasDeadline && (
+              <Fact size="sm" label={t('common.site.challenges.factDeadline', 'Deadline')}>{format(deadlineDate, 'MMM d, yyyy')}</Fact>
+            )}
+            <Fact size="sm" label={t('common.site.challenges.factJoined', 'Joined')}>{challenge.participants}</Fact>
+          </dl>
+        </div>
+      </div>
+    </SiteCard>
+  );
+}
 
 export default function PublicChallenges() {
   const { t } = useI18n();
@@ -24,7 +156,7 @@ export default function PublicChallenges() {
   const [selectedCategory, setSelectedCategory] = useState('');
   const [availableCategories, setAvailableCategories] = useState([]);
   const [sortBy, setSortBy] = useState('newest');
-  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const [loadError, setLoadError] = useState(false);
   const [filters, setFilters] = useState({
     status: {
       active: true,
@@ -45,6 +177,7 @@ export default function PublicChallenges() {
     const fetchChallenges = async () => {
       try {
         setIsLoading(true);
+        setLoadError(false);
         
         // Create a query for public challenges only
         const challengesRef = collection(db, 'challenges');
@@ -57,6 +190,8 @@ export default function PublicChallenges() {
         );
         
         const challengesSnapshot = await getDocs(challengesQuery);
+        // Offline, Firestore answers from its empty cache instead of throwing: show the error, not "nothing open".
+        if (challengesSnapshot.empty && challengesSnapshot.metadata.fromCache) setLoadError(true);
         const challengesList = [];
         const categoriesSet = new Set();
         
@@ -69,9 +204,10 @@ export default function PublicChallenges() {
           
           // Calculate days left till deadline
           const today = new Date();
-          const daysLeft = deadlineDate 
+          // null = no deadline set (open-ended while status is 'active')
+          const daysLeft: number | null = deadlineDate 
             ? Math.ceil((deadlineDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24))
-            : 0;
+            : null;
           
           // Add all categories to our set
           if (data.categories && data.categories.length) {
@@ -79,19 +215,19 @@ export default function PublicChallenges() {
           }
           
           // Create challenge object
-          const isEnded = data.status === 'judging' || data.status === 'completed' || daysLeft <= 0;
+          const isEnded = data.status === 'judging' || data.status === 'completed' || (daysLeft !== null && daysLeft <= 0);
 
           const challenge = {
             id: doc.id,
-            title: data.title || t('common.marketing.unnamedChallenge', 'Unnamed Challenge'),
+            title: data.title || t('common.marketing.unnamedChallenge', 'Unnamed challenge'),
             organizer: data.companyInfo?.name || t('common.marketing.unknownOrganization', 'Unknown Organization'),
             organizerLogo: data.companyInfo?.logoUrl || null,
             prize: data.prize || t('common.marketing.noPrize', 'No prize'),
             total_prize: data.total_prize || 0,
             currency: data.currency,
-            participants: data.participants || Math.floor(Math.random() * 100),
+            participants: data.participants || 0,
             daysLeft: daysLeft,
-            image: data.coverImageUrl || "/placeholder-challenge.jpg",
+            image: data.coverImageUrl || "/placeholder.svg",
             category: data.categories && data.categories.length ? data.categories[0] : t('common.challenges.uncategorized', 'Uncategorized'),
             categories: data.categories || [],
             featured: data.featured || false,
@@ -111,6 +247,7 @@ export default function PublicChallenges() {
         setAvailableCategories(Array.from(categoriesSet));
       } catch (error) {
         console.error("Error fetching challenges:", error);
+        setLoadError(true);
       } finally {
         setIsLoading(false);
       }
@@ -193,400 +330,179 @@ export default function PublicChallenges() {
     } else if (sortBy === 'prize') {
       results = [...results].sort((a, b) => convertToUSD(b.total_prize, b.currency) - convertToUSD(a.total_prize, a.currency));
     } else if (sortBy === 'deadline') {
-      results = [...results].sort((a, b) => a.daysLeft - b.daysLeft);
+      results = [...results].sort((a, b) => (a.daysLeft ?? Infinity) - (b.daysLeft ?? Infinity));
     }
     
     setFilteredChallenges(results);
   }, [challenges, searchTerm, selectedCategory, sortBy, filters]);
 
-  // Challenge card skeleton for loading state
-  const ChallengeSkeletonCard = () => (
-    <div className="bg-card rounded-lg border border-border overflow-hidden">
-      <div className="flex flex-col md:flex-row">
-        <Skeleton className="w-full md:w-64 h-48 md:h-full" />
-        <div className="p-5 flex-1 space-y-4">
-          <div className="flex justify-between items-start">
-            <div className="space-y-2 flex-1">
-              <Skeleton className="h-6 w-32" />
-              <Skeleton className="h-8 w-5/6" />
-              <Skeleton className="h-4 w-24" />
-            </div>
-            <Skeleton className="h-10 w-24" />
-          </div>
-          <Skeleton className="h-4 w-full" />
-          <div className="flex flex-wrap gap-2">
-            <Skeleton className="h-6 w-16" />
-            <Skeleton className="h-6 w-20" />
-            <Skeleton className="h-6 w-24" />
-          </div>
-          <div className="flex justify-between">
-            <Skeleton className="h-6 w-32" />
-            <Skeleton className="h-6 w-24" />
-          </div>
-        </div>
-      </div>
-    </div>
-  );
+  const resetFilters = () => {
+    setSearchTerm('');
+    setSelectedCategory('');
+    setFilters({
+      status: { active: true, upcoming: false, ended: false },
+      prizeRange: { any: true, under1k: false, '1k-5k': false, '5k-10k': false, over10k: false }
+    });
+  };
 
-  // Mobile filters toggle
-  const MobileFiltersToggle = () => (
-    <div className="md:hidden mb-4">
-      <Button 
-        variant="outline" 
-        className="w-full flex justify-between items-center"
-        onClick={() => setMobileFiltersOpen(!mobileFiltersOpen)}
-      >
-        <span className="flex items-center">
-          <Sliders className="mr-2 h-4 w-4" />
-          {t('common.challenges.filterChallenges', 'Filter Challenges')}
-        </span>
-        <ChevronDown className={`h-4 w-4 transition-transform ${mobileFiltersOpen ? 'rotate-180' : ''}`} />
-      </Button>
-    </div>
-  );
+  const activeStatus = Object.keys(filters.status).find((key) => filters.status[key]) ?? 'active';
+  const activePrizeRange = Object.keys(filters.prizeRange).find((key) => filters.prizeRange[key]) ?? 'any';
+  const hasActiveFilters =
+    searchTerm !== '' || selectedCategory !== '' || activeStatus !== 'active' || activePrizeRange !== 'any';
 
-  // Left sidebar with filters
-  const FilterSidebar = ({ className = "" }) => (
-    <div className={`bg-card rounded-lg border border-border p-5 space-y-6 ${className}`}>
-      <div className="pb-4 border-b border-border">
-        <h3 className="text-lg font-semibold mb-3 text-foreground">{t('common.projects.sortBy', 'Sort By')}</h3>
-        <div className="space-y-2">
-          {['newest', 'prize', 'deadline'].map((option) => (
-            <div key={option} className="flex items-center">
-              <input
-                type="radio"
-                id={`sort-${option}`}
-                name="sortOption"
-                checked={sortBy === option}
-                onChange={() => setSortBy(option)}
-                className="mr-2"
-              />
-              <label htmlFor={`sort-${option}`} className="text-sm cursor-pointer">
-                {option === 'newest' 
-                  ? t('common.projects.newestFirst', 'Newest First')
-                  : option === 'prize' 
-                    ? t('common.challenges.highestPrize', 'Highest Prize')
-                    : t('common.challenges.closingSoon', 'Closing Soon')}
-              </label>
-            </div>
-          ))}
-        </div>
-      </div>
+  // The category select keeps its place while loading so the controls do not jump when data arrives.
+  const showCategories = isLoading || availableCategories.length > 0;
 
-      <div className="pb-4 border-b border-border">
-        <h3 className="text-lg font-semibold mb-3 text-foreground">{t('common.challenges.status', 'Status')}</h3>
-        <div className="space-y-2">
-          {Object.keys(filters.status).map((status) => (
-            <div key={status} className="flex items-center">
-              <Checkbox
-                id={`status-${status}`}
-                checked={filters.status[status]}
-                onCheckedChange={() => updateFilter('status', status)}
-                className="mr-2"
-              />
-              <label htmlFor={`status-${status}`} className="text-sm cursor-pointer capitalize text-foreground">
-                {status === 'active'
-                  ? t('common.challenges.openForSubmission', 'Open for Submission')
-                  : status === 'upcoming'
-                    ? t('common.challenges.statusUpcoming', 'Upcoming')
-                    : status === 'ended'
-                      ? t('common.challenges.statusEnded', 'Ended')
-                      : status}
-              </label>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      <div className="pb-4 border-b border-border">
-        <h3 className="text-lg font-semibold mb-3 text-foreground">{t('common.challenges.awardRange', 'Award Range')}</h3>
-        <div className="space-y-2">
-          {Object.keys(filters.prizeRange).map((range) => (
-            <div key={range} className="flex items-center">
-              <Checkbox
-                id={`prize-${range}`}
-                checked={filters.prizeRange[range]}
-                onCheckedChange={() => updateFilter('prizeRange', range)}
-                className="mr-2"
-              />
-              <label htmlFor={`prize-${range}`} className="text-sm cursor-pointer text-foreground">
-                {range === 'any' 
-                  ? t('common.challenges.any', 'Any')
-                  : range === 'under1k' 
-                    ? t('common.challenges.under1k', 'Under $1,000')
-                    : range === '1k-5k' 
-                      ? t('common.challenges.prize1kTo5k', '$1,000 - $5,000')
-                      : range === '5k-10k' 
-                        ? t('common.challenges.prize5kTo10k', '$5,000 - $10,000') 
-                        : t('common.challenges.over10k', 'Over $10,000')}
-              </label>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {availableCategories.length > 0 && (
-        <div>
-          <h3 className="text-lg font-semibold mb-3 text-foreground">{t('common.projects.categories', 'Categories')}</h3>
-          <div className="space-y-2 max-h-60 overflow-y-auto pr-2">
-            <div className="flex items-center">
-              <Checkbox
-                id="category-all"
-                checked={selectedCategory === ''}
-                onCheckedChange={() => setSelectedCategory('')}
-                className="mr-2"
-              />
-              <label htmlFor="category-all" className="text-sm cursor-pointer text-foreground">
-                {t('common.projects.allCategories', 'All Categories')}
-              </label>
-            </div>
-            {availableCategories.map((category) => (
-              <div key={category} className="flex items-center">
-                <Checkbox
-                  id={`category-${category}`}
-                  checked={selectedCategory === category}
-                  onCheckedChange={() => setSelectedCategory(category === selectedCategory ? '' : category)}
-                  className="mr-2"
-                />
-                <label htmlFor={`category-${category}`} className="text-sm cursor-pointer text-foreground">
-                  {category}
-                </label>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      <div className="pt-4">
-        <Button 
-          variant="outline" 
-          className="w-full"
-          onClick={() => {
-            setSearchTerm('');
-            setSelectedCategory('');
-            setSortBy('newest');
-            setFilters({
-              status: { active: true, upcoming: false, ended: false },
-              prizeRange: { any: true, under1k: false, '1k-5k': false, '5k-10k': false, over10k: false }
-            });
-          }}
-        >
-          <X className="h-4 w-4 mr-2" />
-          {t('common.actions.clearFilters', 'Clear All Filters')}
-        </Button>
-      </div>
-    </div>
-  );
-
-  // Challenge card in list view - compact and clickable
-  const ChallengeCard = ({ challenge }) => (
-    <Link to={`/challenge/${challenge.id}`}>
-      <div className="bg-card rounded-lg border border-border hover:border-accent/30 hover:bg-accent/5 transition-all duration-300 overflow-hidden cursor-pointer group">
-        <div className="flex gap-4 p-4">
-          {/* Thumbnail */}
-          <div className="relative w-24 h-24 flex-shrink-0 rounded-md overflow-hidden bg-muted">
-            <img 
-              src={challenge.image || "/placeholder-challenge.jpg"} 
-              alt={challenge.title}
-              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-              onError={(e) => {
-                e.currentTarget.src = "/placeholder-challenge.jpg";
-              }}
-            />
-            {challenge.featured && (
-              <Badge className="absolute top-1 right-1 bg-primary text-white text-xs px-1.5 py-0">
-                <Trophy className="w-3 h-3 mr-0.5" />
-                {t('common.challenges.featured', 'Featured')}
-              </Badge>
-            )}
-            {challenge.daysLeft <= 3 && challenge.daysLeft > 0 && (
-              <Badge variant="destructive" className="absolute top-1 left-1 text-xs px-1.5 py-0">
-                {t('common.challenges.soon', 'Soon')}
-              </Badge>
-            )}
-          </div>
-          
-          {/* Content */}
-          <div className="flex-1 min-w-0">
-            <div className="flex items-start justify-between gap-4 mb-2">
-              <div className="flex-1 min-w-0">
-                <h3 className="text-base font-semibold mb-1.5 group-hover:text-accent transition-colors line-clamp-1 text-foreground">
-                  {challenge.title}
-                </h3>
-              </div>
-              <div className="text-sm font-semibold text-primary flex-shrink-0">
-                {challenge.total_prize > 0 ? formatCurrency(challenge.total_prize, challenge.currency) : challenge.prize}
-              </div>
-            </div>
-            
-            <div className="flex items-center gap-2 mb-2 flex-wrap">
-              {challenge.categories && challenge.categories.length > 0 && (
-                <Badge variant="secondary" className="text-xs">
-                  {challenge.categories[0]}
-                </Badge>
-              )}
-            </div>
-            
-            {challenge.organizer && (
-              <p className="text-sm text-muted-foreground mb-2 flex items-center gap-1.5">
-                {challenge.organizerLogo && (
-                  <img 
-                    src={challenge.organizerLogo}
-                    alt={challenge.organizer}
-                    className="w-3.5 h-3.5 rounded-full object-contain"
-                  />
-                )}
-                <span className="line-clamp-1">{challenge.organizer}</span>
-              </p>
-            )}
-            
-            <p className="text-xs text-muted-foreground mb-3 line-clamp-2">
-              {challenge.description}
-            </p>
-            
-            <div className="flex items-center flex-wrap gap-3 text-xs text-muted-foreground">
-              {challenge.daysLeft > 0 ? (
-                <div className="flex items-center">
-                  <Timer className="w-3 h-3 mr-1" />
-                  <span>{challenge.daysLeft} {t('common.challenges.daysLeft', 'days left')}</span>
-                </div>
-              ) : (
-                <div className="flex items-center">
-                  <Timer className="w-3 h-3 mr-1" />
-                  <span>{t('common.challenges.ended', 'Ended')}</span>
-                </div>
-              )}
-              
-              <div className="flex items-center">
-                <Users className="w-3 h-3 mr-1" />
-                <span>{challenge.participants} {t('common.challenges.participants', 'participants').toLowerCase()}</span>
-              </div>
-              
-              {challenge.deadline && (
-                <div className="flex items-center">
-                  <CalendarDays className="w-3 h-3 mr-1" />
-                  <span>{format(new Date(challenge.deadline), 'MMM d')}</span>
-                </div>
-              )}
-              
-              {challenge.skills && challenge.skills.length > 0 && (
-                <div className="flex items-center gap-1">
-                  {challenge.skills.slice(0, 2).map(skill => (
-                    <span key={skill} className="px-1.5 py-0.5 bg-accent/10 text-accent rounded text-xs">
-                      {skill}
-                    </span>
-                  ))}
-                  {challenge.skills.length > 2 && (
-                    <span className="text-xs text-muted-foreground">
-                      +{challenge.skills.length - 2}
-                    </span>
-                  )}
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      </div>
-    </Link>
-  );
-
-  // Empty state when no challenges found
-  const EmptyState = () => (
-    <div 
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      className="text-center py-16 bg-card rounded-lg border border-border"
-    >
-      <div className="mx-auto w-20 h-20 bg-muted rounded-full flex items-center justify-center mb-4">
-        <Search className="h-8 w-8 text-gray-400" />
-      </div>
-      <h3 className="text-xl font-semibold mb-2">{t('common.emptyStates.noChallenges', 'No challenges yet')}</h3>
-      <p className="text-gray-500 max-w-md mx-auto mb-6">
-        {t('common.challenges.noChallengesHint', "We couldn't find any challenges matching your current filters. Try adjusting your search criteria.")}
-      </p>
-      <Button 
-        variant="outline" 
-        onClick={() => {
-          setSearchTerm('');
-          setSelectedCategory('');
-          setSortBy('newest');
-          setFilters({
-            status: { active: true, upcoming: false, ended: false },
-            prizeRange: { any: true, under1k: false, '1k-5k': false, '5k-10k': false, over10k: false }
-          });
-        }}
-      >
-        {t('common.actions.clearFilters', 'Clear All Filters')}
-      </Button>
-    </div>
-  );
+  const count = filteredChallenges.length;
+  const countLabel =
+    activeStatus === 'active'
+      ? t('common.site.challenges.countOpen', 'open')
+      : activeStatus === 'ended'
+        ? t('common.site.challenges.countEnded', 'ended')
+        : t('common.challenges.challengesLabel', 'challenges');
 
   return (
-    <section className="py-12 md:py-16 bg-background min-h-screen">
-      <div className="container mx-auto px-4">
-        {/* Search bar - inlined to preserve input focus across re-renders */}
-        <div className="mb-8">
-          <div className="relative w-full">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-5 w-5" />
-            <Input
-              className="pl-10 pr-4 py-3 w-full text-base border-border focus:border-accent"
-              placeholder={t('common.challenges.searchPlaceholder', 'Search challenges, technologies, keywords...')}
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-            />
-          </div>
-        </div>
-        <MobileFiltersToggle />
-        
-        <div className="flex flex-col md:flex-row gap-6">
-          {/* Sidebar with filters - hidden on mobile unless expanded */}
-          <div className={`
-            md:w-72 flex-shrink-0
-            ${mobileFiltersOpen ? 'block' : 'hidden'} 
-            md:block
-          `}>
-            <FilterSidebar className="sticky top-24" />
-          </div>
-
-          {/* Main content area */}
-          <div className="flex-1">
-            {isLoading ? (
-              <div className="space-y-6">
-                {[...Array(4)].map((_, index) => (
-                  <ChallengeSkeletonCard key={index} />
-                ))}
-              </div>
-            ) : filteredChallenges.length === 0 ? (
-              <EmptyState />
-            ) : (
-              <>
-                <div className="flex justify-between items-center mb-4 text-sm text-gray-500">
-                  <span>{t('common.projects.showing', 'Showing')} {filteredChallenges.length} {t('common.challenges.challengesLabel', 'challenges')}</span>
-                  
-                  <div className="flex items-center">
-                    <Globe className="w-4 h-4 mr-1" />
-                    <span>{t('common.challenges.allLocations', 'All locations')}</span>
-                  </div>
-                </div>
-              
-                <div className="space-y-6">
-                  {filteredChallenges.map((challenge) => (
-                    <ChallengeCard key={challenge.id} challenge={challenge} />
-                  ))}
-                </div>
-                
-                {filteredChallenges.length > 10 && (
-                  <div className="mt-8 text-center">
-                    <Button variant="outline" className="min-w-[180px]">
-                      {t('common.actions.loadMore', 'Load More')}
-                    </Button>
-                  </div>
-                )}
-              </>
-            )}
-          </div>
+    <Section className="pt-12 md:pt-20">
+      <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+        <Heading level={1}>{t('common.challenges.title', 'Challenges')}</Heading>
+        <div className="pb-1 md:pb-3" aria-live="polite">
+          {isLoading ? (
+            <Shimmer className="h-4 w-20" />
+          ) : loadError ? null : (
+            <MonoLabel as="p" className="tabular-nums">
+              <span className="text-site-ink">{count}</span> {countLabel}
+            </MonoLabel>
+          )}
         </div>
       </div>
-    </section>
+      <Lede className="mt-5 max-w-[52ch] text-pretty">
+        {t('common.site.challenges.lede', 'Real problems set by organizations. Pick one, build your answer alone or with a team, and submit it before the deadline.')}
+      </Lede>
+
+      {/* Search is inlined here so the input keeps focus across re-renders. */}
+      <div
+        className={cn(
+          'mt-10 grid grid-cols-1 gap-3 sm:grid-cols-2',
+          showCategories ? 'lg:grid-cols-[minmax(0,1fr)_200px_200px_180px]' : 'lg:grid-cols-[minmax(0,1fr)_200px_180px]',
+        )}
+      >
+        <div className="sm:col-span-2 lg:col-span-1">
+          <SearchInput label={t('common.site.challenges.searchLabel', 'Search challenges')} placeholder={t('common.site.challenges.searchPlaceholder', 'Search by title, organizer or skill')} value={searchTerm} onChange={setSearchTerm} />
+        </div>
+        {showCategories && (
+          <SiteSelect
+            compact
+            label={t('common.projects.categories', 'Categories')}
+            value={selectedCategory}
+            onChange={(e) => setSelectedCategory(e.target.value)}
+          >
+            <option value="">{t('common.projects.allCategories', 'All categories')}</option>
+            {availableCategories.map((category) => (
+              <option key={category} value={category}>{category}</option>
+            ))}
+          </SiteSelect>
+        )}
+        <SiteSelect
+            compact
+          label={t('common.challenges.awardRange', 'Award range')}
+          value={activePrizeRange}
+          onChange={(e) => updateFilter('prizeRange', e.target.value)}
+        >
+          {Object.keys(filters.prizeRange).map((range) => (
+            <option key={range} value={range}>
+              {range === 'any'
+                ? t('common.site.challenges.anyPrize', 'Any prize')
+                : range === 'under1k'
+                  ? t('common.challenges.under1k', 'Under $1,000')
+                  : range === '1k-5k'
+                    ? t('common.challenges.prize1kTo5k', '$1,000 - $5,000')
+                    : range === '5k-10k'
+                      ? t('common.challenges.prize5kTo10k', '$5,000 - $10,000')
+                      : t('common.challenges.over10k', 'Over $10,000')}
+            </option>
+          ))}
+        </SiteSelect>
+        <SiteSelect
+            compact
+          label={t('common.projects.sortBy', 'Sort by')}
+          value={sortBy}
+          onChange={(e) => setSortBy(e.target.value)}
+          className={showCategories ? 'sm:col-span-2 lg:col-span-1' : undefined}
+        >
+          {['newest', 'prize', 'deadline'].map((option) => (
+            <option key={option} value={option}>
+              {option === 'newest'
+                ? t('common.site.challenges.sortNewest', 'Newest first')
+                : option === 'prize'
+                  ? t('common.site.challenges.sortPrize', 'Highest prize')
+                  : t('common.site.challenges.sortDeadline', 'Closing soon')}
+            </option>
+          ))}
+        </SiteSelect>
+      </div>
+
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <PillTabs
+          label={t('common.challenges.status', 'Status')}
+          value={activeStatus}
+          onChange={(status) => updateFilter('status', status)}
+          className="min-w-0"
+          tabs={Object.keys(filters.status).map((status) => ({
+            value: status,
+            label:
+              status === 'active'
+                ? t('common.site.challenges.tabOpen', 'Open')
+                : status === 'upcoming'
+                  ? t('common.challenges.statusUpcoming', 'Upcoming')
+                  : status === 'ended'
+                    ? t('common.challenges.statusEnded', 'Ended')
+                    : status,
+          }))}
+        />
+        {hasActiveFilters && (
+          <ClearFilters onClick={resetFilters}>
+            {t('common.site.challenges.clear', 'Clear filters')}
+          </ClearFilters>
+        )}
+      </div>
+
+      <div className="mt-8 min-h-[420px]">
+        {isLoading ? (
+          <SkeletonGrid count={6} columns={3} media />
+        ) : loadError ? (
+          <ErrorState />
+        ) : count === 0 ? (
+          hasActiveFilters ? (
+            <EmptyState
+              icon={<Search />}
+              title={t('common.site.challenges.emptyTitle', 'No challenges match')}
+              description={t('common.site.challenges.emptyBody', 'Try a different search, or clear the filters to see every open challenge.')}
+              action={
+                <PillButton variant="outline" onClick={resetFilters}>
+                  {t('common.site.challenges.clear', 'Clear filters')}
+                </PillButton>
+              }
+            />
+          ) : (
+            <EmptyState
+              icon={<Search />}
+              title={t('common.site.challenges.noneOpenTitle', 'Nothing open right now')}
+              description={t('common.site.challenges.noneOpenBody', 'No challenge is taking submissions at the moment. Past ones are still here to read.')}
+              action={
+                <PillButton variant="outline" onClick={() => updateFilter('status', 'ended')}>
+                  {t('common.site.challenges.seeEnded', 'See ended')}
+                </PillButton>
+              }
+            />
+          )
+        ) : (
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {filteredChallenges.map((challenge) => (
+              <ChallengeCard key={challenge.id} challenge={challenge} />
+            ))}
+          </div>
+        )}
+      </div>
+    </Section>
   );
 }

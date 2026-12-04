@@ -37,7 +37,7 @@ interface TeamDetailsModalProps {
 
 export default function TeamDetailsModal({ team, onClose, onUpdate, isMember = false }: TeamDetailsModalProps) {
   const { user } = useAuth();
-  const [members, setMembers] = useState<Array<TeamMember & { name: string; email: string; photo: string }>>([]);
+  const [members, setMembers] = useState<Array<TeamMember & { name: string; email: string; photo: string; username?: string }>>([]);
   const [loading, setLoading] = useState(false);
   const [loadingMembers, setLoadingMembers] = useState(false);
   const [isUserMember, setIsUserMember] = useState(isMember);
@@ -296,7 +296,7 @@ export default function TeamDetailsModal({ team, onClose, onUpdate, isMember = f
                               </Badge>
                             )}
                           </div>
-                          <p className="text-sm text-slate-500 dark:text-slate-400">{member.email}</p>
+                          <p className="text-sm text-slate-500 dark:text-slate-400">{member.username ? `@${member.username}` : ''}</p>
                         </div>
                       </div>
                       <div className="text-right">

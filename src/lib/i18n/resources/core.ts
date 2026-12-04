@@ -213,6 +213,7 @@ export const coreTranslations: Record<SupportedLanguage, Record<string, unknown>
     appName: 'GenLink',
     loading: 'Chargement...',
     nav: {
+      organizers: 'Organisateurs',
       home: 'Accueil',
       challenges: 'Défis',
       projects: 'Projets',
@@ -262,6 +263,8 @@ export const coreTranslations: Record<SupportedLanguage, Record<string, unknown>
       continueAnyway: 'Continuer quand même ?',
     },
     auth: {
+      resetInstructionsSent: 'Instructions de réinitialisation envoyées par e-mail\u00a0!',
+      resetInstructionsFailed: "Impossible d'envoyer les instructions de réinitialisation. Veuillez réessayer.",
       welcomeBack: 'Bon retour',
       createAccount: 'Créez votre compte',
       email: 'E-mail',

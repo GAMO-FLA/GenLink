@@ -1,25 +1,129 @@
 import React, { useState, useEffect } from 'react';
-import { Header } from '@/components/Header';
-import { Footer } from '@/components/Footer';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { Input } from '@/components/ui/input';
-import { Search, Loader2, ChevronDown, Sliders, X, Calendar, Users, ArrowRight } from 'lucide-react';
-import { Checkbox } from '@/components/ui/checkbox';
+import { Search } from 'lucide-react';
 import { httpsCallable } from 'firebase/functions';
 import { functions } from '@/lib/firebase';
 import { useDebounce } from '@/hooks/useDebounce';
 import { toast } from 'sonner';
 import { Project } from '@/types/project';
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { format } from 'date-fns';
 import { useI18n } from '@/contexts/I18nContext';
+import { cn } from '@/lib/utils';
+import {
+  ClearFilters,
+  EmptyState,
+  ErrorState,
+  Fact,
+  Heading,
+  Lede,
+  LoadMore,
+  MonoLabel,
+  PillButton,
+  PillTabs,
+  SearchInput,
+  Section,
+  Shimmer,
+  SiteCard,
+  SiteSelect,
+  SitePage,
+  SkeletonGrid,
+  StatusTag,
+  CoverScene,
+  coverFor,
+} from '@/components/site';
 
 const getProjectsFunction = httpsCallable(functions, 'projects');
 
+const MAX_TAGS = 3;
+
+// Helper to safely format date
+function formatDate(date: Date | undefined | string | unknown) {
+  if (!date) return null;
+  try {
+    const dateObj = date instanceof Date ? date : new Date(date as string);
+    if (isNaN(dateObj.getTime())) return null;
+    return format(dateObj, 'MMM d, yyyy');
+  } catch {
+    return null;
+  }
+}
+
+function ProjectCard({ project }: { project: Project }) {
+  const { t } = useI18n();
+  const cover = coverFor(project.id);
+  const formattedDate = formatDate(project.submittedAt);
+  const categories = project.categories ?? [];
+  const title = String(project.title ?? '').trim();
+
+  return (
+    <SiteCard as="article" padded={false} interactive className="group relative flex h-full flex-col overflow-hidden">
+      <div className="relative aspect-[16/9] shrink-0 overflow-hidden bg-site-sunken">
+        <div className={cn('site-grain relative flex size-full items-end overflow-hidden p-5', cover.className)} aria-hidden="true">
+          <CoverScene seed={String(project.id)} hints={[...(project.categories ?? []), title]} />
+          <span className={cn('select-none text-[104px] font-semibold leading-[0.72] tracking-[-0.06em] opacity-25', cover.ink)}>
+            {Array.from(title)[0]?.toUpperCase()}
+          </span>
+        </div>
+        <div className="absolute inset-x-4 top-4 flex items-start justify-between gap-2">
+          <span className="site-mono rounded-full bg-site-card px-2.5 py-1 text-[11px] text-site-ink shadow-site">
+            {project.teamId ? t('common.projectShowcase.team', 'Team') : t('common.site.projects.solo', 'Solo')}
+          </span>
+          {project.youtubeVideoId && (
+            <span className="site-mono shrink-0 rounded-full bg-site-ink px-2.5 py-1 text-[11px] text-site-canvas">
+              {t('common.site.projects.hasVideo', 'Video')}
+            </span>
+          )}
+        </div>
+      </div>
+
+      <div className="flex min-w-0 flex-1 flex-col p-6">
+        <h2 className="site-h4 line-clamp-2 break-words">
+          <Link
+            to={`/p/${project.id}`}
+            className="after:absolute after:inset-0 after:rounded-card focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-site-ink"
+          >
+            {title || t('common.site.projects.untitled', 'Untitled project')}
+          </Link>
+        </h2>
+
+        {project.description && (
+          <p className="mt-3 line-clamp-2 break-words text-[15px] leading-6 text-site-body">{project.description}</p>
+        )}
+
+        {categories.length > 0 && (
+          <ul className="mt-4 flex min-w-0 flex-wrap gap-1.5" aria-label={t('common.projects.categories', 'Categories')}>
+            {categories.slice(0, MAX_TAGS).map((category) => (
+              <li key={category} className="min-w-0 max-w-full">
+                <StatusTag className="block max-w-full truncate">{category}</StatusTag>
+              </li>
+            ))}
+            {categories.length > MAX_TAGS && (
+              <li>
+                <StatusTag className="tabular-nums">+{categories.length - MAX_TAGS}</StatusTag>
+              </li>
+            )}
+          </ul>
+        )}
+
+        {(project.challengeTitle || formattedDate) && (
+          <div className="mt-auto pt-6">
+            <dl className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-6 border-t border-site-hairline pt-5">
+              {project.challengeTitle ? (
+                <Fact size="sm" label={t('common.projectShowcase.challenge', 'Challenge')}>{project.challengeTitle}</Fact>
+              ) : (
+                <div />
+              )}
+              {formattedDate && <Fact size="sm" label={t('common.projects.submitted', 'Submitted')}>{formattedDate}</Fact>}
+            </dl>
+          </div>
+        )}
+      </div>
+    </SiteCard>
+  );
+}
+
 const Projects = () => {
   const { t } = useI18n();
-  const navigate = useNavigate();
   const [projects, setProjects] = useState<Project[]>([]);
   const [allProjects, setAllProjects] = useState<Project[]>([]); // Store all for category calculation
   const [loading, setLoading] = useState(true);
@@ -30,7 +134,7 @@ const Projects = () => {
   const [dateFilter, setDateFilter] = useState<'all' | 'week' | 'month'>('all');
   const [hasMore, setHasMore] = useState(true);
   const [cursor, setCursor] = useState<string | null>(null);
-  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const [loadError, setLoadError] = useState(false); // presentational: swaps the grid for the error block
   const [availableCategories, setAvailableCategories] = useState<string[]>([]);
 
   // Debounce search query
@@ -60,7 +164,7 @@ const Projects = () => {
     if (dateFilter !== 'all') {
       const now = new Date();
       let cutoffDate = new Date();
-      
+
       if (dateFilter === 'week') {
         cutoffDate.setDate(now.getDate() - 7);
       } else if (dateFilter === 'month') {
@@ -69,8 +173,8 @@ const Projects = () => {
 
       filtered = filtered.filter(project => {
         if (!project.submittedAt) return false;
-        const submitDate = project.submittedAt instanceof Date 
-          ? project.submittedAt 
+        const submitDate = project.submittedAt instanceof Date
+          ? project.submittedAt
           : new Date(project.submittedAt);
         return submitDate >= cutoffDate;
       });
@@ -78,14 +182,14 @@ const Projects = () => {
 
     // Apply sort
     filtered.sort((a, b) => {
-      const dateA = a.submittedAt 
+      const dateA = a.submittedAt
         ? (a.submittedAt instanceof Date ? a.submittedAt : new Date(a.submittedAt))
         : new Date(0);
-      const dateB = b.submittedAt 
+      const dateB = b.submittedAt
         ? (b.submittedAt instanceof Date ? b.submittedAt : new Date(b.submittedAt))
         : new Date(0);
-      
-      return sortBy === 'newest' 
+
+      return sortBy === 'newest'
         ? dateB.getTime() - dateA.getTime()
         : dateA.getTime() - dateB.getTime();
     });
@@ -97,6 +201,7 @@ const Projects = () => {
     try {
       if (reset) {
         setLoading(true);
+        setLoadError(false);
         setCursor(null);
       } else {
         setLoadingMore(true);
@@ -131,6 +236,7 @@ const Projects = () => {
       }
     } catch (error) {
       console.error('Error fetching projects:', error);
+      if (reset) setLoadError(true);
       toast.error(t('common.feedback.networkError', 'Network error. Please try again.'));
     } finally {
       setLoading(false);
@@ -138,377 +244,143 @@ const Projects = () => {
     }
   };
 
-  // Mobile Filters Toggle
-  const MobileFiltersToggle = () => (
-    <div className="md:hidden mb-4">
-      <Button 
-        variant="outline" 
-        className="w-full flex justify-between items-center"
-        onClick={() => setMobileFiltersOpen(!mobileFiltersOpen)}
-      >
-        <span className="flex items-center">
-          <Sliders className="mr-2 h-4 w-4" />
-          {t('common.projects.filterProjects', 'Filter Projects')}
-        </span>
-        <ChevronDown className={`h-4 w-4 transition-transform ${mobileFiltersOpen ? 'rotate-180' : ''}`} />
-      </Button>
-    </div>
-  );
+  const hasActiveFilters = Boolean(searchQuery) || selectedCategory !== 'All' || dateFilter !== 'all' || sortBy !== 'newest';
 
-  // Filter Sidebar
-  const FilterSidebar = ({ className = "" }) => {
-    const hasActiveFilters = searchQuery || selectedCategory !== 'All' || dateFilter !== 'all' || sortBy !== 'newest';
-
-    return (
-      <div className={`bg-card rounded-lg border border-border p-5 space-y-6 ${className}`}>
-        {/* Sort By */}
-        <div className="pb-4 border-b border-border">
-          <h3 className="text-sm font-semibold mb-3 text-foreground">{t('common.projects.sortBy', 'Sort By')}</h3>
-          <div className="space-y-2">
-            <div className="flex items-center">
-              <input
-                type="radio"
-                id="sort-newest"
-                name="sortOption"
-                checked={sortBy === 'newest'}
-                onChange={() => setSortBy('newest')}
-                className="mr-2"
-              />
-              <label htmlFor="sort-newest" className="text-sm cursor-pointer text-foreground">
-                {t('common.projects.newestFirst', 'Newest First')}
-              </label>
-            </div>
-            <div className="flex items-center">
-              <input
-                type="radio"
-                id="sort-oldest"
-                name="sortOption"
-                checked={sortBy === 'oldest'}
-                onChange={() => setSortBy('oldest')}
-                className="mr-2"
-              />
-              <label htmlFor="sort-oldest" className="text-sm cursor-pointer text-foreground">
-                {t('common.projects.oldestFirst', 'Oldest First')}
-              </label>
-            </div>
-          </div>
-        </div>
-
-        {/* Date Filter */}
-        <div className="pb-4 border-b border-border">
-          <h3 className="text-sm font-semibold mb-3 text-foreground">{t('common.projects.submitted', 'Submitted')}</h3>
-          <div className="space-y-2">
-            <div className="flex items-center">
-              <input
-                type="radio"
-                id="date-all"
-                name="dateOption"
-                checked={dateFilter === 'all'}
-                onChange={() => setDateFilter('all')}
-                className="mr-2"
-              />
-              <label htmlFor="date-all" className="text-sm cursor-pointer text-foreground">
-                {t('common.projects.allTime', 'All Time')}
-              </label>
-            </div>
-            <div className="flex items-center">
-              <input
-                type="radio"
-                id="date-week"
-                name="dateOption"
-                checked={dateFilter === 'week'}
-                onChange={() => setDateFilter('week')}
-                className="mr-2"
-              />
-              <label htmlFor="date-week" className="text-sm cursor-pointer text-foreground">
-                {t('common.projects.thisWeek', 'This Week')}
-              </label>
-            </div>
-            <div className="flex items-center">
-              <input
-                type="radio"
-                id="date-month"
-                name="dateOption"
-                checked={dateFilter === 'month'}
-                onChange={() => setDateFilter('month')}
-                className="mr-2"
-              />
-              <label htmlFor="date-month" className="text-sm cursor-pointer text-foreground">
-                {t('common.projects.thisMonth', 'This Month')}
-              </label>
-            </div>
-          </div>
-        </div>
-
-        {/* Categories - Compact */}
-        {availableCategories.length > 0 && (
-          <div className="pb-4 border-b border-border">
-            <h3 className="text-sm font-semibold mb-3 text-foreground">{t('common.projects.categories', 'Categories')}</h3>
-            <div className="space-y-2 max-h-48 overflow-y-auto pr-2">
-              <div className="flex items-center">
-                <Checkbox
-                  id="category-all"
-                  checked={selectedCategory === 'All'}
-                  onCheckedChange={() => setSelectedCategory('All')}
-                  className="mr-2"
-                />
-                <label htmlFor="category-all" className="text-sm cursor-pointer text-foreground">
-                  {t('common.projects.allCategories', 'All Categories')}
-                </label>
-              </div>
-              {availableCategories.map((category) => (
-                <div key={category} className="flex items-center">
-                  <Checkbox
-                    id={`category-${category}`}
-                    checked={selectedCategory === category}
-                    onCheckedChange={() => setSelectedCategory(selectedCategory === category ? 'All' : category)}
-                    className="mr-2"
-                  />
-                  <label htmlFor={`category-${category}`} className="text-sm cursor-pointer text-foreground">
-                    {category}
-                  </label>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Clear Filters */}
-        {hasActiveFilters && (
-          <div className="pt-4">
-            <Button 
-              variant="outline" 
-              className="w-full"
-              onClick={() => {
-                setSearchQuery('');
-                setSelectedCategory('All');
-                setDateFilter('all');
-                setSortBy('newest');
-              }}
-            >
-              <X className="h-4 w-4 mr-2" />
-              {t('common.actions.clearFilters', 'Clear All Filters')}
-            </Button>
-          </div>
-        )}
-      </div>
-    );
+  const clearFilters = () => {
+    setSearchQuery('');
+    setSelectedCategory('All');
+    setDateFilter('all');
+    setSortBy('newest');
   };
 
-  // Project Card Component
-  const ProjectCard = ({ project }: { project: Project }) => {
-    // Helper to safely format date
-    const formatDate = (date: Date | undefined | string | any) => {
-      if (!date) return null;
-      try {
-        const dateObj = date instanceof Date ? date : new Date(date);
-        if (isNaN(dateObj.getTime())) return null;
-        return format(dateObj, 'MMM d, yyyy');
-      } catch {
-        return null;
-      }
-    };
-
-    const formattedDate = formatDate(project.submittedAt);
-
-    return (
-      <div
-        onClick={() => navigate(`/p/${project.id}`)}
-        className="group bg-card rounded-xl border border-border hover:border-accent/30 hover:shadow-lg transition-all duration-300 overflow-hidden cursor-pointer"
-      >
-        <div className="p-6">
-          <div className="flex items-start justify-between gap-4 mb-4">
-            <div className="flex-1 min-w-0">
-              <h3 className="text-xl font-bold mb-2 group-hover:text-accent transition-colors line-clamp-2">
-                {project.title}
-              </h3>
-            </div>
-            <ArrowRight className="w-5 h-5 text-muted-foreground group-hover:text-accent transition-colors flex-shrink-0 mt-1" />
-          </div>
-
-        {project.challengeTitle && (
-          <div className="mb-2">
-            <p className="text-sm text-muted-foreground">
-              {t('common.projects.submittedFor', 'Submitted for')} <span className="font-medium text-foreground">{project.challengeTitle}</span>
-            </p>
-          </div>
-        )}
-
-        <p className="text-sm text-muted-foreground line-clamp-3 mb-3">
-          {project.description}
-        </p>
-
-        <div className="flex items-center gap-2 flex-wrap">
-          {project.categories && project.categories.length > 0 && (
-            <Badge className="bg-accent/10 text-accent border-accent/20 text-xs">
-              {project.categories[0]}
-            </Badge>
-          )}
-          {formattedDate && (
-            <span className="text-xs text-muted-foreground flex items-center gap-1">
-              <Calendar className="w-3 h-3" />
-              {formattedDate}
-            </span>
-          )}
-        </div>
-
-        {project.categories && project.categories.length > 1 && (
-          <div className="flex flex-wrap gap-2">
-            {project.categories.slice(1, 4).map((category) => (
-              <Badge key={category} variant="outline" className="text-xs">
-                {category}
-              </Badge>
-            ))}
-            {project.categories.length > 4 && (
-              <Badge variant="outline" className="text-xs">
-                +{project.categories.length - 4} {t('common.projects.more', 'more')}
-              </Badge>
-            )}
-          </div>
-        )}
-      </div>
-    </div>
-    );
-  };
-
-  // Loading Skeleton
-  const ProjectSkeleton = () => (
-    <div className="bg-card rounded-xl border border-border p-6 animate-pulse">
-      <div className="flex items-start justify-between gap-4 mb-4">
-        <div className="flex-1">
-          <div className="h-4 w-24 bg-slate-200 dark:bg-slate-700 rounded mb-2" />
-          <div className="h-6 w-3/4 bg-slate-200 dark:bg-slate-700 rounded mb-2" />
-        </div>
-        <div className="h-5 w-5 bg-slate-200 dark:bg-slate-700 rounded" />
-      </div>
-      <div className="h-4 w-full bg-slate-200 dark:bg-slate-700 rounded mb-2" />
-      <div className="h-4 w-5/6 bg-slate-200 dark:bg-slate-700 rounded" />
-    </div>
-  );
-
-  // Empty State
-  const EmptyState = () => (
-    <div className="text-center py-16">
-      <div className="bg-card border border-border rounded-xl p-12 max-w-md mx-auto">
-        <div className="text-4xl mb-4">🔍</div>
-        <h3 className="text-xl font-semibold mb-2">{t('common.emptyStates.noProjects', 'No projects yet')}</h3>
-        <p className="text-muted-foreground mb-4">
-          {t('common.projects.noProjectsHint', 'Try adjusting your search or category filters')}
-        </p>
-        <Button
-          variant="outline"
-          onClick={() => {
-            setSearchQuery('');
-            setSelectedCategory('All');
-          }}
-        >
-          {t('common.actions.clear', 'Clear')}
-        </Button>
-      </div>
-    </div>
-  );
+  const count = filteredAndSortedProjects.length;
+  const hasCategories = availableCategories.length > 0;
 
   return (
-    <div className="min-h-screen bg-background">
-      <Header />
-      
-      {/* Smaller Hero Section */}
-      <section className="pt-24 pb-12 relative overflow-hidden">
-        <div className="absolute inset-0">
-          <div className="absolute inset-0 bg-gradient-to-r from-accent/5 via-transparent to-primary/5" />
-          <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-accent/10 rounded-full blur-3xl" />
-        </div>
-
-        <div className="container mx-auto px-4 relative z-10">
-          <div className="max-w-4xl mx-auto text-center">
-            <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-4">
-              <span className="gradient-text">{t('common.marketing.featuredProjectsTitleLine1', 'Innovation Showcase')}</span>
-            </h1>
-            <p className="text-xl text-muted-foreground">
-              {t('common.projects.pageSubtitle', "Explore groundbreaking projects that are shaping Rwanda's digital future")}
-            </p>
+    <SitePage>
+      <Section className="pb-16 pt-12 md:pb-24 md:pt-20">
+        <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+          <Heading level={1}>{t('common.site.projects.title', 'Projects')}</Heading>
+          <div className="pb-1 md:pb-3" aria-live="polite">
+            {loading ? (
+              <Shimmer className="h-4 w-24" />
+            ) : loadError ? null : (
+              <MonoLabel as="p" className="tabular-nums">
+                <span className="text-site-ink">
+                  {count}
+                  {hasMore ? '+' : ''}
+                </span>{' '}
+                {count !== 1 ? t('common.projects.projects', 'projects') : t('common.projects.project', 'project')}
+              </MonoLabel>
+            )}
           </div>
         </div>
-      </section>
+        <Lede className="mt-5 max-w-[52ch] text-pretty">
+          {t('common.site.projects.lede', 'Work that participants submitted to challenges and made public. Open one to read the write-up and watch the demo.')}
+        </Lede>
 
-      {/* Main Content */}
-      <section className="py-8 md:py-12">
-        <div className="container mx-auto px-4">
-          {/* Search bar - inlined to preserve input focus across re-renders */}
-          <div className="mb-8">
-            <div className="relative w-full">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-5 w-5" />
-              <Input
-                className="pl-10 pr-4 py-3 w-full text-base border-border focus:border-accent"
-                placeholder={t('common.projects.searchPlaceholder', 'Search projects, technologies, keywords...')}
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+        {/* Search is inlined here so the input keeps focus across re-renders. */}
+        <div
+          className={cn(
+            'mt-10 grid grid-cols-1 gap-3 sm:grid-cols-2',
+            hasCategories ? 'lg:grid-cols-[minmax(0,1fr)_220px_180px]' : 'sm:grid-cols-[minmax(0,1fr)_180px]',
+          )}
+        >
+          <div className={hasCategories ? 'sm:col-span-2 lg:col-span-1' : undefined}>
+            <SearchInput label={t('common.site.projects.searchLabel', 'Search projects')} placeholder={t('common.site.projects.searchPlaceholder', 'Search by title, description or challenge')} value={searchQuery} onChange={setSearchQuery} />
+          </div>
+          {hasCategories && (
+            <SiteSelect
+            compact
+              label={t('common.projects.categories', 'Categories')}
+              value={selectedCategory}
+              onChange={(e) => setSelectedCategory(e.target.value)}
+            >
+              <option value="All">{t('common.projects.allCategories', 'All categories')}</option>
+              {availableCategories.map((category) => (
+                <option key={category} value={category}>
+                  {category}
+                </option>
+              ))}
+            </SiteSelect>
+          )}
+          <SiteSelect
+            compact
+            label={t('common.projects.sortBy', 'Sort by')}
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value as 'newest' | 'oldest')}
+          >
+            <option value="newest">{t('common.site.projects.sortNewest', 'Newest first')}</option>
+            <option value="oldest">{t('common.site.projects.sortOldest', 'Oldest first')}</option>
+          </SiteSelect>
+        </div>
+
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <PillTabs
+            label={t('common.projects.submitted', 'Submitted')}
+            value={dateFilter}
+            onChange={(value) => setDateFilter(value as 'all' | 'week' | 'month')}
+            className="min-w-0"
+            tabs={[
+              { value: 'all', label: t('common.site.projects.dateAll', 'All time') },
+              { value: 'week', label: t('common.site.projects.dateWeek', 'This week') },
+              { value: 'month', label: t('common.site.projects.dateMonth', 'This month') },
+            ]}
+          />
+          {hasActiveFilters && (
+            <ClearFilters onClick={clearFilters}>
+              {t('common.site.projects.clear', 'Clear filters')}
+          </ClearFilters>
+          )}
+        </div>
+
+        <div className="mt-8 min-h-[420px]">
+          {loading ? (
+            <SkeletonGrid count={6} columns={3} media />
+          ) : loadError ? (
+            <ErrorState onRetry={() => fetchProjects(true)} />
+          ) : count === 0 ? (
+            hasActiveFilters ? (
+              <EmptyState
+                icon={<Search />}
+                title={t('common.site.projects.emptyTitle', 'No projects match')}
+                description={t('common.site.projects.emptyBody', 'Try a different search, or clear the filters to see every public project.')}
+                action={
+                  <PillButton variant="outline" onClick={clearFilters}>
+                    {t('common.site.projects.clear', 'Clear filters')}
+                  </PillButton>
+                }
               />
-            </div>
-          </div>
-          <MobileFiltersToggle />
-          
-          <div className="flex flex-col md:flex-row gap-6">
-            {/* Left Sidebar - Filters */}
-            <div className={`
-              md:w-72 flex-shrink-0
-              ${mobileFiltersOpen ? 'block' : 'hidden'} 
-              md:block
-            `}>
-              <FilterSidebar className="sticky top-24" />
-            </div>
+            ) : (
+              <EmptyState
+                icon={<Search />}
+                title={t('common.emptyStates.noProjects', 'No projects yet')}
+                description={t('common.site.projects.noneBody', 'Public projects appear here once participants submit them to a challenge.')}
+                action={
+                  <PillButton asChild variant="outline">
+                    <Link to="/challenges">{t('common.site.projects.seeChallenges', 'See challenges')}</Link>
+                  </PillButton>
+                }
+              />
+            )
+          ) : (
+            <>
+              <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+                {filteredAndSortedProjects.map((project) => (
+                  <ProjectCard key={project.id} project={project} />
+                ))}
+              </div>
 
-            {/* Right Side - Projects */}
-            <div className="flex-1">
-              {loading ? (
-                <div className="space-y-6">
-                  {Array.from({ length: 6 }).map((_, index) => (
-                    <ProjectSkeleton key={index} />
-                  ))}
-                </div>
-              ) : filteredAndSortedProjects.length === 0 ? (
-                <EmptyState />
-              ) : (
-                <>
-                  <div className="flex justify-between items-center mb-4 text-sm text-muted-foreground">
-                    <span>{t('common.projects.showing', 'Showing')} {filteredAndSortedProjects.length} {filteredAndSortedProjects.length !== 1 ? t('common.projects.projects', 'projects') : t('common.projects.project', 'project')}</span>
-                  </div>
-                
-                  <div className="space-y-6">
-                    {filteredAndSortedProjects.map((project) => (
-                      <ProjectCard key={project.id} project={project} />
-                    ))}
-                  </div>
-                  
-                  {/* Load More Button */}
-                  {hasMore && (
-                    <div className="mt-8 text-center">
-                      <Button
-                        onClick={() => fetchProjects(false)}
-                        disabled={loadingMore}
-                        variant="outline"
-                        className="min-w-[180px]"
-                      >
-                        {loadingMore ? (
-                          <>
-                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                            {t('common.loading', 'Loading...')}
-                          </>
-                        ) : (
-                          t('common.actions.loadMore', 'Load More')
-                        )}
-                      </Button>
-                    </div>
-                  )}
-                </>
+              {hasMore && (
+                <LoadMore loading={loadingMore} onClick={() => fetchProjects(false)}>
+                    {t('common.site.projects.loadMore', 'Load more')}
+                </LoadMore>
               )}
-            </div>
-          </div>
+            </>
+          )}
         </div>
-      </section>
-
-      <Footer />
-    </div>
+      </Section>
+    </SitePage>
   );
 };
 

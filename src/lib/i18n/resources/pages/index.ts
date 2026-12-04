@@ -9,6 +9,7 @@ import { settingsPageTranslations } from './settings';
 import { adminPageTranslations } from './admin';
 import { partnerPageTranslations } from './partner';
 import { homePageTranslations } from './home';
+import { sitePageTranslations } from './site';
 
 export const pagesTranslations: Record<SupportedLanguage, Record<string, unknown>> = {
   en: {
@@ -22,6 +23,7 @@ export const pagesTranslations: Record<SupportedLanguage, Record<string, unknown
       ...adminPageTranslations.en,
       ...partnerPageTranslations.en,
       ...homePageTranslations.en,
+      ...sitePageTranslations.en,
   },
   fr: {
       ...challengesPageTranslations.fr,
@@ -34,6 +36,7 @@ export const pagesTranslations: Record<SupportedLanguage, Record<string, unknown
       ...adminPageTranslations.fr,
       ...partnerPageTranslations.fr,
       ...homePageTranslations.fr,
+      ...sitePageTranslations.fr,
   },
   rw: {
       ...challengesPageTranslations.rw,
@@ -46,6 +49,7 @@ export const pagesTranslations: Record<SupportedLanguage, Record<string, unknown
       ...adminPageTranslations.rw,
       ...partnerPageTranslations.rw,
       ...homePageTranslations.rw,
+      ...sitePageTranslations.rw,
   },
   sw: {
       ...challengesPageTranslations.sw,
@@ -58,5 +62,6 @@ export const pagesTranslations: Record<SupportedLanguage, Record<string, unknown
       ...adminPageTranslations.sw,
       ...partnerPageTranslations.sw,
       ...homePageTranslations.sw,
+      ...sitePageTranslations.sw,
   },
 };

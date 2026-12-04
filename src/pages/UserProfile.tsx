@@ -1,24 +1,21 @@
 import { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, Link } from 'react-router-dom';
 import { doc, getDoc, collection, query, where, getDocs } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
-import { Header } from '@/components/Header';
-import { Footer } from '@/components/Footer';
 import { useI18n } from '@/contexts/I18nContext';
-import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
-import { 
-  MapPin, 
-  Briefcase, 
-  Mail, 
-  Phone, 
-  Globe, 
-  Linkedin, 
-  Github, 
+import {
+  SitePage, Section, Panel, SiteCard, Heading, MonoLabel, StatusTag, PillButton, EmptyState, Shimmer, BackLink, Fact, safeExternalUrl,
+} from '@/components/site';
+import {
+  MapPin,
+  Globe,
+  Linkedin,
+  Github,
   Twitter,
   Award,
   ArrowLeft,
-  ExternalLink
+  ArrowUpRight,
+  UserRound,
 } from 'lucide-react';
 
 interface UserProfile {
@@ -33,8 +30,6 @@ interface UserProfile {
   badges: string[];
   xp: number;
   contributions: number;
-  email?: string;
-  phone?: string;
   social?: {
     linkedin?: string;
     github?: string;
@@ -62,10 +57,10 @@ interface UserProfile {
 const UserProfile = () => {
   const { t } = useI18n();
   const { id } = useParams<{ id: string }>();
-  const navigate = useNavigate();
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  const [photoFailed, setPhotoFailed] = useState(false);
 
   useEffect(() => {
     const fetchProfile = async () => {
@@ -111,8 +106,6 @@ const UserProfile = () => {
             badges: data.badges || [],
             xp: data.xp ?? data.contributions ?? 0,
             contributions: data.contributions || 0,
-            email: data.email,
-            phone: data.phone,
             social: data.social || {},
             experience: data.experience || [],
             education: data.education || [],
@@ -131,271 +124,278 @@ const UserProfile = () => {
     fetchProfile();
   }, [id]);
 
+  const backLabel = t('common.site.profile.back', 'All people');
+
   if (loading) {
     return (
-      <div className="min-h-screen bg-background">
-        <Header />
-        <div className="container mx-auto px-4 pt-24 pb-16">
-          <div className="max-w-5xl mx-auto space-y-6">
-            <Skeleton className="h-64 w-full rounded-xl" />
-            <Skeleton className="h-48 w-full rounded-xl" />
-            <Skeleton className="h-96 w-full rounded-xl" />
-          </div>
+      <SitePage>
+        <div role="status" aria-label={t('common.site.states.loading', 'Loading')}>
+          <Section flush className="pt-4 md:pt-6">
+            <div className="mb-3 flex h-10 items-center">
+              <Shimmer className="h-4 w-28" />
+            </div>
+            <Panel>
+              <Shimmer className="h-24 w-full rounded-none md:h-32" />
+              <div className="px-6 pb-8 md:px-10 md:pb-10">
+                <div className="-mt-10 size-20 rounded-full border-4 border-site-card bg-site-sunken md:-mt-12 md:size-24" />
+                <Shimmer className="mt-6 h-10 w-2/3 max-w-md" />
+                <Shimmer className="mt-4 h-5 w-1/2 max-w-xs" />
+                <div className="mt-8 flex gap-10 border-t border-site-hairline pt-6">
+                  <Shimmer className="h-11 w-16" />
+                  <Shimmer className="h-11 w-16" />
+                  <Shimmer className="h-11 w-24" />
+                </div>
+              </div>
+            </Panel>
+          </Section>
+          <Section flush className="mt-6 pb-16 md:mt-8 md:pb-24">
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-8">
+              <div className="space-y-6">
+                {[4, 2, 5].map((lines, i) => (
+                  <div key={i} className="rounded-card border border-site-hairline bg-site-card p-6 md:p-8">
+                    <Shimmer className="h-6 w-32" />
+                    <div className="mt-5 space-y-3">
+                      {Array.from({ length: lines }).map((_, j) => (
+                        <Shimmer key={j} className={j === lines - 1 ? 'h-4 w-1/2' : 'h-4 w-full'} />
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <div className="rounded-card border border-site-hairline bg-site-card p-6 lg:self-start">
+                <Shimmer className="h-3 w-20" />
+                <Shimmer className="mt-5 h-10 w-full" />
+                <Shimmer className="mt-3 h-10 w-full" />
+                <Shimmer className="mt-3 h-10 w-full" />
+              </div>
+            </div>
+          </Section>
         </div>
-        <Footer />
-      </div>
+      </SitePage>
     );
   }
 
   if (error || !profile) {
     return (
-      <div className="min-h-screen bg-background">
-        <Header />
-        <div className="container mx-auto px-4 pt-24 pb-16">
-          <div className="max-w-5xl mx-auto text-center py-20">
-            <h1 className="text-4xl font-bold mb-4">{t('common.userProfile.profileNotFound', 'Profile Not Found')}</h1>
-            <p className="text-muted-foreground mb-8">
-              {t('common.userProfile.profileNotFoundDesc', "The profile you're looking for doesn't exist or has been removed.")}
-            </p>
-            <Button onClick={() => navigate('/community')}>
-              <ArrowLeft className="h-4 w-4 mr-2" />
-              {t('common.userProfile.backToCommunity', 'Back to Community')}
-            </Button>
-          </div>
-        </div>
-        <Footer />
-      </div>
+      <SitePage>
+        <Section width="narrow" className="pb-16 md:pb-24">
+          <h1 className="sr-only">{t('common.site.profile.notFoundTitle', 'Profile not found')}</h1>
+          <EmptyState
+            icon={<UserRound />}
+            title={t('common.site.profile.notFoundTitle', 'Profile not found')}
+            description={t('common.site.profile.notFoundBody', 'This profile does not exist or has been removed.')}
+            action={
+              <PillButton asChild variant="outline">
+                <Link to="/community/people">
+                  <ArrowLeft aria-hidden="true" />
+                  {backLabel}
+                </Link>
+              </PillButton>
+            }
+          />
+        </Section>
+      </SitePage>
     );
   }
 
-  const fullName = `${profile.firstName} ${profile.lastName}`.trim() || t('common.userProfile.anonymousUser', 'Anonymous User');
+  const fullName = `${profile.firstName} ${profile.lastName}`.trim() || t('common.userProfile.anonymousUser', 'Anonymous user');
+  const initials = `${profile.firstName.charAt(0)}${profile.lastName.charAt(0)}`.toUpperCase() || fullName.charAt(0).toUpperCase();
+  const hasPhoto = !!profile.photo && profile.photo !== '/placeholder user.svg' && !photoFailed;
+
+  const formatMonth = (value?: string) => {
+    const date = new Date(value || '');
+    return Number.isNaN(date.getTime()) ? '' : date.toLocaleDateString('en-US', { year: 'numeric', month: 'short' });
+  };
+  const formatRange = (startDate: string, endDate: string | undefined, current: boolean) =>
+    [formatMonth(startDate), current ? t('common.userProfile.present', 'Present') : formatMonth(endDate)].filter(Boolean).join(' – ');
+
+  const links = [
+    { href: safeExternalUrl(profile.social?.website), label: t('common.userProfile.website', 'Website'), Icon: Globe },
+    { href: safeExternalUrl(profile.social?.linkedin), label: t('common.userProfile.linkedin', 'LinkedIn'), Icon: Linkedin },
+    { href: safeExternalUrl(profile.social?.github), label: t('common.userProfile.github', 'GitHub'), Icon: Github },
+    { href: safeExternalUrl(profile.social?.twitter), label: t('common.userProfile.twitter', 'Twitter'), Icon: Twitter },
+  ].filter((link) => !!link.href);
+
+  const experience = profile.experience || [];
+  const education = profile.education || [];
+  const hasDetails =
+    !!profile.about || profile.skills.length > 0 || experience.length > 0 || education.length > 0 || profile.badges.length > 0;
 
   return (
-    <div className="min-h-screen bg-background">
-      <Header />
-      
-      <div className="container mx-auto px-4 pt-24 pb-16">
-        <div className="max-w-5xl mx-auto space-y-6">
-          {/* Back Button */}
-          <Button variant="ghost" onClick={() => navigate('/community')} className="mb-4">
-            <ArrowLeft className="h-4 w-4 mr-2" />
-            {t('common.userProfile.backToCommunity', 'Back to Community')}
-          </Button>
-
-          {/* Header Card */}
-          <div className="bg-card border rounded-xl overflow-hidden shadow-sm">
-            {/* Cover */}
-            <div className="h-32 bg-gradient-to-r from-primary/10 via-primary/5 to-accent/10" />
-            
-            {/* Profile Info */}
-            <div className="px-6 md:px-8 pb-6 md:pb-8">
-              <div className="flex flex-col md:flex-row gap-4 md:gap-6 -mt-16">
-                {/* Avatar */}
-                <div className="flex-shrink-0">
-                  <img
-                    src={profile.photo}
-                    alt={fullName}
-                    className="w-28 h-28 md:w-32 md:h-32 rounded-full border-4 border-card shadow-lg object-cover"
-                  />
-                </div>
-                
-                {/* Info */}
-                <div className="flex-1 mt-14 md:mt-0">
-                  <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
-                    <div>
-                      <h1 className="text-2xl md:text-3xl font-bold text-foreground">{fullName}</h1>
-                      <p className="text-base md:text-lg text-muted-foreground mt-1">{profile.title || t('common.userProfile.communityMember', 'Community Member')}</p>
-                      {profile.location && (
-                        <div className="flex items-center gap-2 mt-2 text-sm text-muted-foreground">
-                          <MapPin className="h-4 w-4" />
-                          <span>{profile.location}</span>
-                        </div>
-                      )}
-                    </div>
-                    
-                    {/* Stats */}
-                    <div className="flex gap-4 md:gap-6">
-                      <div className="text-center">
-                        <div className="text-xl md:text-2xl font-bold text-primary">{profile.xp}</div>
-                        <div className="text-xs md:text-sm text-muted-foreground">{t('common.userProfile.xp', 'XP')}</div>
-                      </div>
-                      <div className="text-center">
-                        <div className="text-xl md:text-2xl font-bold text-primary">{profile.badges.length}</div>
-                        <div className="text-xs md:text-sm text-muted-foreground">{t('common.userProfile.badges', 'Badges')}</div>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Badges */}
-                  {profile.badges.length > 0 && (
-                    <div className="flex flex-wrap gap-2 mt-4">
-                      {profile.badges.map((badge, index) => (
-                        <div
-                          key={index}
-                          className="flex items-center gap-1 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-sm font-medium"
-                        >
-                          <Award className="h-3 w-3" />
-                          <span>{badge}</span>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
+    <SitePage>
+      <Section flush className="pt-4 md:pt-6">
+        <BackLink to="/community/people">{backLabel}</BackLink>
+        <Panel>
+          {/* Colour band: ocean marks people pages. */}
+          <div className="site-gradient-ocean site-grain h-24 p-4 md:h-32 md:p-6">
           </div>
 
-          {/* Contact & Social */}
-          {(profile.email || profile.phone || Object.keys(profile.social || {}).length > 0) && (
-            <div className="bg-card border rounded-xl p-6 shadow-sm">
-              <h2 className="text-lg md:text-xl font-bold mb-4 text-foreground">{t('common.userProfile.contactSocial', 'Contact & Social')}</h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                {profile.email && (
-                  <a
-                    href={`mailto:${profile.email}`}
-                    className="flex items-center gap-3 p-3 rounded-lg bg-accent/30 hover:bg-accent/50 transition-colors border border-transparent hover:border-primary/20"
-                  >
-                    <Mail className="h-5 w-5 text-primary flex-shrink-0" />
-                    <span className="text-sm text-foreground truncate">{profile.email}</span>
-                  </a>
-                )}
-                {profile.phone && (
-                  <a
-                    href={`tel:${profile.phone}`}
-                    className="flex items-center gap-3 p-3 rounded-lg bg-accent/30 hover:bg-accent/50 transition-colors border border-transparent hover:border-primary/20"
-                  >
-                    <Phone className="h-5 w-5 text-primary flex-shrink-0" />
-                    <span className="text-sm text-foreground">{profile.phone}</span>
-                  </a>
-                )}
-                {profile.social?.website && (
-                  <a
-                    href={profile.social.website}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-3 p-3 rounded-lg bg-accent/30 hover:bg-accent/50 transition-colors border border-transparent hover:border-primary/20"
-                  >
-                    <Globe className="h-5 w-5 text-primary flex-shrink-0" />
-                    <span className="text-sm text-foreground">{t('common.userProfile.website', 'Website')}</span>
-                    <ExternalLink className="h-3 w-3 ml-auto text-muted-foreground" />
-                  </a>
-                )}
-                {profile.social?.linkedin && (
-                  <a
-                    href={profile.social.linkedin}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-3 p-3 rounded-lg bg-accent/30 hover:bg-accent/50 transition-colors border border-transparent hover:border-primary/20"
-                  >
-                    <Linkedin className="h-5 w-5 text-primary flex-shrink-0" />
-                    <span className="text-sm text-foreground">{t('common.userProfile.linkedin', 'LinkedIn')}</span>
-                    <ExternalLink className="h-3 w-3 ml-auto text-muted-foreground" />
-                  </a>
-                )}
-                {profile.social?.github && (
-                  <a
-                    href={profile.social.github}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-3 p-3 rounded-lg bg-accent/30 hover:bg-accent/50 transition-colors border border-transparent hover:border-primary/20"
-                  >
-                    <Github className="h-5 w-5 text-primary flex-shrink-0" />
-                    <span className="text-sm text-foreground">{t('common.userProfile.github', 'GitHub')}</span>
-                    <ExternalLink className="h-3 w-3 ml-auto text-muted-foreground" />
-                  </a>
-                )}
-                {profile.social?.twitter && (
-                  <a
-                    href={profile.social.twitter}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-3 p-3 rounded-lg bg-accent/30 hover:bg-accent/50 transition-colors border border-transparent hover:border-primary/20"
-                  >
-                    <Twitter className="h-5 w-5 text-primary flex-shrink-0" />
-                    <span className="text-sm text-foreground">{t('common.userProfile.twitter', 'Twitter')}</span>
-                    <ExternalLink className="h-3 w-3 ml-auto text-muted-foreground" />
-                  </a>
-                )}
-              </div>
+          <div className="px-6 pb-8 md:px-10 md:pb-10">
+            <div className="relative z-10 -mt-10 flex size-20 items-center justify-center overflow-hidden rounded-full border-4 border-site-card bg-site-sunken md:-mt-12 md:size-24">
+              {hasPhoto ? (
+                <img
+                  src={profile.photo}
+                  alt={fullName}
+                  className="size-full object-cover"
+                  onError={() => setPhotoFailed(true)}
+                />
+              ) : (
+                <span className="text-2xl font-semibold text-site-ink md:text-3xl" aria-hidden="true">
+                  {initials}
+                </span>
+              )}
             </div>
-          )}
 
-          {/* About */}
-          {profile.about && (
-            <div className="bg-card border rounded-xl p-6 shadow-sm">
-              <h2 className="text-lg md:text-xl font-bold mb-4 text-foreground">{t('common.userProfile.about', 'About')}</h2>
-              <p className="text-sm md:text-base text-muted-foreground whitespace-pre-wrap leading-relaxed">{profile.about}</p>
-            </div>
-          )}
+            <Heading level={1} className="mt-5 max-w-4xl !text-[clamp(2rem,1.4rem+2.6vw,3.25rem)] [overflow-wrap:anywhere]">
+              {fullName}
+            </Heading>
+            <p className="mt-3 max-w-[65ch] text-lg leading-7 text-site-body text-pretty [overflow-wrap:anywhere]">
+              {profile.title || t('common.site.profile.member', 'Community member')}
+            </p>
 
-          {/* Skills */}
-          {profile.skills.length > 0 && (
-            <div className="bg-card border rounded-xl p-6 shadow-sm">
-              <h2 className="text-lg md:text-xl font-bold mb-4 text-foreground">{t('common.userProfile.skills', 'Skills')}</h2>
-              <div className="flex flex-wrap gap-2">
-                {profile.skills.map((skill, index) => (
-                  <span
-                    key={index}
-                    className="px-4 py-2 rounded-full bg-accent/50 border border-border text-sm font-medium text-foreground"
-                  >
-                    {skill}
-                  </span>
-                ))}
-              </div>
-            </div>
-          )}
+            <dl className="mt-8 grid grid-cols-2 gap-x-8 gap-y-6 border-t border-site-hairline pt-6 sm:flex sm:flex-wrap sm:gap-x-12">
+              <Fact label={t('common.userProfile.xp', 'XP')}>{profile.xp}</Fact>
+              <Fact label={t('common.userProfile.badges', 'Badges')}>{profile.badges.length}</Fact>
+              {profile.location && (
+                <div className="col-span-2 min-w-0">
+                  <MonoLabel as="dt">{t('common.site.profile.location', 'Location')}</MonoLabel>
+                  <dd className="mt-1.5 flex items-center gap-2 text-lg font-semibold leading-6 text-site-ink">
+                    <MapPin className="size-4 shrink-0 text-site-body" aria-hidden="true" />
+                    <span className="min-w-0 [overflow-wrap:anywhere]">{profile.location}</span>
+                  </dd>
+                </div>
+              )}
+            </dl>
+          </div>
+        </Panel>
+      </Section>
 
-          {/* Experience */}
-          {profile.experience && profile.experience.length > 0 && (
-            <div className="bg-card border rounded-xl p-6 shadow-sm">
-              <h2 className="text-lg md:text-xl font-bold mb-4 flex items-center gap-2 text-foreground">
-                <Briefcase className="h-5 w-5 text-primary" />
-                {t('common.userProfile.experience', 'Experience')}
-              </h2>
-              <div className="space-y-6">
-                {profile.experience.map((exp, index) => (
-                  <div key={index} className="border-l-2 border-primary/30 pl-4">
-                    <h3 className="font-semibold text-base md:text-lg text-foreground">{exp.role}</h3>
-                    <p className="text-sm md:text-base text-muted-foreground">{exp.company}</p>
-                    <p className="text-xs md:text-sm text-muted-foreground mt-1">
-                      {new Date(exp.startDate).toLocaleDateString('en-US', { year: 'numeric', month: 'short' })} -{' '}
-                      {exp.current ? t('common.userProfile.present', 'Present') : new Date(exp.endDate || '').toLocaleDateString('en-US', { year: 'numeric', month: 'short' })}
-                    </p>
-                    {exp.description && (
-                      <p className="text-sm text-muted-foreground mt-2 leading-relaxed">{exp.description}</p>
-                    )}
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
+      <Section flush className="mt-6 pb-16 md:mt-8 md:pb-24">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-8">
+          <div className="min-w-0 space-y-6">
+            {profile.about && (
+              <SiteCard as="section">
+                <h2 className="site-h4">{t('common.userProfile.about', 'About')}</h2>
+                <p className="mt-4 max-w-[65ch] whitespace-pre-wrap text-base leading-7 text-site-body text-pretty [overflow-wrap:anywhere]">
+                  {profile.about}
+                </p>
+              </SiteCard>
+            )}
 
-          {/* Education */}
-          {profile.education && profile.education.length > 0 && (
-            <div className="bg-card border rounded-xl p-6 shadow-sm">
-              <h2 className="text-lg md:text-xl font-bold mb-4 text-foreground">{t('common.userProfile.education', 'Education')}</h2>
-              <div className="space-y-6">
-                {profile.education.map((edu, index) => (
-                  <div key={index} className="border-l-2 border-primary/30 pl-4">
-                    <h3 className="font-semibold text-base md:text-lg text-foreground">{edu.degree}</h3>
-                    <p className="text-sm md:text-base text-muted-foreground">{edu.institution}</p>
-                    {edu.field && <p className="text-xs md:text-sm text-muted-foreground">{edu.field}</p>}
-                    <p className="text-xs md:text-sm text-muted-foreground mt-1">
-                      {new Date(edu.startDate).toLocaleDateString('en-US', { year: 'numeric', month: 'short' })} -{' '}
-                      {edu.current ? t('common.userProfile.present', 'Present') : new Date(edu.endDate || '').toLocaleDateString('en-US', { year: 'numeric', month: 'short' })}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
+            {profile.skills.length > 0 && (
+              <SiteCard as="section">
+                <h2 className="site-h4">{t('common.userProfile.skills', 'Skills')}</h2>
+                <ul className="mt-5 flex flex-wrap gap-2">
+                  {profile.skills.map((skill, index) => (
+                    <li key={index} className="max-w-full">
+                      <StatusTag className="max-w-full !whitespace-normal [overflow-wrap:anywhere]">{skill}</StatusTag>
+                    </li>
+                  ))}
+                </ul>
+              </SiteCard>
+            )}
+
+            {experience.length > 0 && (
+              <SiteCard as="section">
+                <h2 className="site-h4">{t('common.userProfile.experience', 'Experience')}</h2>
+                <ol className="mt-5 divide-y divide-site-hairline border-t border-site-hairline">
+                  {experience.map((exp, index) => (
+                    <li key={index} className="grid gap-x-8 gap-y-1.5 py-5 last:pb-0 sm:grid-cols-[11rem_minmax(0,1fr)]">
+                      <MonoLabel as="p" className="tabular-nums sm:pt-1">
+                        {formatRange(exp.startDate, exp.endDate, exp.current)}
+                      </MonoLabel>
+                      <div className="min-w-0">
+                        <h3 className="font-semibold text-site-ink [overflow-wrap:anywhere]">{exp.role}</h3>
+                        <p className="text-site-body [overflow-wrap:anywhere]">{exp.company}</p>
+                        {exp.description && (
+                          <p className="mt-2 max-w-[65ch] whitespace-pre-wrap leading-7 text-site-body text-pretty [overflow-wrap:anywhere]">
+                            {exp.description}
+                          </p>
+                        )}
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              </SiteCard>
+            )}
+
+            {education.length > 0 && (
+              <SiteCard as="section">
+                <h2 className="site-h4">{t('common.userProfile.education', 'Education')}</h2>
+                <ol className="mt-5 divide-y divide-site-hairline border-t border-site-hairline">
+                  {education.map((edu, index) => (
+                    <li key={index} className="grid gap-x-8 gap-y-1.5 py-5 last:pb-0 sm:grid-cols-[11rem_minmax(0,1fr)]">
+                      <MonoLabel as="p" className="tabular-nums sm:pt-1">
+                        {formatRange(edu.startDate, edu.endDate, edu.current)}
+                      </MonoLabel>
+                      <div className="min-w-0">
+                        <h3 className="font-semibold text-site-ink [overflow-wrap:anywhere]">{edu.degree}</h3>
+                        <p className="text-site-body [overflow-wrap:anywhere]">{edu.institution}</p>
+                        {edu.field && <p className="text-sm text-site-body [overflow-wrap:anywhere]">{edu.field}</p>}
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              </SiteCard>
+            )}
+
+            {profile.badges.length > 0 && (
+              <SiteCard as="section">
+                <h2 className="site-h4">{t('common.userProfile.badges', 'Badges')}</h2>
+                <ul className="mt-5 divide-y divide-site-hairline border-t border-site-hairline">
+                  {profile.badges.map((badge, index) => (
+                    <li key={index} className="flex items-center gap-3 py-3.5 last:pb-0">
+                      <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-site-sunken text-site-ink">
+                        <Award className="size-4" aria-hidden="true" />
+                      </span>
+                      <span className="min-w-0 font-medium text-site-ink [overflow-wrap:anywhere]">{badge}</span>
+                    </li>
+                  ))}
+                </ul>
+              </SiteCard>
+            )}
+
+            {!hasDetails && (
+              <EmptyState
+                icon={<UserRound />}
+                title={t('common.site.profile.emptyTitle', 'Nothing here yet')}
+                description={t('common.site.profile.emptyBody', 'This member has not added details to their profile.')}
+              />
+            )}
+          </div>
+
+          <aside className="min-w-0 lg:sticky lg:top-24 lg:self-start">
+            <SiteCard className="!p-6">
+              <MonoLabel as="h2">{t('common.site.profile.links', 'Links')}</MonoLabel>
+              {links.length > 0 ? (
+                <ul className="mt-3 divide-y divide-site-hairline">
+                  {links.map(({ href, label, Icon }) => (
+                    <li key={label}>
+                      <a
+                        href={href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="group flex min-h-12 items-center gap-3 py-2 font-medium text-site-ink"
+                      >
+                        <Icon className="size-4 shrink-0 text-site-body" aria-hidden="true" />
+                        <span className="underline-offset-4 group-hover:underline">{label}</span>
+                        <ArrowUpRight className="ml-auto size-4 shrink-0 text-site-body" aria-hidden="true" />
+                        <span className="sr-only">{t('common.site.profile.newTab', '(opens in a new tab)')}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="mt-3 text-site-body text-pretty">
+                  {t('common.site.profile.noLinks', 'This member has not shared any links.')}
+                </p>
+              )}
+            </SiteCard>
+          </aside>
         </div>
-      </div>
-
-      <Footer />
-    </div>
+      </Section>
+    </SitePage>
   );
 };
 
 export default UserProfile;
-

@@ -10,7 +10,7 @@
 
   /* Light Theme */
   .light {
-    --background: 0 0% 100%;
+    --background: 210 40% 98%;
     --foreground: 0 0% 3.9%;
 
     --card: 0 0% 100%;
@@ -22,10 +22,10 @@
     --primary: 0 0% 9%;
     --primary-foreground: 0 0% 98%;
 
-    --secondary: 0 0% 96.1%;
+    --secondary: 210 40% 96.1%;
     --secondary-foreground: 0 0% 9%;
 
-    --muted: 0 0% 96.1%;
+    --muted: 210 40% 96.1%;
     --muted-foreground: 0 0% 45.1%;
 
     --accent: 0 0% 9%;
@@ -34,8 +34,8 @@
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
 
-    --border: 0 0% 89.8%;
-    --input: 0 0% 89.8%;
+    --border: 214 32% 88%;
+    --input: 214 32% 88%;
     --ring: 0 0% 3.9%;
 
     --radius: 0.5rem;
@@ -51,6 +51,11 @@
 
     --gradient-1: linear-gradient(to right, #000000, #171717);
     --gradient-2: linear-gradient(to right, #f5f5f5, #e5e5e5);
+
+    /* Section tones: base is --background. Used via <LandingSection tone="..."> only. */
+    --section-muted: 214 32% 91%;      /* slate-200 */
+    --section-accent: 214 95% 93%;    /* blue-100 */
+    --section-inverse: 222 47% 11%;   /* slate-900 */
   }
 
   /* Dark Theme */
@@ -58,7 +63,7 @@
     --background: 0 0% 3.9%;
     --foreground: 0 0% 98%;
 
-    --card: 0 0% 3.9%;
+    --card: 0 0% 7%;
     --card-foreground: 0 0% 98%;
 
     --popover: 0 0% 3.9%;
@@ -93,6 +98,10 @@
 
     --gradient-1: linear-gradient(to right, #ffffff, #e5e5e5);
     --gradient-2: linear-gradient(to right, #171717, #262626);
+
+    --section-muted: 222 24% 12%;
+    --section-accent: 222 50% 17%;
+    --section-inverse: 220 12% 16%;
   }
 
   html {
@@ -120,6 +129,18 @@
 
   .text-pretty {
     text-wrap: pretty;
+  }
+
+  /* Dark emphasis band (use via <LandingSection tone="inverse">). Redefines the theme variables so
+     headings, muted text, borders and cards inside it keep working without per-element classes. */
+  .section-inverse {
+    --foreground: 210 40% 98%;
+    --muted-foreground: 215 20% 75%;
+    --card: 222 30% 16%;
+    --card-foreground: 210 40% 98%;
+    --border: 217 20% 26%;
+    background-color: hsl(var(--section-inverse));
+    color: hsl(var(--foreground));
   }
 
   /* Modern gradient text */
@@ -198,5 +219,243 @@
   body {
     @apply bg-background text-foreground;
     transition: background-color 0.3s ease, color 0.3s ease;
+  }
+}
+
+/* ───────────────────────── Site theme (public and auth pages) ─────────────────────────
+   Values measured from the reference design. The --site-* variables are global so portalled
+   menus and sheets can use them; the shadcn variables are only remapped inside `.site`, which
+   dashboards never carry. See docs/superpowers/plans/site-kit.md. */
+@layer base {
+  :root,
+  .light {
+    --site-canvas: 247 246 244;
+    --site-ink: 19 22 25;
+    --site-body: 86 83 76;
+    --site-hairline: 231 229 224;
+    --site-sunken: 240 238 234;
+    --site-card: 255 255 255;
+    --site-accent: 1 212 229;
+    --site-accent-hover: 0 190 207;
+    --site-on-accent: 19 22 25;
+    --site-success: 21 128 61;
+    --site-warning: 161 98 7;
+    --site-danger: 200 30 30;
+    --site-shadow: 0 10px 20px -5px rgb(19 22 25 / 0.06);
+    --site-shadow-lg: 0 24px 48px -12px rgb(19 22 25 / 0.12);
+    --site-radius-panel: 24px;
+    --site-panel-dim: 1;
+  }
+
+  .dark {
+    --site-canvas: 19 22 25;
+    --site-ink: 247 246 244;
+    --site-body: 168 164 155;
+    --site-hairline: 42 47 53;
+    --site-sunken: 14 16 18;
+    --site-card: 28 32 36;
+    --site-accent: 1 212 229;
+    --site-accent-hover: 64 226 239;
+    --site-on-accent: 19 22 25;
+    --site-success: 74 222 128;
+    --site-warning: 250 204 21;
+    --site-danger: 248 113 113;
+    --site-shadow: 0 0 0 0 transparent;
+    --site-shadow-lg: 0 24px 48px -12px rgb(0 0 0 / 0.5);
+    --site-panel-dim: 0.82;
+  }
+
+  @media (min-width: 768px) {
+    :root {
+      --site-radius-panel: 40px;
+    }
+  }
+
+  .site {
+    --background: 40 16% 96%;
+    --foreground: 210 14% 9%;
+    --card: 0 0% 100%;
+    --card-foreground: 210 14% 9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 210 14% 9%;
+    --muted-foreground: 42 6% 32%;
+    --border: 43 13% 89%;
+    --input: 43 13% 89%;
+    --ring: 210 14% 9%;
+    --radius: 0.75rem;
+    background-color: rgb(var(--site-canvas));
+    color: rgb(var(--site-ink));
+  }
+
+  .dark .site {
+    --background: 210 14% 9%;
+    --foreground: 40 16% 96%;
+    --card: 210 12% 13%;
+    --card-foreground: 40 16% 96%;
+    --popover: 210 12% 13%;
+    --popover-foreground: 40 16% 96%;
+    --muted-foreground: 42 6% 63%;
+    --border: 213 12% 19%;
+    --input: 213 12% 19%;
+    --ring: 40 16% 96%;
+  }
+
+  .site :focus-visible {
+    outline: 2px solid rgb(var(--site-ink));
+    outline-offset: 2px;
+  }
+
+  /* The skip link moves focus to <main> so reading continues there; the landmark itself shows no ring. */
+  .site #main:focus-visible {
+    outline: none;
+  }
+
+  .site ::selection {
+    background-color: rgb(var(--site-accent) / 0.35);
+  }
+
+  .site [id] {
+    scroll-margin-top: 96px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html:has(.site) {
+      scroll-behavior: auto;
+    }
+
+    .site *,
+    .site *::before,
+    .site *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  .site-h1,
+  .site-h2,
+  .site-h3,
+  .site-h4 {
+    color: rgb(var(--site-ink));
+    font-weight: 600;
+    text-wrap: balance;
+  }
+
+  .site-h1 {
+    font-size: clamp(2.75rem, 1.6rem + 4.9vw, 5rem);
+    line-height: 1;
+    letter-spacing: -0.04em;
+  }
+
+  .site-h2 {
+    font-size: clamp(2.25rem, 1.5rem + 3.2vw, 3.75rem);
+    line-height: 1;
+    letter-spacing: -0.04em;
+  }
+
+  .site-h3 {
+    font-size: clamp(1.5rem, 1.25rem + 1.1vw, 2rem);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+  }
+
+  .site-h4 {
+    font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.625rem);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+
+  .site-lede {
+    color: rgb(var(--site-body));
+    font-size: 1.125rem;
+    line-height: 1.75rem;
+    text-wrap: pretty;
+  }
+
+  .site-mono {
+    font-family: var(--font-geist-mono);
+    font-size: 0.75rem;
+    line-height: 1rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .site-link {
+    color: rgb(var(--site-ink));
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+
+  .site-link:hover {
+    text-decoration-thickness: 2px;
+  }
+
+  /* Framed gradient panels. One soft grain layer keeps them from looking like flat CSS. */
+  [class*='site-gradient-'] {
+    position: relative;
+    isolation: isolate;
+    filter: brightness(var(--site-panel-dim));
+  }
+
+  .site-gradient-sunrise {
+    background: linear-gradient(120deg, #9fe8da 0%, #c9e6f6 52%, #8b6bff 100%);
+  }
+
+  .site-gradient-meadow {
+    background: linear-gradient(120deg, #c3f0b0 0%, #8fe0a8 45%, #4fcf9f 100%);
+  }
+
+  .site-gradient-ocean {
+    background: linear-gradient(120deg, #16d9cf 0%, #2f7bff 55%, #b9a2ff 100%);
+  }
+
+  .site-gradient-dusk {
+    background: linear-gradient(135deg, #2a1f6b 0%, #4b3bd6 55%, #1f8fff 100%);
+  }
+
+  .site-gradient-blossom {
+    background:
+      radial-gradient(120% 80% at 0% 0%, #cdeebb 0%, transparent 60%),
+      radial-gradient(90% 70% at 100% 10%, #d3f0c4 0%, transparent 65%),
+      linear-gradient(180deg, #d4f1c5 0%, #dcefe3 55%, #c4e9e4 78%, #dcf3ec 100%);
+  }
+
+  /* Giant footer wordmark: one word in three colour fields, sunk below the page edge. */
+  .site-wordmark {
+    font-weight: 600;
+    font-size: 27.5vw;
+    line-height: 1;
+    letter-spacing: -0.05em;
+    text-align: center;
+    white-space: nowrap;
+    margin-top: -0.12em;
+    margin-bottom: -0.28em;
+    color: transparent;
+    background-image: linear-gradient(90deg, #19e0c7 0%, #17c8e8 22%, #1f6bff 48%, #6f7bff 66%, #c6b4ff 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    filter: brightness(var(--site-panel-dim));
+  }
+
+  .site-grain::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0.22;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0.9 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+}
+/* Scroll reveals must never hide content on paper. */
+@media print {
+  .site-reveal {
+    opacity: 1 !important;
+    transform: none !important;
   }
 }

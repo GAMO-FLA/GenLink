@@ -30,7 +30,15 @@ service cloud.firestore {
     
     // Profiles and their subcollections
     match /users/{userId} {
-      allow read, write: if request.auth != null && (request.auth.uid == userId || isAdmin());
+      allow read: if request.auth != null && (request.auth.uid == userId || isAdmin());
+      // Owners may only change these fields; user_type, status, organization_id are server/admin-managed
+      allow update: if request.auth != null && (
+        isAdmin() ||
+        (request.auth.uid == userId &&
+         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['onboardingComplete', 'phone', 'updated_at']))
+      );
+      // Accounts are created by the signUp Cloud Function (Admin SDK)
+      allow create, delete: if request.auth != null && isAdmin();
       
       match /challenges/{challengeId} {
         allow read, write: if request.auth != null && request.auth.uid == userId;
@@ -61,9 +69,12 @@ service cloud.firestore {
     // Organizations collection
     match /organizations/{organizationId} {
       allow read: if true;
-      allow write: if request.auth != null && (
-        isAdmin() || 
-        isOrgMember(organizationId)
+      allow create, delete: if request.auth != null && isAdmin();
+      // Members can edit their organization, but not its approval status or ownership
+      allow update: if request.auth != null && (
+        isAdmin() ||
+        (isOrgMember(organizationId) &&
+         !request.resource.data.diff(resource.data).affectedKeys().hasAny(['status', 'created_by', 'id']))
       );
       
       // Staff subcollection for organization members
@@ -71,21 +82,21 @@ service cloud.firestore {
         // Allow reading staff list to authenticated users
         allow read: if request.auth != null && exists(/databases/$(database)/documents/organizations/$(organizationId)/staff/$(request.auth.uid))
         
-        // Allow creating staff during organization creation
-        allow create: if request.auth != null && (
-          request.auth.uid == staffId ||
-          exists(/databases/$(database)/documents/organizations/$(organizationId)/staff/$(request.auth.uid))
-        );
-        
-        // Allow updating own profile or by organization admins
+        // Staff are created by Cloud Functions (signUp / createStaff), never directly by clients
+        allow create: if request.auth != null && isAdmin();
+
+        // Members may edit their own name/contact details, not their permissions or status
         allow update: if request.auth != null && (
-          request.auth.uid == staffId ||
-          get(/databases/$(database)/documents/organizations/$(organizationId)/staff/$(request.auth.uid)).data.permissions in ['owner', 'admin']
+          isAdmin() ||
+          (request.auth.uid == staffId &&
+           request.resource.data.diff(resource.data).affectedKeys().hasOnly(['firstName', 'lastName', 'phone', 'position', 'updated_at']))
         );
-        
-        // Allow deletion by organization admins
-        allow delete: if request.auth != null && 
-          get(/databases/$(database)/documents/organizations/$(organizationId)/staff/$(request.auth.uid)).data.permissions in ['owner', 'admin'];
+
+        // Members with the manage_team permission can remove staff
+        allow delete: if request.auth != null && (
+          isAdmin() ||
+          'manage_team' in get(/databases/$(database)/documents/organizations/$(organizationId)/staff/$(request.auth.uid)).data.get('permissions', [])
+        );
       }
       
       match /challenges/{challengeId} {
@@ -99,7 +110,9 @@ service cloud.firestore {
     // Public profiles
     match /profiles/{profileId} {
       allow read: if true;
-      allow write: if request.auth != null && request.auth.uid == profileId;
+      // Profiles are public: email and phone must never be stored here (phone lives in users/{uid})
+      allow write: if request.auth != null && request.auth.uid == profileId &&
+        !request.resource.data.keys().hasAny(['email', 'phone']);
     }
     
     // Stats collection - platform statistics
@@ -146,13 +159,21 @@ service cloud.firestore {
       allow list: if request.auth != null || 
                      (resource.data.get('visibility', 'public') in ['public', 'unlisted']);
       
-      // Allow partners to create and write challenges
-      allow write: if request.auth != null && (
-        // Organization member logic
-        ('organizationId' in request.resource.data && isOrgMember(request.resource.data.organizationId)) ||
-          // Allow updating if user is member of the organization that owns the challenge
-          ('organizationId' in resource.data && isOrgMember(resource.data.organizationId))
-        );
+      // Partners create challenges for an organization they are staff of, as themselves
+      allow create: if request.auth != null &&
+        'organizationId' in request.resource.data && isOrgMember(request.resource.data.organizationId) &&
+        request.resource.data.get('createdBy', request.auth.uid) == request.auth.uid;
+
+      // Members of the owning organization can edit, but never move the challenge to another
+      // organization or change its creator (a missing creator may only be set to yourself)
+      allow update: if request.auth != null &&
+        'organizationId' in resource.data && isOrgMember(resource.data.organizationId) &&
+        request.resource.data.get('organizationId', null) == resource.data.organizationId &&
+        (request.resource.data.get('createdBy', null) == resource.data.get('createdBy', null) ||
+         (resource.data.get('createdBy', null) == null && request.resource.data.get('createdBy', null) == request.auth.uid));
+
+      allow delete: if request.auth != null &&
+        'organizationId' in resource.data && isOrgMember(resource.data.organizationId);
       
       // Special case for incrementing participants or submissions count by 1
       allow update: if request.auth != null && 
@@ -203,12 +224,23 @@ service cloud.firestore {
                      exists(/databases/$(database)/documents/teams/$(request.resource.data.teamId)/members/$(request.auth.uid)))) &&
                    request.resource.data.userId == request.auth.uid;
       
-      // Allow updating your own submissions, team submissions where you're a member, or by challenge organizers (partners)
+      // Allow updating your own submissions, team submissions where you're a member, or by challenge organizers (partners).
+      // Participants can never re-point a submission (challengeId/teamId fixed) or touch review fields.
       allow update: if request.auth != null && (
-                   (request.resource.data.userId == request.auth.uid &&
-                    resource.data.userId == request.auth.uid) ||
-                   (request.resource.data.teamId != null &&
-                    exists(/databases/$(database)/documents/teams/$(request.resource.data.teamId)/members/$(request.auth.uid))) ||
+                   // Individual submission: owner only
+                   (resource.data.userId == request.auth.uid &&
+                    resource.data.get('teamId', null) == null &&
+                    request.resource.data.userId == request.auth.uid &&
+                    request.resource.data.challengeId == resource.data.challengeId &&
+                    request.resource.data.get('teamId', null) == null &&
+                    !request.resource.data.diff(resource.data).affectedKeys().hasAny(['score', 'feedback', 'reviewedAt', 'reviewedBy'])) ||
+                   // Team submission: members of the team already on the submission; submitter may only become yourself
+                   (resource.data.get('teamId', null) != null &&
+                    exists(/databases/$(database)/documents/teams/$(resource.data.teamId)/members/$(request.auth.uid)) &&
+                    request.resource.data.teamId == resource.data.teamId &&
+                    request.resource.data.challengeId == resource.data.challengeId &&
+                    (request.resource.data.userId == resource.data.userId || request.resource.data.userId == request.auth.uid) &&
+                    !request.resource.data.diff(resource.data).affectedKeys().hasAny(['score', 'feedback', 'reviewedAt', 'reviewedBy'])) ||
                    // Allow challenge organizers (partners) or admins to update submissions for their challenges
                    ((isChallengeOrganizer(resource.data.challengeId) || isAdmin()) &&
                     // Ensure critical fields don't change - only review fields can be updated

@@ -133,7 +133,7 @@ export default function ChallengesView({ challengeId, onBack, setActiveView }: C
           deadline: challengeData.deadline ? new Date(challengeData.deadline) : null,
           instructions: challengeData.evaluationCriteria || t('common.challengeView.noInstructionsProvided', 'No specific instructions provided.'),
           requirements: challengeData.requirements || t('common.challengeView.noRequirementsProvided', 'No specific requirements provided.'),
-          coverImage: challengeData.coverImageUrl || '/placeholder-challenge.jpg',
+          coverImage: challengeData.coverImageUrl || '/placeholder.svg',
           resources: challengeData.resources || [],
           rules: challengeData.termsAndConditions || t('common.challengeView.noRulesProvided', 'No specific rules provided.'),
           scoresReleased: challengeData.scoresReleased || false,
@@ -309,7 +309,7 @@ export default function ChallengesView({ challengeId, onBack, setActiveView }: C
                   onError={(e) => {
                     const imgElement = e.target as HTMLImageElement;
                     imgElement.onerror = null;
-                    imgElement.src = "/placeholder-challenge.jpg";
+                    imgElement.src = "/placeholder.svg";
                   }}
                 />
               </div>

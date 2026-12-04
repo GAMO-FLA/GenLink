@@ -32,7 +32,7 @@ export default function ChallengeCard({ challenge, index, setActiveTab, viewMode
             onError={(e) => {
               const imgElement = e.target as HTMLImageElement;
               imgElement.onerror = null;
-              imgElement.src = "/placeholder-challenge.jpg";
+              imgElement.src = "/placeholder.svg";
             }}
           />
         </div>

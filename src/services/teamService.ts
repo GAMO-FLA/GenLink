@@ -122,7 +122,7 @@ export class TeamService {
                       profileData.displayName || 
                       `${profileData.firstName || ''} ${profileData.lastName || ''}`.trim() || 
                       'Unknown User',
-                email: profileData.email || '',
+                email: '', // emails are private; never read from public profiles
                 photo: profileData.photo || profileData.avatar || '/placeholder-user.svg',
                 username: profileData.username || undefined
               };
@@ -543,7 +543,6 @@ export class TeamService {
                              `${profileData.firstName || ''} ${profileData.lastName || ''}`.trim() || 
                              profileData.username || 
                              'Unknown User';
-              applicantEmail = profileData.email || '';
               applicantPhoto = profileData.photo || profileData.avatar || '/placeholder-user.svg';
             }
           } catch (error) {

@@ -1,4 +1,6 @@
 import { BrowserRouter as Router, Routes, Route, useNavigate } from 'react-router-dom';
+import { PageTitle } from '@/components/PageTitle';
+import { LiveDataRoute } from '@/components/LiveDataRoute';
 import { AuthProvider, useAuth } from '@/contexts/AuthContext';
 import { NotificationProvider } from '@/contexts/NotificationContext';
 import { ThemeProvider } from '@/contexts/ThemeContext';
@@ -22,14 +24,18 @@ import ChallengeView from '@/pages/ChallengeView';
 import VerifyAction from '@/pages/VerifyAction';
 import EmailVerification from '@/pages/EmailVerification';
 import Onboarding from '@/pages/Onboarding';
+import NotFound from '@/pages/NotFound';
 import UserProfile from '@/pages/UserProfile';
 import TeamDetails from '@/pages/TeamDetails';
 import EventDetails from '@/pages/EventDetails';
 import HelpCenter from '@/pages/HelpCenter';
 import TermsOfService from '@/pages/TermsOfService';
 import PrivacyPolicy from '@/pages/PrivacyPolicy';
+import CookiePolicy from '@/pages/CookiePolicy';
+import { CookieBanner } from '@/components/cookies/CookieBanner';
 import ProjectView from '@/components/dashboard/projects/ProjectView';
 import ProjectShowcase from '@/pages/ProjectShowcase';
+import Organizers from '@/pages/Organizers';
 import { auth } from '@/lib/firebase';
 import { useParams } from 'react-router-dom';
 
@@ -140,27 +146,31 @@ function App() {
         <AuthProvider>
           <NotificationProvider>
             <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+              <PageTitle />
+              <CookieBanner />
               <Routes>
                 <Route path="/" element={<Index />} />
                 <Route path="/signin" element={<SignIn />} />
                 <Route path="/admin/login" element={<AdminLogin />} />
                 <Route path="/signup" element={<SignUp />} />
                 <Route path="/forgot-password" element={<ForgotPassword />} />
-                <Route path="/challenges" element={<Challenges />} />
-                <Route path="/challenge/:id" element={<ChallengeView />} />
-                <Route path="/projects" element={<Projects />} />
-                <Route path="/p/:id" element={<ProjectShowcase />} />
+                <Route path="/challenges" element={<LiveDataRoute><Challenges /></LiveDataRoute>} />
+                <Route path="/challenge/:id" element={<LiveDataRoute><ChallengeView /></LiveDataRoute>} />
+                <Route path="/projects" element={<LiveDataRoute><Projects /></LiveDataRoute>} />
+                <Route path="/p/:id" element={<LiveDataRoute><ProjectShowcase /></LiveDataRoute>} />
                 <Route path="/project/:id" element={<ProjectViewWrapper />} />
-                <Route path="/community" element={<Community />} />
-                <Route path="/community/people" element={<Community />} />
-                <Route path="/community/teams" element={<Community />} />
-                <Route path="/community/events" element={<Community />} />
-                <Route path="/u/:id" element={<UserProfile />} />
-                <Route path="/t/:id" element={<TeamDetails />} />
-                <Route path="/e/:id" element={<EventDetails />} />
+                <Route path="/community" element={<LiveDataRoute><Community /></LiveDataRoute>} />
+                <Route path="/community/people" element={<LiveDataRoute><Community /></LiveDataRoute>} />
+                <Route path="/community/teams" element={<LiveDataRoute><Community /></LiveDataRoute>} />
+                <Route path="/community/events" element={<LiveDataRoute><Community /></LiveDataRoute>} />
+                <Route path="/u/:id" element={<LiveDataRoute><UserProfile /></LiveDataRoute>} />
+                <Route path="/t/:id" element={<LiveDataRoute><TeamDetails /></LiveDataRoute>} />
+                <Route path="/e/:id" element={<LiveDataRoute><EventDetails /></LiveDataRoute>} />
+                <Route path="/organizers" element={<Organizers />} />
                 <Route path="/help" element={<HelpCenter />} />
                 <Route path="/terms" element={<TermsOfService />} />
                 <Route path="/privacy" element={<PrivacyPolicy />} />
+                <Route path="/cookies" element={<CookiePolicy />} />
                 <Route path="/verify" element={<VerifyAction />} />
                 <Route path="/email-verification" element={<EmailVerification />} />
                 <Route 
@@ -197,6 +207,7 @@ function App() {
                     </AdminRoute>
                   }
                 />
+                <Route path="*" element={<NotFound />} />
               </Routes>
               <Toaster />
             </Router>

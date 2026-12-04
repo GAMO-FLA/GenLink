@@ -5,16 +5,19 @@ import { useI18n } from "@/contexts/I18nContext";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useSupportNotifications } from "@/hooks/useSupportNotifications";
 import { cn } from "@/lib/utils";
-import { Header } from "@/components/Header";
-import { Footer } from "@/components/Footer";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
+  SitePage,
+  Section,
+  Heading,
+  Lede,
+  MonoLabel,
+  PillButton,
+  SiteCard,
+  SiteInput,
+  SiteFAQ,
+  StatusTag,
+  EmptyState,
+} from "@/components/site";
 import {
   Search,
   MessageCircle,
@@ -30,7 +33,6 @@ import {
   Clock,
   AlertTriangle,
   Lightbulb,
-  ArrowRight,
   Code,
   Video,
   Upload,
@@ -38,6 +40,7 @@ import {
   Award,
   Star,
   FileText,
+  X,
 } from "lucide-react";
 import SupportChat from "@/components/support/SupportChat";
 
@@ -49,6 +52,30 @@ const HelpCenter = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [isChatOpen, setIsChatOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<string | null>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  const resultsRef = useRef<HTMLDivElement>(null);
+
+  const clearSearch = () => {
+    setSearchQuery("");
+    searchInputRef.current?.focus();
+  };
+
+  // Arrow keys move between the search field and its results; Escape clears.
+  const handleSearchKeys = (e: React.KeyboardEvent) => {
+    if (e.key === "Escape" && searchQuery) {
+      e.preventDefault();
+      clearSearch();
+      return;
+    }
+    if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+    const options = Array.from(resultsRef.current?.querySelectorAll<HTMLButtonElement>("button") ?? []);
+    if (options.length === 0) return;
+    e.preventDefault();
+    const index = options.indexOf(document.activeElement as HTMLButtonElement);
+    const next = e.key === "ArrowDown" ? index + 1 : index - 1;
+    if (next < 0) searchInputRef.current?.focus();
+    else options[Math.min(next, options.length - 1)].focus();
+  };
 
   // User Guide content (icons fixed, text from i18n)
   const guideIcons = [UserPlus, Search, Users, Code, Upload, Award];
@@ -110,10 +137,10 @@ const HelpCenter = () => {
   );
 
   const quickLinks = [
-    { icon: BookOpen, label: t('common.helpCenter.userGuide', 'User Guide'), href: "#guide" },
-    { icon: Target, label: t('common.helpCenter.challengeRules', 'Challenge Rules'), href: "#rules" },
-    { icon: Zap, label: t('common.helpCenter.quickTips', 'Quick Tips'), href: "#tips" },
-    { icon: Mail, label: t('common.helpCenter.contactUs', 'Contact Us'), href: "#contact" },
+    { icon: BookOpen, label: t('common.helpCenter.userGuide', 'User guide'), href: "#guide" },
+    { icon: Target, label: t('common.helpCenter.challengeRules', 'Challenge rules'), href: "#rules" },
+    { icon: Zap, label: t('common.helpCenter.quickTips', 'Quick tips'), href: "#tips" },
+    { icon: Mail, label: t('common.helpCenter.contactUs', 'Contact us'), href: "#contact" },
   ];
 
   // Search functionality - search across all content
@@ -201,388 +228,305 @@ const HelpCenter = () => {
     }
   };
 
+  const resultLabels: Record<string, string> = {
+    faq: t('common.helpCenter.faqLabel', 'FAQ'),
+    guide: t('common.helpCenter.guideLabel', 'Guide'),
+    rules: t('common.helpCenter.rulesLabel', 'Rules'),
+    tips: t('common.helpCenter.tipLabel', 'Tip'),
+  };
+
+  const categoryNotes = [
+    t('common.site.help.catGuide', 'Six steps from sign-up to your first submission.'),
+    t('common.site.help.catRules', 'What every challenge expects of you.'),
+    t('common.site.help.catTips', 'Short advice for a stronger entry.'),
+    t('common.site.help.catContact', 'Talk to the support team.'),
+  ];
+
+  const unreadBadge = (className: string) =>
+    hasUnread && (
+      <span
+        className={cn(
+          "absolute flex h-5 min-w-5 items-center justify-center rounded-full bg-site-danger px-1 text-xs font-semibold tabular-nums text-[#fff]",
+          className
+        )}
+      >
+        {unreadCount}
+      </span>
+    );
+
   return (
-    <div className={cn("min-h-screen flex flex-col", actualTheme === "dark" ? "dark" : "")}>
-      <div className="bg-background text-foreground flex-1">
-        <Header />
+    <>
+      <SitePage>
+        {/* Head and search */}
+        <Section width="narrow" className="relative z-20 pt-12 md:pt-20">
+          <div className="text-center">
+            <Heading level={1}>{t('common.site.help.title', 'How can we help?')}</Heading>
+            <Lede className="mx-auto mt-5 max-w-xl">
+              {t('common.site.help.lede', 'Search the guide, the rules and common questions, or talk to our support team.')}
+            </Lede>
+          </div>
 
-        {/* Hero Section */}
-        <section className="relative pt-24 pb-16">
-          <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-accent/5" />
-          <div className="absolute top-20 left-1/4 w-96 h-96 bg-primary/10 rounded-full blur-3xl opacity-30" />
-          <div className="absolute bottom-0 right-1/4 w-80 h-80 bg-accent/10 rounded-full blur-3xl opacity-30" />
+          <div className="relative mx-auto mt-10 max-w-2xl" role="search" onKeyDown={handleSearchKeys}>
+            <Search
+              className="pointer-events-none absolute left-5 top-1/2 z-10 size-5 -translate-y-1/2 text-site-body"
+              aria-hidden="true"
+            />
+            <SiteInput
+              ref={searchInputRef}
+              type="search"
+              inputMode="search"
+              autoComplete="off"
+              aria-label={t('common.site.help.searchLabel', 'Search help')}
+              placeholder={t('common.helpCenter.searchPlaceholder', 'Search for help articles...')}
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="h-[52px] rounded-full pl-[52px] pr-14 shadow-site [&::-webkit-search-cancel-button]:appearance-none"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={clearSearch}
+                aria-label={t('common.site.help.clearSearch', 'Clear search')}
+                className="absolute right-1.5 top-1/2 z-10 flex size-10 -translate-y-1/2 items-center justify-center rounded-full text-site-body transition-colors duration-150 hover:bg-site-ink/[0.06] hover:text-site-ink"
+              >
+                <X className="size-4" aria-hidden="true" />
+              </button>
+            )}
 
-          <div className="container mx-auto px-4 relative z-10">
-            <div className="max-w-3xl mx-auto text-center">
-
-              <h1 className="text-4xl md:text-5xl font-bold mb-6">
-                {t('common.helpCenter.title', 'How can we help you?')}
-              </h1>
-
-              <p className="text-lg text-muted-foreground mb-8">
-                {t('common.helpCenter.subtitle', 'Find answers to common questions, learn how to use GenLink, or get in touch with our support team.')}
-              </p>
-
-              {/* Search Bar */}
-              <div className="relative max-w-xl mx-auto">
-                <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground z-10" />
-                <Input
-                  type="text"
-                  placeholder={t('common.helpCenter.searchPlaceholder', 'Search for help articles...')}
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-12 pr-4 py-6 text-lg rounded-xl border-2 focus:border-primary relative z-10"
-                />
-
-                {/* Search Results Dropdown */}
-                {searchResults && searchResults.length > 0 && (
-                  <div
-                    className={cn(
-                      "absolute left-0 right-0 top-full mt-2 rounded-xl border shadow-xl max-h-96 overflow-y-auto z-[9999]",
-                      actualTheme === "dark"
-                        ? "bg-slate-900 border-slate-700"
-                        : "bg-white border-slate-200"
-                    )}
-                  >
-                    <div className="p-2">
-                      <p className="text-xs text-muted-foreground px-3 py-2">
-                        {searchResults.length} {searchResults.length !== 1 ? t('common.helpCenter.resultsFound', 'results found') : t('common.helpCenter.resultFound', 'result found')}
-                      </p>
-                      {searchResults.map((result, i) => (
-                        <button
-                          key={i}
-                          onClick={() => {
-                            scrollToSection(result.section);
-                            setSearchQuery("");
-                          }}
-                          className={cn(
-                            "w-full text-left p-3 rounded-lg transition-colors",
-                            "hover:bg-muted/50"
-                          )}
-                        >
-                          <div className="flex items-center gap-2 mb-1">
-                            <span
-                              className={cn(
-                                "text-xs px-2 py-0.5 rounded-full",
-                                result.type === "faq" && "bg-blue-500/20 text-blue-500",
-                                result.type === "guide" && "bg-green-500/20 text-green-500",
-                                result.type === "rules" && "bg-yellow-500/20 text-yellow-500",
-                                result.type === "tips" && "bg-purple-500/20 text-purple-500"
-                              )}
-                            >
-                              {result.type === "faq"
-                                ? t('common.helpCenter.faqLabel', 'FAQ')
-                                : result.type === "guide"
-                                  ? t('common.helpCenter.guideLabel', 'Guide')
-                                  : result.type === "rules"
-                                    ? t('common.helpCenter.rulesLabel', 'Rules')
-                                    : t('common.helpCenter.tipLabel', 'Tip')}
-                            </span>
-                            <span className="font-medium text-sm">{result.title}</span>
-                          </div>
-                          <p className="text-xs text-muted-foreground line-clamp-2">
-                            {result.content}
-                          </p>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {searchResults && searchResults.length === 0 && searchQuery && (
-                  <div
-                    className={cn(
-                      "absolute left-0 right-0 top-full mt-2 rounded-xl border shadow-xl p-6 text-center z-[9999]",
-                      actualTheme === "dark"
-                        ? "bg-slate-900 border-slate-700"
-                        : "bg-white border-slate-200"
-                    )}
-                  >
-                    <HelpCircle className="h-8 w-8 text-muted-foreground mx-auto mb-2" />
-                    <p className="text-sm text-muted-foreground">
-                      {t('common.helpCenter.noResultsPrefix', 'No results for')} "{searchQuery}"
-                    </p>
-                    <Button
-                      variant="link"
-                      size="sm"
-                      onClick={() => setIsChatOpen(true)}
-                      className="mt-2"
-                    >
-                      {t('common.helpCenter.contactSupport', 'Contact Support')}
-                    </Button>
-                  </div>
-                )}
-              </div>
-
-              {/* Quick Links */}
-              <div className="flex flex-wrap justify-center gap-3 mt-6">
-                {quickLinks.map((link, i) => (
+            {/* Search results */}
+            {searchResults && searchResults.length > 0 && (
+              <div ref={resultsRef} className="absolute inset-x-0 top-full z-30 mt-2 max-h-96 overflow-y-auto rounded-card border border-site-hairline bg-site-card p-2 text-left shadow-site-lg dark:border-site-ink/20">
+                <MonoLabel as="p" className="px-3 py-2 tabular-nums" aria-live="polite">
+                  {searchResults.length} {searchResults.length !== 1 ? t('common.helpCenter.resultsFound', 'results found') : t('common.helpCenter.resultFound', 'result found')}
+                </MonoLabel>
+                {searchResults.map((result, i) => (
                   <button
                     key={i}
-                    onClick={() => scrollToSection(link.href.replace("#", ""))}
-                    className={cn(
-                      "inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all",
-                      "bg-card border border-border hover:border-primary/50 hover:bg-primary/5"
-                    )}
+                    type="button"
+                    onClick={() => {
+                      scrollToSection(result.section);
+                      setSearchQuery("");
+                    }}
+                    className="block w-full rounded-field p-3 text-left transition-colors duration-150 hover:bg-site-ink/[0.05]"
                   >
-                    <link.icon className="h-4 w-4" />
-                    {link.label}
+                    <span className="flex items-center gap-2.5">
+                      <StatusTag>{resultLabels[result.type] ?? resultLabels.tips}</StatusTag>
+                      <span className="min-w-0 truncate text-sm font-medium text-site-ink">{result.title}</span>
+                    </span>
+                    <span className="mt-1.5 block text-sm text-site-body line-clamp-2">{result.content}</span>
                   </button>
                 ))}
               </div>
-            </div>
-          </div>
-        </section>
+            )}
 
-        {/* User Guide Section */}
-        <section className="py-16 border-t border-border" id="guide">
-          <div className="container mx-auto px-4">
-            <div className="max-w-5xl mx-auto">
-              <div className="text-center mb-12">
-                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-green-500/10 text-green-600 text-sm font-medium mb-4">
-                  <BookOpen className="h-4 w-4" />
-                  {t('common.helpCenter.userGuide', 'User Guide')}
-                </div>
-                <h2 className="text-3xl font-bold mb-4">{t('common.helpCenter.gettingStarted', 'Getting Started with GenLink')}</h2>
-                <p className="text-muted-foreground max-w-2xl mx-auto">
-                  {t('common.helpCenter.gettingStartedDesc', 'Follow these steps to go from sign-up to submitting your first winning project.')}
+            {searchResults && searchResults.length === 0 && searchQuery && (
+              <div
+                className="absolute inset-x-0 top-full z-30 mt-2 rounded-card border border-site-hairline bg-site-card p-6 text-center shadow-site-lg dark:border-site-ink/20"
+                aria-live="polite"
+              >
+                <HelpCircle className="mx-auto mb-3 size-6 text-site-body" aria-hidden="true" />
+                <p className="break-words text-sm text-site-body">
+                  {t('common.helpCenter.noResultsPrefix', 'No results for')} "{searchQuery}"
                 </p>
+                {user ? (
+                  <PillButton variant="ghost" size="sm" onClick={() => setIsChatOpen(true)} className="mt-3 h-10">
+                    {t('common.helpCenter.contactSupport', 'Contact support')}
+                  </PillButton>
+                ) : (
+                  <PillButton asChild variant="ghost" size="sm" className="mt-3 h-10">
+                    <Link to="/signin?redirect=/help">{t('common.helpCenter.signInToGetSupport', 'Log in to get support')}</Link>
+                  </PillButton>
+                )}
               </div>
+            )}
+          </div>
+        </Section>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {userGuideSteps.map((step, i) => (
-                  <div
-                    key={i}
-                    className={cn(
-                      "p-6 rounded-xl border transition-all",
-                      actualTheme === "dark"
-                        ? "bg-slate-800/50 border-slate-700 hover:border-green-500/50"
-                        : "bg-white border-slate-200 hover:border-green-500/50"
-                    )}
-                  >
-                    <div className="flex items-center gap-3 mb-4">
-                      <div className="p-2 rounded-lg bg-green-500/10">
-                        <step.icon className="h-5 w-5 text-green-500" />
-                      </div>
-                      <h3 className="font-semibold">{step.title}</h3>
-                    </div>
-                    <p className="text-sm text-muted-foreground mb-4">{step.description}</p>
-                    <ul className="space-y-2">
+        {/* Categories */}
+        <Section flush className="pt-10 md:pt-14">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
+            {quickLinks.map((link, i) => (
+              <SiteCard
+                key={i}
+                as="button"
+                {...({ type: "button" } as object)}
+                interactive
+                onClick={() => scrollToSection(link.href.replace("#", ""))}
+                className="!flex h-full w-full flex-col text-left"
+              >
+                <span className="flex size-11 items-center justify-center rounded-full bg-site-sunken text-site-ink" aria-hidden="true">
+                  <link.icon className="size-5" />
+                </span>
+                <span className="site-h4 mt-5 block sm:mt-8">{link.label}</span>
+                <span className="mt-2 block text-sm leading-6 text-site-body text-pretty">{categoryNotes[i]}</span>
+              </SiteCard>
+            ))}
+          </div>
+        </Section>
+
+        {/* User guide */}
+        <Section id="guide" className="scroll-mt-10">
+          <div className="grid gap-8 lg:grid-cols-12 lg:gap-16">
+            <div className="lg:col-span-4">
+              <MonoLabel as="p">{t('common.helpCenter.userGuide', 'User guide')}</MonoLabel>
+              <Heading level={3} as="h2" className="mt-4">{t('common.helpCenter.gettingStarted', 'Getting started with GenLink')}</Heading>
+              <p className="mt-4 leading-7 text-site-body text-pretty">
+                {t('common.helpCenter.gettingStartedDesc', 'Follow these steps to go from sign-up to submitting your first winning project.')}
+              </p>
+            </div>
+            <SiteFAQ
+              className="lg:col-span-8"
+              items={userGuideSteps.map((step) => ({
+                q: step.title,
+                a: (
+                  <>
+                    <p>{step.description}</p>
+                    <ul className="mt-3 list-disc space-y-1.5 pl-5 marker:text-site-body/60">
                       {step.details.map((detail, j) => (
-                        <li key={j} className="flex items-start gap-2 text-sm">
-                          <ArrowRight className="h-4 w-4 text-green-500 mt-0.5 flex-shrink-0" />
-                          <span>{detail}</span>
-                        </li>
+                        <li key={j}>{detail}</li>
                       ))}
                     </ul>
-                  </div>
-                ))}
-              </div>
-            </div>
+                  </>
+                ),
+              }))}
+            />
           </div>
-        </section>
+        </Section>
 
-        {/* Challenge Rules Section */}
-        <section className="py-16 border-t border-border" id="rules">
-          <div className="container mx-auto px-4">
-            <div className="max-w-5xl mx-auto">
-              <div className="text-center mb-12">
-                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-yellow-500/10 text-yellow-600 text-sm font-medium mb-4">
-                  <Target className="h-4 w-4" />
-                  {t('common.helpCenter.challengeRules', 'Challenge Rules')}
-                </div>
-                <h2 className="text-3xl font-bold mb-4">{t('common.helpCenter.rulesGuidelines', 'Rules & Guidelines')}</h2>
-                <p className="text-muted-foreground max-w-2xl mx-auto">
-                  {t('common.helpCenter.rulesDesc', 'Fair play is essential. Please review these rules before participating in any challenge.')}
-                </p>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {challengeRules.map((ruleSet, i) => (
-                  <div
-                    key={i}
-                    className={cn(
-                      "p-6 rounded-xl border transition-all",
-                      actualTheme === "dark"
-                        ? "bg-slate-800/50 border-slate-700"
-                        : "bg-white border-slate-200"
-                    )}
-                  >
-                    <div className="flex items-center gap-3 mb-4">
-                      <div className="p-2 rounded-lg bg-yellow-500/10">
-                        <ruleSet.icon className="h-5 w-5 text-yellow-500" />
-                      </div>
-                      <h3 className="font-semibold">{ruleSet.category}</h3>
-                    </div>
-                    <ul className="space-y-3">
-                      {ruleSet.rules.map((rule, j) => (
-                        <li key={j} className="flex items-start gap-2 text-sm">
-                          <CheckCircle className="h-4 w-4 text-yellow-500 mt-0.5 flex-shrink-0" />
-                          <span>{rule}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
-              </div>
+        {/* Challenge rules */}
+        <Section id="rules" className="scroll-mt-10">
+          <div className="grid gap-8 lg:grid-cols-12 lg:gap-16">
+            <div className="lg:col-span-4">
+              <MonoLabel as="p">{t('common.helpCenter.challengeRules', 'Challenge rules')}</MonoLabel>
+              <Heading level={3} as="h2" className="mt-4">{t('common.helpCenter.rulesGuidelines', 'Rules and guidelines')}</Heading>
+              <p className="mt-4 leading-7 text-site-body text-pretty">
+                {t('common.helpCenter.rulesDesc', 'Fair play is essential. Please review these rules before participating in any challenge.')}
+              </p>
             </div>
+            <SiteFAQ
+              className="lg:col-span-8"
+              items={challengeRules.map((ruleSet) => ({
+                q: ruleSet.category,
+                a: (
+                  <ul className="list-disc space-y-1.5 pl-5 marker:text-site-body/60">
+                    {ruleSet.rules.map((rule, j) => (
+                      <li key={j}>{rule}</li>
+                    ))}
+                  </ul>
+                ),
+              }))}
+            />
           </div>
-        </section>
+        </Section>
 
-        {/* Quick Tips Section */}
-        <section className="py-16 border-t border-border" id="tips">
-          <div className="container mx-auto px-4">
-            <div className="max-w-5xl mx-auto">
-              <div className="text-center mb-12">
-                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-purple-500/10 text-purple-600 text-sm font-medium mb-4">
-                  <Zap className="h-4 w-4" />
-                  {t('common.helpCenter.quickTips', 'Quick Tips')}
-                </div>
-                <h2 className="text-3xl font-bold mb-4">{t('common.helpCenter.proTips', 'Pro Tips for Success')}</h2>
-                <p className="text-muted-foreground max-w-2xl mx-auto">
-                  {t('common.helpCenter.proTipsDesc', 'Learn from experienced participants and increase your chances of winning.')}
-                </p>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                {quickTips.map((tip, i) => (
-                  <div
-                    key={i}
-                    className={cn(
-                      "p-5 rounded-xl border transition-all group hover:border-purple-500/50",
-                      actualTheme === "dark"
-                        ? "bg-slate-800/50 border-slate-700"
-                        : "bg-white border-slate-200"
-                    )}
-                  >
-                    <div className="p-2 rounded-lg bg-purple-500/10 w-fit mb-3 group-hover:scale-110 transition-transform">
-                      <tip.icon className="h-5 w-5 text-purple-500" />
-                    </div>
-                    <h3 className="font-semibold mb-2 group-hover:text-purple-500 transition-colors">
-                      {tip.tip}
-                    </h3>
-                    <p className="text-sm text-muted-foreground">{tip.description}</p>
-                  </div>
-                ))}
-              </div>
+        {/* Quick tips */}
+        <Section id="tips" className="scroll-mt-10">
+          <div className="grid gap-8 lg:grid-cols-12 lg:gap-16">
+            <div className="lg:col-span-4">
+              <MonoLabel as="p">{t('common.helpCenter.quickTips', 'Quick tips')}</MonoLabel>
+              <Heading level={3} as="h2" className="mt-4">{t('common.helpCenter.proTips', 'Pro tips for success')}</Heading>
+              <p className="mt-4 leading-7 text-site-body text-pretty">
+                {t('common.helpCenter.proTipsDesc', 'Learn from experienced participants and increase your chances of winning.')}
+              </p>
             </div>
+            <ul className="grid border-t border-site-hairline sm:grid-cols-2 sm:gap-x-10 lg:col-span-8">
+              {quickTips.map((tip, i) => (
+                <li key={i} className="flex gap-4 border-b border-site-hairline py-5">
+                  <tip.icon className="mt-1 size-5 shrink-0 text-site-ink" aria-hidden="true" />
+                  <div className="min-w-0">
+                    <h3 className="text-lg font-medium text-site-ink">{tip.tip}</h3>
+                    <p className="mt-1 text-sm leading-6 text-site-body text-pretty">{tip.description}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
           </div>
-        </section>
+        </Section>
 
-        {/* FAQ Section */}
-        <section className="py-16 border-t border-border" id="faq">
-          <div className="container mx-auto px-4">
-            <h2 className="text-2xl font-bold mb-8 text-center">
-              {t('common.helpCenter.faq', 'Frequently Asked Questions')}
-            </h2>
-
-            <div className="max-w-3xl mx-auto">
-              <Accordion type="single" collapsible className="space-y-4">
-                {filteredFaqs.map((faq, i) => (
-                  <AccordionItem
-                    key={i}
-                    value={`faq-${i}`}
-                    className={cn(
-                      "border border-border rounded-xl px-6",
-                      "bg-card data-[state=open]:border-primary/50"
-                    )}
-                  >
-                    <AccordionTrigger className="text-left font-medium hover:no-underline py-4">
-                      {faq.question}
-                    </AccordionTrigger>
-                    <AccordionContent className="text-muted-foreground pb-4">
-                      {faq.answer}
-                    </AccordionContent>
-                  </AccordionItem>
-                ))}
-              </Accordion>
+        {/* Questions */}
+        <Section id="faq" className="scroll-mt-10">
+          <div className="grid gap-8 lg:grid-cols-12 lg:gap-16">
+            <div className="lg:col-span-4">
+              <MonoLabel as="p">{t('common.helpCenter.faqLabel', 'FAQ')}</MonoLabel>
+              <Heading level={3} as="h2" className="mt-4">{t('common.helpCenter.faq', 'Frequently asked questions')}</Heading>
+            </div>
+            <div className="lg:col-span-8">
+              {filteredFaqs.length > 0 && (
+                <SiteFAQ items={filteredFaqs.map((faq) => ({ q: faq.question, a: faq.answer }))} />
+              )}
 
               {filteredFaqs.length === 0 && searchQuery && (
-                <div className="text-center py-12">
-                  <HelpCircle className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-                  <h3 className="font-semibold mb-2">{t('common.helpCenter.noResultsFound', 'No results found')}</h3>
-                  <p className="text-muted-foreground">
-                    {t('common.helpCenter.tryDifferentKeywords', 'Try searching with different keywords or contact our support team.')}
-                  </p>
-                </div>
+                <EmptyState
+                  icon={<HelpCircle />}
+                  title={t('common.helpCenter.noResultsFound', 'No results found')}
+                  description={t('common.helpCenter.tryDifferentKeywords', 'Try searching with different keywords or contact our support team.')}
+                  action={
+                    <PillButton variant="outline" onClick={() => setSearchQuery("")}>
+                      {t('common.site.help.clearSearch', 'Clear search')}
+                    </PillButton>
+                  }
+                />
               )}
             </div>
           </div>
-        </section>
+        </Section>
 
-        {/* Contact Support Section */}
-        <section className="py-16 border-t border-border" id="contact">
-          <div className="container mx-auto px-4">
-            <div className="max-w-2xl mx-auto text-center">
-              <div className="p-4 rounded-full bg-primary/10 w-fit mx-auto mb-6">
-                <MessageCircle className="h-8 w-8 text-primary" />
-              </div>
-
-              <h2 className="text-2xl font-bold mb-4">{t('common.helpCenter.stillNeedHelp', 'Still need help?')}</h2>
-
-              <p className="text-muted-foreground mb-8">
-                {user
-                  ? t('common.helpCenter.supportSignedIn', "Our support team is here to help. Start a conversation and we'll get back to you as soon as possible.")
-                  : t('common.helpCenter.supportSignedOut', "Sign in to your account to start a support conversation with our team.")}
-              </p>
-
-              {user ? (
-                <Button
-                  size="lg"
-                  onClick={() => setIsChatOpen(true)}
-                  className="gap-2 relative"
-                >
-                  <MessageCircle className="h-5 w-5" />
-                  {hasUnread ? t('common.helpCenter.viewMessages', 'View Messages') : t('common.helpCenter.startSupportChat', 'Start Support Chat')}
-                  {hasUnread && (
-                    <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center animate-pulse">
-                      {unreadCount}
-                    </span>
-                  )}
-                </Button>
-              ) : (
-                <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                  <Button asChild size="lg">
-                    <Link to="/signin">{t('common.helpCenter.signInToGetSupport', 'Sign In to Get Support')}</Link>
-                  </Button>
-                  <Button asChild variant="outline" size="lg">
-                    <a href="mailto:support@genlink.africa">
-                      <Mail className="h-5 w-5 mr-2" />
-                      {t('common.helpCenter.emailUs', 'Email Us')}
-                    </a>
-                  </Button>
-                </div>
-              )}
-            </div>
-          </div>
-        </section>
-
-        <Footer />
-      </div>
-
-      {/* Floating chat button with notification badge when chat is closed */}
-      {user && !isChatOpen && (
-        <button
-          onClick={() => setIsChatOpen(true)}
-          className={cn(
-            "fixed bottom-6 right-6 z-40 p-4 rounded-full shadow-lg transition-all hover:scale-110",
-            actualTheme === "dark"
-              ? "bg-primary text-primary-foreground"
-              : "bg-primary text-primary-foreground"
-          )}
-        >
-          <MessageCircle className="h-6 w-6" />
-          {hasUnread && (
-            <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center animate-pulse">
-              {unreadCount}
+        {/* Contact */}
+        <Section id="contact" className="scroll-mt-10 pb-16 md:pb-24">
+          <SiteCard className="px-6 py-14 text-center md:py-20">
+            <span className="mx-auto flex size-12 items-center justify-center rounded-full bg-site-sunken text-site-ink" aria-hidden="true">
+              <MessageCircle className="size-5" />
             </span>
-          )}
-        </button>
-      )}
+            <Heading level={2} className="mt-6">{t('common.helpCenter.stillNeedHelp', 'Still need help?')}</Heading>
+            <Lede className="mx-auto mt-5 max-w-xl">
+              {user
+                ? t('common.helpCenter.supportSignedIn', "Our support team is here to help. Start a conversation and we'll get back to you as soon as possible.")
+                : t('common.helpCenter.supportSignedOut', "Log in to your account to start a support conversation with our team.")}
+            </Lede>
 
-      {/* Support Chat Component */}
-      {user && <SupportChat isOpen={isChatOpen} onClose={() => setIsChatOpen(false)} />}
-    </div>
+            <div className="mt-8 flex flex-wrap justify-center gap-3">
+              {user ? (
+                <PillButton size="lg" onClick={() => setIsChatOpen(true)} className="relative">
+                  <MessageCircle aria-hidden="true" />
+                  {hasUnread ? t('common.helpCenter.viewMessages', 'View messages') : t('common.helpCenter.startSupportChat', 'Start support chat')}
+                  {unreadBadge("-right-1.5 -top-1.5")}
+                </PillButton>
+              ) : (
+                <>
+                  <PillButton asChild size="lg">
+                    <Link to="/signin">{t('common.helpCenter.signInToGetSupport', 'Log in to get support')}</Link>
+                  </PillButton>
+                  <PillButton asChild size="lg" variant="outline">
+                    <a href="mailto:support@genlink.africa">
+                      <Mail aria-hidden="true" />
+                      {t('common.helpCenter.emailUs', 'Email us')}
+                    </a>
+                  </PillButton>
+                </>
+              )}
+            </div>
+          </SiteCard>
+        </Section>
+      </SitePage>
+
+      <div className={cn(actualTheme === "dark" ? "dark" : "")}>
+        {/* Floating chat button with notification badge when chat is closed */}
+        {user && !isChatOpen && (
+          <button
+            type="button"
+            onClick={() => setIsChatOpen(true)}
+            aria-label={t('common.site.help.openChat', 'Open support chat')}
+            className="fixed bottom-6 right-6 z-40 flex size-14 items-center justify-center rounded-full bg-site-ink text-site-canvas shadow-site-lg transition-opacity duration-150 hover:opacity-90"
+          >
+            <MessageCircle className="size-6" aria-hidden="true" />
+            {unreadBadge("-right-1 -top-1")}
+          </button>
+        )}
+
+        {/* Support Chat Component */}
+        {user && <SupportChat isOpen={isChatOpen} onClose={() => setIsChatOpen(false)} />}
+      </div>
+    </>
   );
 };
 

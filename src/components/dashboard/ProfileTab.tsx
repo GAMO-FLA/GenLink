@@ -7,7 +7,7 @@ import { PencilIcon, CheckIcon, X,
 import { storage } from '@/lib/firebase';
 import { ref, uploadString, getDownloadURL } from 'firebase/storage';
 import { db } from '@/lib/firebase';
-import { doc, setDoc, getDoc } from 'firebase/firestore';
+import { doc, setDoc, getDoc, updateDoc } from 'firebase/firestore';
 import { toast } from 'sonner';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useI18n } from '@/contexts/I18nContext';
@@ -61,8 +61,8 @@ export default function ProfileTab({ user }) {
           photo: data.photo || user?.photo || '/placeholder user.svg',
           coverPhoto: data.coverPhoto || user?.coverPhoto || '',
           location: data.location || user?.location || '',
-          email: data.email || user?.email || '',
-          phone: data.phone || user?.phone || '',
+          email: user?.email || '',
+          phone: user?.phone || '',
           website: data.website || user?.website || '',
           about: data.about || user?.about || '',
           experience: data.experience || [],
@@ -84,7 +84,6 @@ export default function ProfileTab({ user }) {
           setDoc(profileRef, {
             firstName: user?.firstName || '',
             lastName: user?.lastName || '',
-            email: user?.email || '',
             userId: user.uid,
             createdAt: new Date().toISOString(),
             updatedAt: new Date().toISOString()
@@ -127,13 +126,21 @@ export default function ProfileTab({ user }) {
       //   updatedProfile.coverPhoto = coverURL;
       // }
       
-      // Save to Firebase
+      // Save to Firebase. Email and phone are private and never stored on the public profile.
+      const { email: _email, phone, ...publicProfile } = updatedProfile;
       const profileRef = doc(db, 'profiles', user.uid);
       await setDoc(profileRef, {
-        ...updatedProfile,
+        ...publicProfile,
         userId: user.uid,
         updatedAt: new Date().toISOString()
       }, { merge: true });
+
+      if ((phone || '') !== (user?.phone || '')) {
+        await updateDoc(doc(db, 'users', user.uid), {
+          phone: phone || '',
+          updated_at: new Date().toISOString(),
+        });
+      }
       
       // Note: Name is stored in profiles collection, no need to update users collection
       
@@ -636,21 +643,13 @@ export default function ProfileTab({ user }) {
                 <div className="lg:w-1/3">
                   <div className="bg-slate-50 dark:bg-slate-700/50 rounded-xl p-6">
                     <h4 className="text-slate-700 dark:text-slate-300 font-semibold text-sm uppercase tracking-wide mb-4">{t('common.dashboard.profilePage.contactInformation', 'Contact Information')}</h4>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 -mt-3 mb-4">{t('common.dashboard.profilePage.contactPrivateNote', 'Only visible to you. It is never shown on your public profile.')}</p>
                     
                     <div className="space-y-4">
                       <div>
                         <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">{t('common.dashboard.profilePage.email', 'Email')}</label>
-                        {isEditing ? (
-                          <input
-                            type="email"
-                            value={profile.email}
-                            onChange={(e) => setProfile({...profile, email: e.target.value})}
-                            className="w-full text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-600 rounded-lg px-3 py-2 focus:border-slate-400 dark:focus:border-slate-400 focus:outline-none"
-                            placeholder="your@email.com"
-                          />
-                        ) : (
-                          <p className="text-sm text-slate-600 dark:text-slate-300">{profile.email || t('common.dashboard.profilePage.notProvided', 'Not provided')}</p>
-                        )}
+                        {/* Read-only: this is the sign-in email */}
+                        <p className="text-sm text-slate-600 dark:text-slate-300">{profile.email || t('common.dashboard.profilePage.notProvided', 'Not provided')}</p>
                       </div>
                       
                       <div>

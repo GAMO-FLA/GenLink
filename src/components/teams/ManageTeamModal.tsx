@@ -46,7 +46,7 @@ interface ManageTeamModalProps {
 interface PublicProfile {
   id: string;
   name: string;
-  email: string;
+  handle: string; // @username or title (emails are private)
   photo: string;
 }
 
@@ -60,7 +60,7 @@ export default function ManageTeamModal({ open, onClose, team, onTeamUpdated }: 
   const { user } = useAuth();
   const [loading, setLoading] = useState(false);
   const [currentUserMember, setCurrentUserMember] = useState<TeamMember | null>(null);
-  const [members, setMembers] = useState<Array<TeamMember & { name: string; email: string; photo: string }>>([]);
+  const [members, setMembers] = useState<Array<TeamMember & { name: string; email: string; photo: string; username?: string }>>([]);
   
   // Invite tab
   const [peopleSearchOpen, setPeopleSearchOpen] = useState(false);
@@ -128,7 +128,7 @@ export default function ManageTeamModal({ open, onClose, team, onTeamUpdated }: 
             return {
               id: doc.id,
               name: data.name || data.displayName || 'Unknown User',
-              email: data.email || '',
+              handle: data.username ? `@${data.username}` : (data.title || ''), // public label; emails are private
               photo: data.photo || '/placeholder-user.svg'
             };
           })
@@ -155,7 +155,7 @@ export default function ManageTeamModal({ open, onClose, team, onTeamUpdated }: 
 
   const filteredProfiles = publicProfiles.filter(profile =>
     profile.name.toLowerCase().includes(profileSearch.toLowerCase()) ||
-    profile.email.toLowerCase().includes(profileSearch.toLowerCase())
+    (profile.handle || '').toLowerCase().includes(profileSearch.toLowerCase())
   );
 
   const handleInviteMember = async (profile: PublicProfile) => {
@@ -353,7 +353,7 @@ export default function ManageTeamModal({ open, onClose, team, onTeamUpdated }: 
                             </Badge>
                           )}
                         </div>
-                        <p className="text-sm text-slate-500">{member.email}</p>
+                        <p className="text-sm text-slate-500">{member.username ? `@${member.username}` : ''}</p>
                       </div>
                     </div>
                     {isAdmin && member.userId !== team.createdBy && member.userId !== user?.uid && (
@@ -406,7 +406,7 @@ export default function ManageTeamModal({ open, onClose, team, onTeamUpdated }: 
                         <PopoverContent className="w-full p-0 bg-white dark:bg-slate-900" align="start">
                           <Command className="bg-white dark:bg-slate-900">
                             <CommandInput
-                              placeholder="Search by name or email..."
+                              placeholder="Search by name or username..."
                               value={profileSearch}
                               onValueChange={setProfileSearch}
                               className="bg-white dark:bg-slate-900"
@@ -430,7 +430,7 @@ export default function ManageTeamModal({ open, onClose, team, onTeamUpdated }: 
                                       </Avatar>
                                       <div>
                                         <p className="font-medium text-slate-900 dark:text-white">{profile.name}</p>
-                                        <p className="text-xs text-slate-500 dark:text-slate-400">{profile.email}</p>
+                                        <p className="text-xs text-slate-500 dark:text-slate-400">{profile.handle}</p>
                                       </div>
                                     </div>
                                   </CommandItem>

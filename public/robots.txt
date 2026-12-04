@@ -1,0 +1,23 @@
+User-agent: *
+Allow: /
+Disallow: /signin
+Disallow: /signup
+Disallow: /forgot-password
+Disallow: /onboarding
+Disallow: /dashboard
+Disallow: /admin
+Disallow: /partner
+Disallow: /partner-pending
+Disallow: /verify
+Disallow: /email-verification
+Disallow: /challenges
+Disallow: /challenge/
+Disallow: /projects
+Disallow: /project/
+Disallow: /p/
+Disallow: /community
+Disallow: /u/
+Disallow: /t/
+Disallow: /e/
+
+Sitemap: https://genlink.africa/sitemap.xml

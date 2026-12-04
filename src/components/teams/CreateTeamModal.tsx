@@ -31,7 +31,7 @@ type Step = 1 | 2 | 3 | 4;
 interface PublicProfile {
   id: string;
   name: string;
-  email: string;
+  handle: string; // @username or title (emails are private)
   photo?: string;
 }
 
@@ -152,7 +152,7 @@ export default function CreateTeamModal({ onClose, onSubmit }: CreateTeamModalPr
           profiles.push({
             id: doc.id,
             name: data.name || data.displayName || 'Unknown',
-            email: data.email || '',
+            handle: data.username ? `@${data.username}` : (data.title || ''), // public label; emails are private
             photo: data.photo || '/placeholder user.svg'
           });
         });
@@ -251,7 +251,7 @@ export default function CreateTeamModal({ onClose, onSubmit }: CreateTeamModalPr
 
   const filteredProfiles = publicProfiles.filter(profile => 
     profile.name.toLowerCase().includes(profileSearch.toLowerCase()) ||
-    profile.email.toLowerCase().includes(profileSearch.toLowerCase())
+    (profile.handle || '').toLowerCase().includes(profileSearch.toLowerCase())
   );
 
   // Validation functions
@@ -670,7 +670,7 @@ export default function CreateTeamModal({ onClose, onSubmit }: CreateTeamModalPr
                       <PopoverContent className="w-[600px] p-0 bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700" align="start">
                         <Command className="bg-transparent">
                           <CommandInput 
-                            placeholder={t('common.teams.createTeamModal.searchByNameOrEmail', 'Search by name or email...')} 
+                            placeholder={t('common.teams.createTeamModal.searchByNameOrEmail', 'Search by name or username...')} 
                             value={profileSearch}
                             onValueChange={setProfileSearch}
                             className="text-slate-900 dark:text-white"
@@ -696,7 +696,7 @@ export default function CreateTeamModal({ onClose, onSubmit }: CreateTeamModalPr
                                     />
                                     <div className="flex-1">
                                       <div className="font-medium text-slate-900 dark:text-white">{profile.name}</div>
-                                      <div className="text-sm text-slate-500 dark:text-slate-400">{profile.email}</div>
+                                      <div className="text-sm text-slate-500 dark:text-slate-400">{profile.handle}</div>
                                     </div>
                                     {selectedProfiles.some(p => p.id === profile.id) && (
                                       <Badge variant="secondary">{t('common.teams.createTeamModal.added', 'Added')}</Badge>
@@ -728,7 +728,7 @@ export default function CreateTeamModal({ onClose, onSubmit }: CreateTeamModalPr
                               />
                               <div className="flex-1 min-w-0">
                                 <div className="font-medium truncate text-slate-900 dark:text-white">{profile.name}</div>
-                                <div className="text-sm text-slate-500 dark:text-slate-400 truncate">{profile.email}</div>
+                                <div className="text-sm text-slate-500 dark:text-slate-400 truncate">{profile.handle}</div>
                               </div>
                               <Button
                                 type="button"
